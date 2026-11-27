@@ -51,7 +51,7 @@ ad-hoc query pattern). See `EntityCatalog.NonLazyLoadedReferenceNames` /
 | `LevelsToLoadGreaterThanOne` | Critical | `.Load(levelsToLoad: N)` / `.LoadRelations(...)` / `.LoadChildren(...)` with `N > 1` | Use the default one-level load and load deeper references only where actually needed. |
 | `LoadInsideLoop` | High (escalates to Critical) | `.Load`/`.LoadRelations`/`.LoadAttributes`/`.LoadChildren`/`.LoadReference`/`.LoadReferences` inside a loop body | Batch entities into a collection and perform one collection load outside the loop. |
 | `ExcessiveLazyLoading` | High | A known entity-type reference property (see the reflection-resolved entity catalog below) is dereferenced inside a loop or a LINQ lambda (`=>`) | Load the reference in advance with `LoadReference`/`LoadReferences` (or `LoadRelations` for collections) before the loop/LINQ chain. |
-| `LoadReferenceForFkOnly` | Medium | A reference entity's `.Id`/`.DefinitionId` is accessed. Verified against platform source: in server-side (pipeline) code the reference getter builds an Id-only stub and then implicitly calls `Load()` on it, so the dereference costs a full per-instance load while the raw FK already sits in the entity's native attributes | Use `GetNativeValue<long>("PropertyName")` to read the stored FK without triggering the load. Caveat: for versioned references (Product, Flow, ...) the stored value is the *DefinitionId* — if the specific version Id is genuinely needed, the load is legitimate. |
+| `LoadReferenceForFkOnly` | Medium | A reference entity's `.Id`/`.DefinitionId` is accessed; review whether the stored foreign key is sufficient | Use `GetNativeValue<long>("PropertyName")` to read the stored FK without triggering the load. Caveat: for versioned references (Product, Flow, ...) the stored value is the *DefinitionId* — if the specific version Id is genuinely needed, the load is legitimate. |
 | `ResolveInsideLoop` | High (escalates to Critical) | `.Resolve(` inside a loop body | Hoist the smart table load and prefer `BulkResolve` or a preloaded in-memory lookup. |
 | `QueryExecuteInsideLoop` | High (escalates to Critical) | `*query*.Execute(` / `queryObject.Execute(` inside a loop body | Batch the query inputs and execute once, then group results in memory. |
 | `SaveInsideLoop` | High (escalates to Critical) | `.SaveAttributes(`/`.Save(` inside a loop body, unless the receiver expression contains "Collection" (the batch-save form) | Batch entities into a collection and perform one collection `Save()` outside the loop — entity-aware, see below. |
@@ -212,7 +212,7 @@ reachability through compiled platform code. It retains the existing endpoint re
 `Cmf.Custom.Business/Cmf.Custom.Services` controller discovery limitation. Legacy report fallback
 without a scan graph leaves endpoint lists empty.
 
-This summary models JSON additions. Process Rule removals, nested catalogs, per-finding Action Group
+This summary applies recognized Process Rule removals after JSON additions. Nested catalogs, per-finding Action Group
 fields and trace-span identifiers are not resolved by this summary.
 Malformed/unreadable MasterData JSON is skipped with a warning on stderr; unrelated valid files
 still contribute wiring.
@@ -260,3 +260,13 @@ carry the reverse link (`CalledByDee`). Findings flagged via `LoopInducedByCalle
 same reason) carry a `LoopExposure` chain describing the call path back to the loop that causes the
 repetition — rendered as prose by `CmLoopExposureFinder.FormatChain` and included in both the Standard and
 Detailed reports.
+
+### Recognized wiring removals
+
+Versioned Process Rule scripts can remove all groups with `RemoveAction` and
+`IsToRemoveAllVersions = true`, or `RemoveActionGroups(action.ActionGroupActions)`.
+A collection filtered with `ActionGroup.Name.Equals("Group")` removes one group.
+Names must resolve to literals or literal local variables, with exactly one distinct DEE name
+in the script. Ambiguous, helper-generated or dynamic names are outside this bounded analysis.
+Removal wins regardless of version order, including a subsequent JSON re-add; deployment history
+is not replayed. Ordinary DEEs outside ProcessRules are not removal sources.

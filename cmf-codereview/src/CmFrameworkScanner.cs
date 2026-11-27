@@ -299,7 +299,7 @@ public static class CmFrameworkScanner
         var (declaredTypeNames, declaredMethodNames) = MasterDataActionGroupResolver.CollectDeclaredNames(repositoryRoot, fileCache);
         Mark("declared type/method names");
         actionGroupSummaries = MasterDataActionGroupResolver.Summarize(
-            MasterDataActionGroupResolver.GetActionGroupMap(repositoryRoot), callGraph, serviceEndpointMap,
+            MasterDataActionGroupResolver.GetActionGroupMap(repositoryRoot, fileCache: fileCache), callGraph, serviceEndpointMap,
             declaredTypeNames, declaredMethodNames);
         Mark("action group summary");
 
