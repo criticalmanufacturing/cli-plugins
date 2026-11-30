@@ -194,7 +194,8 @@ public static class CmFrameworkScanner
                 ((context.LoopState.Lines.Contains(line) && !context.LoopState.SingleExecutionLines.Contains(line)) ||
                  access.Ancestors().Any(a => a is LambdaExpressionSyntax or ArrowExpressionClauseSyntax)) &&
                 CmReceiverVariance.ReceiverVariesPerIteration(access) &&
-                !CmPreloadAnalyzer.IsPreloadedBeforeLoop(access)),
+                !CmPreloadAnalyzer.IsPreloadedBeforeLoop(access) &&
+                !CmSemanticAnalysis.IsResolvedNonEntity(context, access)),
         new ConfigGetConfigRule(),
         new GetConfigInsteadOfTryGetConfigRule(),
         new ConfigWriteInHotPathRule(),
@@ -270,6 +271,7 @@ public static class CmFrameworkScanner
         }
 
         var fileCache = new CodeReviewFileCache();
+        var projectRepository = new CmProjectRepository(repositoryRoot, fileCache);
         // Warm the cache in parallel across every file the pre-passes and rule loop will touch:
         // parsing dominates scan time and each file's artifacts are independent, so this is where
         // multicore actually pays. The passes below then run over already-parsed trees.
@@ -334,7 +336,7 @@ public static class CmFrameworkScanner
         var findings = filesToReport
             .AsParallel().AsOrdered()
             .SelectMany(file => FindFileFindings(file, fileCache, callGraph, loopExposureCache, settings, baseline,
-                serviceEndpointMap, actionGroupMap, deeClassNameByFile, deeInvocationMap, orchestrationCallSitesInDees, activeRules, repositoryRoot, entityCatalog, processRuleRepository))
+                serviceEndpointMap, actionGroupMap, deeClassNameByFile, deeInvocationMap, orchestrationCallSitesInDees, activeRules, repositoryRoot, entityCatalog, processRuleRepository, projectRepository))
             .ToList();
         Mark("rule loop");
 
@@ -351,13 +353,13 @@ public static class CmFrameworkScanner
         Dictionary<string, ServiceEndpointInfo> serviceEndpointMap, Dictionary<string, List<ActionGroupInfo>> actionGroupMap,
         Dictionary<string, string> deeClassNameByFile,
         Dictionary<string, List<DeeInvocationRecord>> deeInvocationMap, Dictionary<string, OrchestrationCallSite> orchestrationCallSitesInDees,
-        IReadOnlyList<IReviewRule> activeRules, string repositoryRoot, EntityCatalog entityCatalog, ProcessRuleRepositoryContext processRuleRepository)
+        IReadOnlyList<IReviewRule> activeRules, string repositoryRoot, EntityCatalog entityCatalog, ProcessRuleRepositoryContext processRuleRepository, CmProjectRepository projectRepository)
     {
         var findings = new List<Finding>();
         {
             var source = fileCache.Get(file);
             var lines = source.Lines;
-            var context = RuleFileContext.Build(source, callGraph, loopExposureCache, entityCatalog, processRuleRepository);
+            var context = RuleFileContext.Build(source, callGraph, loopExposureCache, entityCatalog, processRuleRepository, projectRepository);
 
             CrossReference? deeCrossReference = null;
             List<ActionGroupInfo>? wiring = null;
