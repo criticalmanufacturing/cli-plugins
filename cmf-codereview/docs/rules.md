@@ -284,3 +284,11 @@ LoadRelations members. This covers DTOs with entity-shaped property names. Missi
 project/type metadata and unresolved base types retain the previous heuristic finding. Real entities
 and types exposing lazy-load APIs keep detection and the preload-before-loop check. The compilation
 is shared across semantic rules and does not execute analyzed code.
+
+### NativeValueInsteadOfProperty (Medium)
+
+For resolved platform Material, Product and Resource types (including their standard interfaces),
+`GetNativeValue<string>("Name")` can use `.Name` when the supported scalar-access checks pass.
+Other attributes, unknown types, differing value types and relation/FK reads are excluded. Missing
+semantic context does not produce speculative guidance. The catalog is deliberately limited to these
+verified type/property combinations; it does not recommend typed navigation for foreign-key reads.

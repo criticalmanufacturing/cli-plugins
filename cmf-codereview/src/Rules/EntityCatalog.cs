@@ -19,6 +19,14 @@ public enum EntityBulkCategory
 /// <summary>Repository entity types and compatibility exclusions used by entity-aware rules.</summary>
 public sealed class EntityCatalog
 {
+    /// <summary>Supported platform types for the scalar Name recommendation.</summary>
+    public static readonly IReadOnlySet<string> NativeNameWrapperTypes = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "Cmf.Navigo.BusinessObjects.Material", "Cmf.Navigo.BusinessObjects.Product", "Cmf.Navigo.BusinessObjects.Resource",
+        "Cmf.Navigo.BusinessObjects.Abstractions.IMaterial", "Cmf.Navigo.BusinessObjects.Abstractions.IProduct",
+        "Cmf.Navigo.BusinessObjects.Abstractions.IResource"
+    };
+
     /// <summary>Types excluded from bulk-creation recommendations.</summary>
     public static readonly HashSet<string> CreateDisabled = new(StringComparer.Ordinal)
         { "MaterialDeviation", "RecipeBody", "RecipeInstance", "ScheduleScenarioMessage", "MaterialLineStep" };
