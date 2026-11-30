@@ -50,7 +50,7 @@ ad-hoc query pattern). See `EntityCatalog.NonLazyLoadedReferenceNames` /
 |---|---|---|---|
 | `LevelsToLoadGreaterThanOne` | Critical | `.Load(levelsToLoad: N)` / `.LoadRelations(...)` / `.LoadChildren(...)` with `N > 1` | Use the default one-level load and load deeper references only where actually needed. |
 | `LoadInsideLoop` | High (escalates to Critical) | `.Load`/`.LoadRelations`/`.LoadAttributes`/`.LoadChildren`/`.LoadReference`/`.LoadReferences` inside a loop body | Batch entities into a collection and perform one collection load outside the loop. |
-| `ExcessiveLazyLoading` | High | A known entity-type reference property (see the reflection-resolved entity catalog below) is dereferenced inside a loop or a LINQ lambda (`=>`) | Load the reference in advance with `LoadReference`/`LoadReferences` (or `LoadRelations` for collections) before the loop/LINQ chain. |
+| `ExcessiveLazyLoading` | High | A known entity-type reference property (see the reflection-resolved entity catalog below) is dereferenced inside a loop or a LINQ lambda (`=>`) | Batch-load the reference property with `LoadReference`/`LoadReferences` before the loop/LINQ chain. Loading relation collections does not establish that the reference property is preloaded. |
 | `LoadReferenceForFkOnly` | Medium | A reference entity's `.Id`/`.DefinitionId` is accessed; review whether the stored foreign key is sufficient | Use `GetNativeValue<long>("PropertyName")` to read the stored FK without triggering the load. Caveat: for versioned references (Product, Flow, ...) the stored value is the *DefinitionId* — if the specific version Id is genuinely needed, the load is legitimate. |
 | `ResolveInsideLoop` | High (escalates to Critical) | `.Resolve(` inside a loop body | Hoist the smart table load and prefer `BulkResolve` or a preloaded in-memory lookup. |
 | `QueryExecuteInsideLoop` | High (escalates to Critical) | `*query*.Execute(` / `queryObject.Execute(` inside a loop body | Batch the query inputs and execute once, then group results in memory. |
@@ -267,3 +267,13 @@ locations, including across multiple MasterData roots.
 a recognized subsequent `GenerateSchema()` or `GenerateEntityTypeDBSchema(...)` on the update
 execution path. An earlier schema call, a different entity or a conditional schema call that does not
 cover the update cannot satisfy it. An existence guard returning before the update is supported.
+
+ExcessiveLazyLoading recognizes a same-block, unconditional collection `LoadReference` or literal-array
+`LoadReferences` before foreach. The same reference and collection must match. `LoadRelations` loads
+relation data, not an arbitrary reference property: a relation type name (even one matching the property
+name), a direction/depth argument or the parameterless overload does not prove that property is loaded.
+Without a proven relation-to-reference mapping, these calls retain the finding. Filtering/ordering
+chains such as `collection.Where(...)` retain identity. Reassignment, aliasing, intervening
+calls/mutations, conditional preloads, local-function or lambda boundaries and unrecognized collection
+transformations retain the finding. The check does not follow values between methods or infer runtime
+state.
