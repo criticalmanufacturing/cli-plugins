@@ -258,3 +258,7 @@ static candidates, not runtime observations. Repository configuration can replac
 `ActionGroupSummary.DeeSpanName` is exactly `DEE::{ActionGroup}`, including its complete Pre/Post
 suffix. Pre and Post remain distinct. Use the exact identifier for external correlation;
 static catalog or endpoint reachability alone does not prove that a span occurred at runtime.
+
+MasterData files are parsed independently across available processors, then merged in the globally
+ordered version/path sequence. Parallel parsing preserves pair selection, stable findings and source
+locations, including across multiple MasterData roots.
