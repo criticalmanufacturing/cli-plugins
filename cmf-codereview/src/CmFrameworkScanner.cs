@@ -182,11 +182,7 @@ public static class CmFrameworkScanner
             "LoadReferenceForFkOnly",
             FkPropertyNames.Contains,
             Severity.Medium,
-            // Verified against platform source: in server-side (pipeline) code the reference getter
-            // materializes an Id-only stub and then implicitly calls Load() on it -- so dereferencing
-            // the reference at all costs a full per-instance load, while the raw FK value already
-            // sits in the entity's native attributes.
-            "Reference entity is dereferenced just to read its Id/DefinitionId; in server-side code the property getter implicitly performs a full Load() of the referenced entity to serve this.",
+            "Reference entity is dereferenced just to read its Id/DefinitionId; consider whether a stored foreign-key value is sufficient.",
             "Use GetNativeValue<long>(\"PropertyName\") to read the stored foreign key without triggering the load. Caveat: for versioned references (Product, Flow, ...) the stored value is the DefinitionId -- if the specific version Id is genuinely needed, the load is legitimate."),
         new EntityPropertyAccessRule(
             "ExcessiveLazyLoading",
@@ -301,7 +297,7 @@ public static class CmFrameworkScanner
         var actionGroupMap = MasterDataActionGroupResolver.GetActionGroupMap(repositoryRoot, fileCache: fileCache);
         actionGroupSummaries = MasterDataActionGroupResolver.Summarize(
             actionGroupMap, callGraph, serviceEndpointMap,
-            declaredTypeNames, declaredMethodNames);
+            declaredTypeNames, declaredMethodNames, NestedActionGroupCatalog.BuildEdgeMap(NestedActionGroupCatalog.LoadDefaults()));
         Mark("action group summary");
 
         // Await the reflection resolve started up front. If the parse phases above took longer than the

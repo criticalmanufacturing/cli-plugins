@@ -137,42 +137,11 @@ project's `obj/project.assets.json` — and classifies every entity type by its 
 tracks whatever platform version a repository is actually on, and automatically includes that
 repository's own custom entities, with no snapshot to keep up to date. (Because it reads referenced
 assemblies, the repository must be restored; see [commands.md](commands.md) — "Entity catalog".)
-"Batch this into a collection" isn't equally true for every entity, so each is categorized by its base
-class into how it actually supports bulk operations:
-
-- **`Standard`** (`EntityInstance`/`EntityVersion`, e.g. `Material`, `Product`) — bulk `Load`/`Save`/
-  `Delete`, plus bulk create via a generated `{Entity}.CreateInstances(names)` on the singular class.
-  This is what the suggested-fix text has always assumed, and is correct for these.
-- **`Relation`** (`EntityRelation`, e.g. `SubContainer`, `WorkgroupResource` — ~20% of all entities)
-  — bulk `Load`/`Save`/`Delete` fine, but there is **no `CreateInstances`**; bulk creation normally
-  goes through the parent entity's `AddXRelations`-style helper instead.
-- **`ChildScoped`** (`ChildEntityInstance`/`StateModelFlowInstance`, e.g. `RecipeInstance`,
-  `ProtocolInstance`) — bulk `Load`/`Save`/`Delete` fine, but `Create()` is explicitly blocked;
-  creation must go through the parent entity.
-- **`NoBulk`** (built on a plain `CoreBase`/`CoreBaseCollection<T>` instead of the entity hierarchy,
-  e.g. `SmartTable`, `GenericTable`, `Action`, `Config`, `Role`, `LookupTable`) — no bulk operation of
-  any kind exists.
-
-A few small static sets on `EntityCatalog` stay **hand-curated**, because they encode facts reflection
-can't see from type metadata:
-- `CreateDisabled` (`MaterialDeviation`, `RecipeBody`, `RecipeInstance`, `ScheduleScenarioMessage`,
-  `MaterialLineStep`) and `AllBulkDisabled` (`MaterialLineStep` only) — entities that override a bulk
-  method to *throw* `InvalidOperationCmfException` even though their category would allow it. That's a
-  method-body (IL) fact, invisible to metadata reflection.
-- `NonLazyLoadedReferenceNames` (`EntityType`, `EntityTypeProperty`, `GenericTableProperty`,
-  `SmartTableProperty`, `ScalarType`) — in-memory structural-metadata definitions. Reflection classifies
-  them as entities (they're `CoreBase`-derived, like the *functional* second-class objects), but
-  dereferencing them never triggers a lazy load. Note that being `NoBulk` does **not** by itself imply
-  "in-memory": functional `CoreBase` entities like `ActionGroup`/`StateModel`/`Action` genuinely lazy-load,
-  so this exclusion is a targeted allowlist, not a blanket category rule.
-- `IdiomaticDirectInstantiationNames` (`QueryObject`) — entity-shaped types whose direct `new` is idiomatic.
-
-`CmFrameworkScanner.GetSaveFixMessage`/`GetCreateFixMessage`/`GetDeleteFixMessage` resolve the
-receiver's entity name (`TryGetKnownEntityName`) and return category-specific suggested-fix text —
-or `null` when the entity is `Standard` (or unresolved), in which case `LoopSensitiveCallRule` falls
-back to the rule's own fixed text, unchanged from before. This is deliberately conservative: a
-receiver name that doesn't match any catalog entry never gets a claim about bulk operations it
-wasn't verified to have.
+Bulk-operation guidance is category-specific: Standard entities support collection operations;
+Relation and ChildScoped entities require appropriate creation APIs; NoBulk entries receive no
+collection-operation recommendation. Compatibility exclusions prevent unsupported suggestions.
+Unknown receivers retain conservative guidance. Metadata reference types and supported query
+construction patterns are excluded from lazy-loading and instantiation recommendations.
 
 ## Adding a new rule
 
@@ -212,7 +181,7 @@ reachability through compiled platform code. It retains the existing endpoint re
 `Cmf.Custom.Business/Cmf.Custom.Services` controller discovery limitation. Legacy report fallback
 without a scan graph leaves endpoint lists empty.
 
-This summary applies recognized Process Rule removals after JSON additions. Nested catalogs and trace-span identifiers are not resolved by this summary.
+This summary applies recognized Process Rule removals after JSON additions. Trace-span identifiers are not resolved by this summary.
 Malformed/unreadable MasterData JSON is skipped with a warning on stderr; unrelated valid files
 still contribute wiring.
 
@@ -276,3 +245,10 @@ DEE findings carry `ActionGroups` and `ActionGroupSources` lists. Corresponding 
 each group and its selected MasterData source. Markdown and HTML render all groups comma-joined;
 SARIF stores the lists in each result's properties. Unwired and non-DEE findings have null lists.
 The default findings file remains an array, with additive fields; consumers should tolerate new fields.
+
+### Also Triggers: curated nested Action Groups
+
+The embedded catalog supplies default nested Action Group edges. Traversal is cycle-safe and
+preserves direct-edge order. Markdown and HTML show Also Triggers; enriched JSON and SARIF retain
+the field. An absent entry means no known edge, not proof of no nested activity. These results are
+static candidates, not runtime observations. Repository configuration can replace or extend defaults.

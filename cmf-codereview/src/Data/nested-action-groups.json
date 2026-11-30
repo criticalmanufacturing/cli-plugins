@@ -1,0 +1,467 @@
+[
+  {
+    "outer": "ComplexTrackOutMaterials",
+    "nested": [
+      "TrackOutMaterials",
+      "DataCollectionInstanceOrchestration.PerformImmediateDataCollection"
+    ]
+  },
+  {
+    "outer": "TrackOutMaterials",
+    "nested": [
+      "MaterialCollection.TrackOut"
+    ]
+  },
+  {
+    "outer": "MaterialCollection.TrackOut",
+    "nested": [
+      "MaterialCollection.MoveToNextStep"
+    ]
+  },
+  {
+    "outer": "ComplexTrackInMaterials",
+    "nested": [
+      "TrackInMaterials",
+      "DataCollectionInstanceOrchestration.PerformImmediateDataCollection",
+      "DataCollectionInstanceOrchestration.OpenDataCollectionInstance"
+    ]
+  },
+  {
+    "outer": "TrackInMaterials",
+    "nested": [
+      "MaterialCollection.TrackIn"
+    ]
+  },
+  {
+    "outer": "MaterialCollection.TrackIn",
+    "nested": [
+      "MaterialCollection.MoveToStep"
+    ]
+  },
+  {
+    "outer": "ComplexMoveMaterialsToNextStep",
+    "nested": [
+      "MoveMaterialsToNextStep"
+    ]
+  },
+  {
+    "outer": "MoveMaterialsToNextStep",
+    "nested": [
+      "MaterialCollection.MoveToNextStep"
+    ]
+  },
+  {
+    "outer": "ComplexMoveMaterialToNextStep",
+    "nested": [
+      "ComplexMoveMaterialsToNextStep"
+    ]
+  },
+  {
+    "outer": "MoveMaterialToNextStep",
+    "nested": [
+      "MoveMaterialsToNextStep"
+    ]
+  },
+  {
+    "outer": "ComplexMoveMaterialToStep",
+    "nested": [
+      "MoveMaterialToStep"
+    ]
+  },
+  {
+    "outer": "MoveMaterialToStep",
+    "nested": [
+      "Material.MoveToStep"
+    ]
+  },
+  {
+    "outer": "Material.MoveToStep",
+    "nested": [
+      "MaterialCollection.MoveToStep"
+    ]
+  },
+  {
+    "outer": "ComplexTrackInMaterial",
+    "nested": [
+      "ComplexTrackInMaterials"
+    ]
+  },
+  {
+    "outer": "ComplexTrackOutMaterial",
+    "nested": [
+      "ComplexTrackOutMaterials"
+    ]
+  },
+  {
+    "outer": "ComplexTrackOutAndMoveMaterialToNextStep",
+    "nested": [
+      "ComplexTrackOutMaterial",
+      "MoveMaterialToNextStep"
+    ]
+  },
+  {
+    "outer": "ComplexTrackOutAndMoveMaterialsToNextStep",
+    "nested": [
+      "ComplexTrackOutMaterials",
+      "ComplexMoveMaterialsToNextStep"
+    ]
+  },
+  {
+    "outer": "ComplexDispatchAndTrackInMaterial",
+    "nested": [
+      "DispatchMaterial",
+      "ComplexTrackInMaterial"
+    ]
+  },
+  {
+    "outer": "ComplexDispatchAndTrackInMaterials",
+    "nested": [
+      "DispatchMaterials",
+      "ComplexTrackInMaterials"
+    ]
+  },
+  {
+    "outer": "DispatchMaterial",
+    "nested": [
+      "DispatchMaterials"
+    ]
+  },
+  {
+    "outer": "DispatchMaterials",
+    "nested": [
+      "MaterialCollection.Dispatch"
+    ]
+  },
+  {
+    "outer": "ComplexReworkMaterial",
+    "nested": [
+      "ComplexReworkMaterials"
+    ]
+  },
+  {
+    "outer": "ComplexReworkMaterials",
+    "nested": [
+      "ReworkMaterials"
+    ]
+  },
+  {
+    "outer": "ReworkMaterials",
+    "nested": [
+      "MaterialCollection.Rework"
+    ]
+  },
+  {
+    "outer": "MaterialCollection.Rework",
+    "nested": [
+      "Material.RemoveFromLine"
+    ]
+  },
+  {
+    "outer": "AbortMaterialProcess",
+    "nested": [
+      "AbortMaterialsProcess"
+    ]
+  },
+  {
+    "outer": "AbortMaterialsProcess",
+    "nested": [
+      "Materials.AbortProcess"
+    ]
+  },
+  {
+    "outer": "PerformMaterialProcess",
+    "nested": [
+      "PerformMaterialChecklistItems",
+      "DataCollectionInstanceOrchestration.PostDataCollectionPoints"
+    ]
+  },
+  {
+    "outer": "PerformMaterialChecklistItems",
+    "nested": [
+      "Material.PerformChecklistItemInstance"
+    ]
+  },
+  {
+    "outer": "ProcessMaterial",
+    "nested": [
+      "DataCollectionInstanceOrchestration.PerformImmediateDataCollection"
+    ]
+  },
+  {
+    "outer": "RemoteAndLocalReceiveMaterials",
+    "nested": [
+      "ReceiveMaterials",
+      "RemoteReceiveMaterials"
+    ]
+  },
+  {
+    "outer": "ReceiveMaterials",
+    "nested": [
+      "Materials.Receive"
+    ]
+  },
+  {
+    "outer": "RemoteReceiveMaterials",
+    "nested": [
+      "Materials.RemoteReceive"
+    ]
+  },
+  {
+    "outer": "RequestRemoteAndLocalUnshipMaterials",
+    "nested": [
+      "RequestRemoteUnshipMaterials",
+      "UnshipMaterials"
+    ]
+  },
+  {
+    "outer": "RequestRemoteUnshipMaterials",
+    "nested": [
+      "Materials.RequestRemoteUnship"
+    ]
+  },
+  {
+    "outer": "UnshipMaterials",
+    "nested": [
+      "Materials.Unship"
+    ]
+  },
+  {
+    "outer": "DetachAllMaterials",
+    "nested": [
+      "DetachMaterials"
+    ]
+  },
+  {
+    "outer": "DetachMaterials",
+    "nested": [
+      "Material.RemoveSubMaterials"
+    ]
+  },
+  {
+    "outer": "HoldMaterial",
+    "nested": [
+      "HoldMaterials"
+    ]
+  },
+  {
+    "outer": "HoldMaterials",
+    "nested": [
+      "Materials.Hold"
+    ]
+  },
+  {
+    "outer": "TerminateMaterial",
+    "nested": [
+      "TerminateMaterials"
+    ]
+  },
+  {
+    "outer": "TerminateMaterials",
+    "nested": [
+      "Materials.Terminate"
+    ]
+  },
+  {
+    "outer": "SetOrUnSetMaterialsDispatchable",
+    "nested": [
+      "SetOrUnSetMaterialDispatchable"
+    ]
+  },
+  {
+    "outer": "SetOrUnSetMaterialDispatchable",
+    "nested": [
+      "Material.SetDispatchableFlag"
+    ]
+  },
+  {
+    "outer": "LinkMaterialWithMap",
+    "nested": [
+      "LinkMaterialWithMaps"
+    ]
+  },
+  {
+    "outer": "LinkMaterialWithMaps",
+    "nested": [
+      "Material.LinkMaterialWithMaps"
+    ]
+  },
+  {
+    "outer": "ComplexPerformDataCollection",
+    "nested": [
+      "PerformImmediateDataCollection"
+    ]
+  },
+  {
+    "outer": "PerformImmediateDataCollection",
+    "nested": [
+      "DataCollectionInstance.PerformImmediate"
+    ]
+  },
+  {
+    "outer": "DataCollectionInstanceOrchestration.PerformImmediateDataCollection",
+    "nested": [
+      "DataCollectionInstance.PerformImmediate"
+    ]
+  },
+  {
+    "outer": "DataCollectionInstanceOrchestration.PostDataCollectionPoints",
+    "nested": [
+      "DataCollectionInstance.Post"
+    ]
+  },
+  {
+    "outer": "DataCollectionInstanceOrchestration.OpenDataCollectionInstance",
+    "nested": [
+      "DataCollectionInstance.Open"
+    ]
+  },
+  {
+    "outer": "ManageResourceEmployees",
+    "nested": [
+      "SpecialCheckOutEmployees",
+      "SpecialCheckInEmployees"
+    ]
+  },
+  {
+    "outer": "SpecialCheckOutEmployees",
+    "nested": [
+      "EmployeeCollection.SpecialCheckOut"
+    ]
+  },
+  {
+    "outer": "SpecialCheckInEmployees",
+    "nested": [
+      "EmployeeCollection.SpecialCheckIn"
+    ]
+  },
+  {
+    "outer": "CheckOutTrainees",
+    "nested": [
+      "SpecialCheckOutEmployees",
+      "MaintenanceActivityOrderSpecialCheckOutEmployees"
+    ]
+  },
+  {
+    "outer": "MaintenanceActivityOrderSpecialCheckOutEmployees",
+    "nested": [
+      "EmployeeCollection.MaoSpecialCheckOut"
+    ]
+  },
+  {
+    "outer": "ComplexLogResourceEvent",
+    "nested": [
+      "LogResourceEvent",
+      "DataCollectionInstanceOrchestration.PerformImmediateDataCollection"
+    ]
+  },
+  {
+    "outer": "LogResourceEvent",
+    "nested": [
+      "Resource.LogEvent"
+    ]
+  },
+  {
+    "outer": "Resource.LogEvent",
+    "nested": [
+      "MaintenanceActivityOrderCollection.UpdateCounters"
+    ]
+  },
+  {
+    "outer": "PerformSetup",
+    "nested": [
+      "DataCollectionInstanceOrchestration.PerformImmediateDataCollection"
+    ]
+  },
+  {
+    "outer": "FullUpdateProtocol",
+    "nested": [
+      "StateModelOrchestration.FullUpdateStateModel"
+    ]
+  },
+  {
+    "outer": "StateModelOrchestration.FullUpdateStateModel",
+    "nested": [
+      "StateModel.Save"
+    ]
+  },
+  {
+    "outer": "ApproveMaterialTransfer",
+    "nested": [
+      "ApproveMaterialTransfers"
+    ]
+  },
+  {
+    "outer": "ApproveMaterialTransfers",
+    "nested": [
+      "MaterialTransferCollection.Approve"
+    ]
+  },
+  {
+    "outer": "MaterialTransferCollection.Approve",
+    "nested": [
+      "MaterialTransfer.Send"
+    ]
+  },
+  {
+    "outer": "CancelMaterialTransfer",
+    "nested": [
+      "CancelMaterialTransfers"
+    ]
+  },
+  {
+    "outer": "CancelMaterialTransfers",
+    "nested": [
+      "MaterialTransferCollection.Cancel"
+    ]
+  },
+  {
+    "outer": "MaterialTransferCollection.Cancel",
+    "nested": [
+      "MaterialTransferCollection.InternalTerminate"
+    ]
+  },
+  {
+    "outer": "MaterialTransferCollection.Reject",
+    "nested": [
+      "MaterialTransferCollection.InternalTerminate"
+    ]
+  },
+  {
+    "outer": "MaterialTransferCollection.InternalTerminate",
+    "nested": [
+      "MaterialTransferMaterialCollection.InternalTerminate",
+      "MaterialCollection.Terminate"
+    ]
+  },
+  {
+    "outer": "ReceiveMaterialTransfer",
+    "nested": [
+      "ReceiveMaterialTransfers"
+    ]
+  },
+  {
+    "outer": "ReceiveMaterialTransfers",
+    "nested": [
+      "MaterialTransfer.Receive"
+    ]
+  },
+  {
+    "outer": "MaterialTransfer.Receive",
+    "nested": [
+      "Material.Receive",
+      "Material.Unship"
+    ]
+  },
+  {
+    "outer": "RejectMaterialTransfer",
+    "nested": [
+      "RejectMaterialTransfers"
+    ]
+  },
+  {
+    "outer": "RejectMaterialTransfers",
+    "nested": [
+      "MaterialTransferCollection.Reject"
+    ]
+  }
+]

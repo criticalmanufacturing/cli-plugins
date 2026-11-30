@@ -284,7 +284,7 @@ public class CmFrameworkScannerTests : IDisposable
     [Fact]
     public void GetFindings_CreateInstanceOnCreateDisabledEntity_SuggestsBulkCreateIsDisabled()
     {
-        // MaterialDeviation explicitly overrides CreateInstances to throw InvalidOperationCmfException.
+        // A catalog exclusion must prevent an unsupported bulk-creation suggestion.
         WriteOrchestrationFile("Foo.cs", """
             public class Foo
             {
