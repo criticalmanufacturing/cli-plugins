@@ -175,6 +175,8 @@ public static class CmFrameworkScanner
             "Orchestration call with real per-call cost",
             "No bulk alternative exists for this Orchestration method at the platform level -- review whether the loop's iteration count can be reduced, or whether the operation is needed for every element.",
             "No bulk alternative exists for this Orchestration method at the platform level -- review whether the caller's loop can be narrowed so this method runs for fewer elements."),
+        new NativeValueInsteadOfPropertyRule(),
+        new LoadThenNativeValueOnlyRule(),
         new LevelsToLoadGreaterThanOneRule(),
         new LoadDataWithoutFiltersRule(),
         new DirectEntityInstantiationRule(),
@@ -182,11 +184,7 @@ public static class CmFrameworkScanner
             "LoadReferenceForFkOnly",
             FkPropertyNames.Contains,
             Severity.Medium,
-            // Verified against platform source: in server-side (pipeline) code the reference getter
-            // materializes an Id-only stub and then implicitly calls Load() on it -- so dereferencing
-            // the reference at all costs a full per-instance load, while the raw FK value already
-            // sits in the entity's native attributes.
-            "Reference entity is dereferenced just to read its Id/DefinitionId; in server-side code the property getter implicitly performs a full Load() of the referenced entity to serve this.",
+            "Reference entity is dereferenced just to read its Id/DefinitionId; consider whether a stored foreign-key value is sufficient.",
             "Use GetNativeValue<long>(\"PropertyName\") to read the stored foreign key without triggering the load. Caveat: for versioned references (Product, Flow, ...) the stored value is the DefinitionId -- if the specific version Id is genuinely needed, the load is legitimate."),
         new EntityPropertyAccessRule(
             "ExcessiveLazyLoading",
@@ -197,7 +195,9 @@ public static class CmFrameworkScanner
             extraCondition: (context, access, line) =>
                 ((context.LoopState.Lines.Contains(line) && !context.LoopState.SingleExecutionLines.Contains(line)) ||
                  access.Ancestors().Any(a => a is LambdaExpressionSyntax or ArrowExpressionClauseSyntax)) &&
-                CmReceiverVariance.ReceiverVariesPerIteration(access)),
+                CmReceiverVariance.ReceiverVariesPerIteration(access) &&
+                !CmPreloadAnalyzer.IsPreloadedBeforeLoop(access) &&
+                !CmSemanticAnalysis.IsResolvedNonEntity(context, access)),
         new ConfigGetConfigRule(),
         new GetConfigInsteadOfTryGetConfigRule(),
         new ConfigWriteInHotPathRule(),
@@ -225,7 +225,12 @@ public static class CmFrameworkScanner
     /// <c>.codereview.baseline.json</c> (when present and <paramref name="applyBaseline"/> is true) are excluded.
     /// </summary>
     public static List<Finding> GetFindings(string repositoryRoot, IEnumerable<string>? roots = null, IEnumerable<string>? changedFiles = null,
-        CodeReviewSettings? settings = null, bool applyBaseline = true, EntityCatalog? entityCatalog = null)
+        CodeReviewSettings? settings = null, bool applyBaseline = true, EntityCatalog? entityCatalog = null) =>
+        GetFindings(repositoryRoot, roots, changedFiles, settings, applyBaseline, entityCatalog, out _);
+
+    /// <summary>Returns the summary using the same call graph and repository context as the findings scan.</summary>
+    public static List<Finding> GetFindings(string repositoryRoot, IEnumerable<string>? roots, IEnumerable<string>? changedFiles,
+        CodeReviewSettings? settings, bool applyBaseline, EntityCatalog? entityCatalog, out List<ActionGroupSummary> actionGroupSummaries)
     {
         roots ??= CodeReviewPaths.ResolveRoots(repositoryRoot, ReviewScope.Both);
         settings ??= CodeReviewSettings.Load(repositoryRoot);
@@ -268,6 +273,7 @@ public static class CmFrameworkScanner
         }
 
         var fileCache = new CodeReviewFileCache();
+        var projectRepository = new CmProjectRepository(repositoryRoot, fileCache);
         // Warm the cache in parallel across every file the pre-passes and rule loop will touch:
         // parsing dominates scan time and each file's artifacts are independent, so this is where
         // multicore actually pays. The passes below then run over already-parsed trees.
@@ -290,6 +296,14 @@ public static class CmFrameworkScanner
         Mark("dee analysis");
         var callGraph = CmCallGraphBuilder.BuildCallGraph(repositoryRoot, fileCache);
         Mark("call graph");
+
+        var (declaredTypeNames, declaredMethodNames) = MasterDataActionGroupResolver.CollectDeclaredNames(repositoryRoot, fileCache);
+        Mark("declared type/method names");
+        var actionGroupMap = MasterDataActionGroupResolver.GetActionGroupMap(repositoryRoot, fileCache: fileCache);
+        actionGroupSummaries = MasterDataActionGroupResolver.Summarize(
+            actionGroupMap, callGraph, serviceEndpointMap,
+            declaredTypeNames, declaredMethodNames, NestedActionGroupCatalog.BuildEdgeMap(NestedActionGroupCatalog.LoadDefaults(), settings?.NestedActionGroups));
+        Mark("action group summary");
 
         // Await the reflection resolve started up front. If the parse phases above took longer than the
         // resolve (the common case on a real repo), this wait is ~0 -- the reflection cost is hidden.
@@ -324,7 +338,7 @@ public static class CmFrameworkScanner
         var findings = filesToReport
             .AsParallel().AsOrdered()
             .SelectMany(file => FindFileFindings(file, fileCache, callGraph, loopExposureCache, settings, baseline,
-                serviceEndpointMap, deeClassNameByFile, deeInvocationMap, orchestrationCallSitesInDees, activeRules, repositoryRoot, entityCatalog, processRuleRepository))
+                serviceEndpointMap, actionGroupMap, deeClassNameByFile, deeInvocationMap, orchestrationCallSitesInDees, activeRules, repositoryRoot, entityCatalog, processRuleRepository, projectRepository))
             .ToList();
         Mark("rule loop");
 
@@ -338,20 +352,24 @@ public static class CmFrameworkScanner
 
     private static List<Finding> FindFileFindings(string file, CodeReviewFileCache fileCache, MethodCallGraph callGraph,
         ConcurrentDictionary<string, LoopExposure?> loopExposureCache, CodeReviewSettings? settings, CodeReviewBaseline? baseline,
-        Dictionary<string, ServiceEndpointInfo> serviceEndpointMap, Dictionary<string, string> deeClassNameByFile,
+        Dictionary<string, ServiceEndpointInfo> serviceEndpointMap, Dictionary<string, List<ActionGroupInfo>> actionGroupMap,
+        Dictionary<string, string> deeClassNameByFile,
         Dictionary<string, List<DeeInvocationRecord>> deeInvocationMap, Dictionary<string, OrchestrationCallSite> orchestrationCallSitesInDees,
-        IReadOnlyList<IReviewRule> activeRules, string repositoryRoot, EntityCatalog entityCatalog, ProcessRuleRepositoryContext processRuleRepository)
+        IReadOnlyList<IReviewRule> activeRules, string repositoryRoot, EntityCatalog entityCatalog, ProcessRuleRepositoryContext processRuleRepository, CmProjectRepository projectRepository)
     {
         var findings = new List<Finding>();
         {
             var source = fileCache.Get(file);
             var lines = source.Lines;
-            var context = RuleFileContext.Build(source, callGraph, loopExposureCache, entityCatalog, processRuleRepository);
+            var context = RuleFileContext.Build(source, callGraph, loopExposureCache, entityCatalog, processRuleRepository, projectRepository);
 
             CrossReference? deeCrossReference = null;
+            List<ActionGroupInfo>? wiring = null;
             if (context.IsDeeFile)
             {
                 var deeClassNameForFile = deeClassNameByFile.TryGetValue(file, out var name) ? name : null;
+
+                if (deeClassNameForFile is not null) actionGroupMap.TryGetValue(deeClassNameForFile, out wiring);
 
                 if (deeClassNameForFile is not null && deeInvocationMap.TryGetValue(deeClassNameForFile, out var callers) && callers.Count > 0)
                 {
@@ -434,6 +452,8 @@ public static class CmFrameworkScanner
                         MethodName = methodName,
                         ServiceEndpoint = serviceEndpoint,
                         ServiceEndpointSource = serviceEndpointSource,
+                        ActionGroups = wiring?.Select(info => info.ActionGroup).ToList(),
+                        ActionGroupSources = wiring?.Select(info => info.SourceLocation).ToList(),
                         CrossReference = crossReference,
                         LoopExposure = loopExposure,
                         Escalation = match.Escalation

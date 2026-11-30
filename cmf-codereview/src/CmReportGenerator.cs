@@ -84,7 +84,8 @@ public static class CmReportGenerator
     }
 
     /// <summary>Renders findings grouped by severity (Critical → High → Medium), with a code snippet and suggested fix per finding.</summary>
-    public static string BuildStandardReport(IReadOnlyList<Finding> findings, string title, string summary)
+    public static string BuildStandardReport(IReadOnlyList<Finding> findings, string title, string summary,
+        IReadOnlyList<ActionGroupSummary>? actionGroupSummaries = null, string? actionGroupContextNote = null)
     {
         var headers = new List<string>
         {
@@ -103,13 +104,13 @@ public static class CmReportGenerator
 
             body.Add(sectionTitle);
             body.Add("");
-            body.Add("| File name and line numbers | Method / Endpoint | Endpoint Source | Cross-Reference | Description | Code snippet |");
-            body.Add("|---|---|---|---|---|---|");
+            body.Add("| File name and line numbers | Method / Endpoint | Endpoint Source | Cross-Reference | Action Groups | Description | Code snippet |");
+            body.Add("|---|---|---|---|---|---|---|");
 
             var group = findings.Where(f => f.Severity == severity).ToList();
             if (group.Count == 0)
             {
-                body.Add("| None | None | None | None | None | None |");
+                body.Add("| None | None | None | None | None | None | None |");
                 body.Add("");
                 continue;
             }
@@ -122,7 +123,7 @@ public static class CmReportGenerator
                 var crossReference = FormatCrossReference(finding.CrossReference);
                 var description = $"[{finding.Rule}] {finding.Description} Fix: {finding.SuggestedFix}";
                 var snippet = FormatSnippet(finding.Snippet);
-                body.Add($"| {location} | {context} | {endpointSource} | {crossReference} | {description} | {snippet} |");
+                body.Add($"| {location} | {context} | {endpointSource} | {crossReference} | {SummaryCell(string.Join(", ", finding.ActionGroups ?? []))} | {description} | {snippet} |");
             }
 
             body.Add("");
@@ -131,13 +132,15 @@ public static class CmReportGenerator
         var all = new List<string>();
         all.AddRange(headers);
         all.AddRange(body);
+        AppendActionGroupSummary(all, actionGroupSummaries, actionGroupContextNote);
         all.Add("---");
         all.Add("");
         return string.Join(Environment.NewLine, all);
     }
 
     /// <summary>Renders findings grouped by rule, with a rule summary table and full cross-reference/loop-exposure detail per finding.</summary>
-    public static string BuildDetailedReport(IReadOnlyList<Finding> findings, string title, string summary)
+    public static string BuildDetailedReport(IReadOnlyList<Finding> findings, string title, string summary,
+        IReadOnlyList<ActionGroupSummary>? actionGroupSummaries = null, string? actionGroupContextNote = null)
     {
         var lines = new List<string>
         {
@@ -187,8 +190,8 @@ public static class CmReportGenerator
                 lines.Add("");
                 lines.Add(sample.SuggestedFix);
                 lines.Add("");
-                lines.Add("| File name and line numbers | Method / Endpoint | Endpoint Source | Cross-Reference | Description | Code snippet |");
-                lines.Add("|---|---|---|---|---|---|");
+                lines.Add("| File name and line numbers | Method / Endpoint | Endpoint Source | Cross-Reference | Action Groups | Description | Code snippet |");
+                lines.Add("|---|---|---|---|---|---|---|");
 
                 foreach (var finding in ruleGroup.OrderBy(f => f.RelativePath, StringComparer.Ordinal).ThenBy(f => f.LineNumber))
                 {
@@ -198,7 +201,7 @@ public static class CmReportGenerator
                     var crossReference = FormatCrossReference(finding.CrossReference);
                     var description = finding.Description;
                     var snippet = FormatSnippet(finding.Snippet);
-                    lines.Add($"| {location} | {context} | {endpointSource} | {crossReference} | {description} | {snippet} |");
+                    lines.Add($"| {location} | {context} | {endpointSource} | {crossReference} | {SummaryCell(string.Join(", ", finding.ActionGroups ?? []))} | {description} | {snippet} |");
                 }
 
                 lines.Add("");
@@ -207,6 +210,31 @@ public static class CmReportGenerator
 
         lines.Add("---");
         lines.Add("");
+        AppendActionGroupSummary(lines, actionGroupSummaries, actionGroupContextNote);
         return string.Join(Environment.NewLine, lines);
     }
+
+    private static void AppendActionGroupSummary(List<string> lines, IReadOnlyList<ActionGroupSummary>? summaries, string? contextNote)
+    {
+        if (summaries is null && contextNote is null) return;
+        lines.AddRange(new[] { "", "## Action Group Summary", "" });
+        if (contextNote is not null) lines.AddRange(new[] { contextNote, "" });
+        if (summaries is null) return;
+        lines.AddRange(new[] { "Counts include every MasterData-wired DEE, including DEEs without findings. Endpoints are possible static callers, not observed runtime traffic.", "" });
+        if (summaries.Count == 0)
+        {
+            lines.Add("No MasterData DEE wiring found.");
+            return;
+        }
+        lines.Add("| Action Group | DeeCount | RiskLevel | Origin | DEEs | Possible Service Endpoints | Also Triggers |");
+        lines.Add("|---|---:|---|---|---|---|---|");
+        foreach (var item in summaries)
+        {
+            lines.Add($"| {SummaryCell(item.ActionGroup)} | {item.DeeCount} | {item.RiskLevel} | {item.Origin} | {SummaryCell(string.Join(", ", item.Dees))} | {SummaryCell(string.Join(", ", item.PossibleServiceEndpoints))} | {SummaryCell(string.Join(", ", item.TriggeredActionGroups))} |");
+        }
+        lines.Add("");
+    }
+
+    private static string SummaryCell(string value) => System.Net.WebUtility.HtmlEncode(value)
+        .Replace("|", "&#124;").Replace("\r", " ").Replace("\n", " ");
 }

@@ -1,24 +1,9 @@
 namespace Cmf.Cli.Plugin.CodeReview.Rules;
 
 /// <summary>
-/// Orchestration-layer methods with known per-call cost, audited from the CM Framework platform
-/// source (the I*Orchestration interfaces under MES/Host/Biz/Orchestration/Abstractions --
-/// IMaterialOrchestration, IContainerOrchestration, IResourceOrchestration, IProductOrchestration).
-/// Two groups:
-/// <list type="bullet">
-/// <item><see cref="BulkSiblingBySingular"/> -- per-item methods with a CONFIRMED bulk sibling on
-/// the same interface (TrackInMaterial/TrackInMaterials). Calling the singular in a loop has a
-/// concrete, named fix: call the plural once. Every pair was verified by finding both signatures
-/// on the interface, with the plural taking a collection of the singular's subject.</item>
-/// <item><see cref="NoBulkMethodNames"/> -- methods with real per-call DB/service cost and NO bulk
-/// alternative at the platform level (verified: no plural sibling exists on the interface). The
-/// honest advice is to reduce iteration count; suggesting a bulk method would point at something
-/// that doesn't exist.</item>
-/// </list>
-/// Matching is name-based and additionally requires the receiver expression to contain
-/// "orchestration" (case-insensitive) -- the proxy field/property naming convention
-/// (_materialOrchestration, ContainerOrchestration, ...) -- so unrelated same-named methods on
-/// other types don't match.
+/// Method-name mappings used by orchestration loop rules.
+/// BulkSiblingBySingular supplies the suggested alternative; NoBulkMethodNames limits guidance
+/// to reviewing iteration counts. Matching also requires an orchestration-shaped receiver name.
 /// </summary>
 public static class OrchestrationMethodCatalog
 {

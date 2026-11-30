@@ -50,8 +50,8 @@ ad-hoc query pattern). See `EntityCatalog.NonLazyLoadedReferenceNames` /
 |---|---|---|---|
 | `LevelsToLoadGreaterThanOne` | Critical | `.Load(levelsToLoad: N)` / `.LoadRelations(...)` / `.LoadChildren(...)` with `N > 1` | Use the default one-level load and load deeper references only where actually needed. |
 | `LoadInsideLoop` | High (escalates to Critical) | `.Load`/`.LoadRelations`/`.LoadAttributes`/`.LoadChildren`/`.LoadReference`/`.LoadReferences` inside a loop body | Batch entities into a collection and perform one collection load outside the loop. |
-| `ExcessiveLazyLoading` | High | A known entity-type reference property (see the reflection-resolved entity catalog below) is dereferenced inside a loop or a LINQ lambda (`=>`) | Load the reference in advance with `LoadReference`/`LoadReferences` (or `LoadRelations` for collections) before the loop/LINQ chain. |
-| `LoadReferenceForFkOnly` | Medium | A reference entity's `.Id`/`.DefinitionId` is accessed. Verified against platform source: in server-side (pipeline) code the reference getter builds an Id-only stub and then implicitly calls `Load()` on it, so the dereference costs a full per-instance load while the raw FK already sits in the entity's native attributes | Use `GetNativeValue<long>("PropertyName")` to read the stored FK without triggering the load. Caveat: for versioned references (Product, Flow, ...) the stored value is the *DefinitionId* — if the specific version Id is genuinely needed, the load is legitimate. |
+| `ExcessiveLazyLoading` | High | A known entity-type reference property (see the reflection-resolved entity catalog below) is dereferenced inside a loop or a LINQ lambda (`=>`) | Batch-load the reference property with `LoadReference`/`LoadReferences` before the loop/LINQ chain. Loading relation collections does not establish that the reference property is preloaded. |
+| `LoadReferenceForFkOnly` | Medium | A reference entity's `.Id`/`.DefinitionId` is accessed; review whether the stored foreign key is sufficient | Use `GetNativeValue<long>("PropertyName")` to read the stored FK without triggering the load. Caveat: for versioned references (Product, Flow, ...) the stored value is the *DefinitionId* — if the specific version Id is genuinely needed, the load is legitimate. |
 | `ResolveInsideLoop` | High (escalates to Critical) | `.Resolve(` inside a loop body | Hoist the smart table load and prefer `BulkResolve` or a preloaded in-memory lookup. |
 | `QueryExecuteInsideLoop` | High (escalates to Critical) | `*query*.Execute(` / `queryObject.Execute(` inside a loop body | Batch the query inputs and execute once, then group results in memory. |
 | `SaveInsideLoop` | High (escalates to Critical) | `.SaveAttributes(`/`.Save(` inside a loop body, unless the receiver expression contains "Collection" (the batch-save form) | Batch entities into a collection and perform one collection `Save()` outside the loop — entity-aware, see below. |
@@ -137,42 +137,11 @@ project's `obj/project.assets.json` — and classifies every entity type by its 
 tracks whatever platform version a repository is actually on, and automatically includes that
 repository's own custom entities, with no snapshot to keep up to date. (Because it reads referenced
 assemblies, the repository must be restored; see [commands.md](commands.md) — "Entity catalog".)
-"Batch this into a collection" isn't equally true for every entity, so each is categorized by its base
-class into how it actually supports bulk operations:
-
-- **`Standard`** (`EntityInstance`/`EntityVersion`, e.g. `Material`, `Product`) — bulk `Load`/`Save`/
-  `Delete`, plus bulk create via a generated `{Entity}.CreateInstances(names)` on the singular class.
-  This is what the suggested-fix text has always assumed, and is correct for these.
-- **`Relation`** (`EntityRelation`, e.g. `SubContainer`, `WorkgroupResource` — ~20% of all entities)
-  — bulk `Load`/`Save`/`Delete` fine, but there is **no `CreateInstances`**; bulk creation normally
-  goes through the parent entity's `AddXRelations`-style helper instead.
-- **`ChildScoped`** (`ChildEntityInstance`/`StateModelFlowInstance`, e.g. `RecipeInstance`,
-  `ProtocolInstance`) — bulk `Load`/`Save`/`Delete` fine, but `Create()` is explicitly blocked;
-  creation must go through the parent entity.
-- **`NoBulk`** (built on a plain `CoreBase`/`CoreBaseCollection<T>` instead of the entity hierarchy,
-  e.g. `SmartTable`, `GenericTable`, `Action`, `Config`, `Role`, `LookupTable`) — no bulk operation of
-  any kind exists.
-
-A few small static sets on `EntityCatalog` stay **hand-curated**, because they encode facts reflection
-can't see from type metadata:
-- `CreateDisabled` (`MaterialDeviation`, `RecipeBody`, `RecipeInstance`, `ScheduleScenarioMessage`,
-  `MaterialLineStep`) and `AllBulkDisabled` (`MaterialLineStep` only) — entities that override a bulk
-  method to *throw* `InvalidOperationCmfException` even though their category would allow it. That's a
-  method-body (IL) fact, invisible to metadata reflection.
-- `NonLazyLoadedReferenceNames` (`EntityType`, `EntityTypeProperty`, `GenericTableProperty`,
-  `SmartTableProperty`, `ScalarType`) — in-memory structural-metadata definitions. Reflection classifies
-  them as entities (they're `CoreBase`-derived, like the *functional* second-class objects), but
-  dereferencing them never triggers a lazy load. Note that being `NoBulk` does **not** by itself imply
-  "in-memory": functional `CoreBase` entities like `ActionGroup`/`StateModel`/`Action` genuinely lazy-load,
-  so this exclusion is a targeted allowlist, not a blanket category rule.
-- `IdiomaticDirectInstantiationNames` (`QueryObject`) — entity-shaped types whose direct `new` is idiomatic.
-
-`CmFrameworkScanner.GetSaveFixMessage`/`GetCreateFixMessage`/`GetDeleteFixMessage` resolve the
-receiver's entity name (`TryGetKnownEntityName`) and return category-specific suggested-fix text —
-or `null` when the entity is `Standard` (or unresolved), in which case `LoopSensitiveCallRule` falls
-back to the rule's own fixed text, unchanged from before. This is deliberately conservative: a
-receiver name that doesn't match any catalog entry never gets a claim about bulk operations it
-wasn't verified to have.
+Bulk-operation guidance is category-specific: Standard entities support collection operations;
+Relation and ChildScoped entities require appropriate creation APIs; NoBulk entries receive no
+collection-operation recommendation. Compatibility exclusions prevent unsupported suggestions.
+Unknown receivers retain conservative guidance. Metadata reference types and supported query
+construction patterns are excluded from lazy-loading and instantiation recommendations.
 
 ## Adding a new rule
 
@@ -190,9 +159,154 @@ member access whether written as `a.Foo` or the null-conditional `a?.Foo`) live 
 
 ## Cross-reference and loop-exposure context
 
+### Action Group Summary
+
+MasterData wiring is many-to-many: one DEE can be wired to several Action Groups, and each group can
+have several DEEs. The resolver reads `DEEActionOrder` objects from numeric version folders under
+every Data manifest's `MasterData` content prefix. It retains every distinct `(Action, ActionGroup)`
+pair, including three or more groups in one file. An exact repeated pair keeps the highest numeric
+version's source across **all** roots; equal versions choose the ordinally greatest repository-relative
+path (using `/` separators). Missing version components are zero, so `2.10` equals `2.10.0`.
+
+`DeeCount` counts distinct DEE names under **each** group they are wired to, including DEEs with no
+findings or no source file in the selected scan scope. Repeated pairs do not increase the count.
+`RiskLevel` describes coupling: 1 DEE is `Low`, 2 are `Medium`, 3 are `High`, and 4 or more are
+`Critical`. It is separate from finding severity and does not affect `--fail-on`. Pre and Post
+groups remain distinct. Summaries sort by descending count, then ordinal Action Group name; DEE
+names and possible endpoints sort ordinally.
+
+`PossibleServiceEndpoints` lists possible static callers found by walking the existing name-based
+call graph backwards from the group's method segment. This is not runtime observation or proof of
+reachability through compiled platform code. It retains the existing endpoint resolver's
+`Cmf.Custom.Business/Cmf.Custom.Services` controller discovery limitation. Legacy report fallback
+without a scan graph leaves endpoint lists empty.
+
+This summary applies recognized Process Rule removals after JSON additions. Trace identifiers preserve the exact Action Group name.
+Malformed/unreadable MasterData JSON is skipped with a warning on stderr; unrelated valid files
+still contribute wiring.
+
+Both report modes show the summary in Markdown and HTML. SARIF records it as context under
+`runs[0].properties.actionGroupSummaries`, without adding diagnostics. See
+[the findings compatibility contract](action-group-wiring.md) for serialization and command options.
+
+### Action Group Origin
+
+`Origin` uses declared names from the repository's full Both scope, including when findings are
+restricted to changed files or a narrower scope. A matching Action Group class-name segment gives
+`Custom`; otherwise a matching distinctive method-name segment can give `Custom` when the runtime
+module name differs from its C# type name. With a declared-type index but no match, the result is
+`Oob`. This is source-name evidence, not a semantic proof that a type lives in a platform assembly.
+Without a declared-type index, including legacy report fallback, the result remains `Unknown`.
+Generated reports explain unavailable context and recommend enriched findings or `review`.
+
+**Constants-folder exclusion.** A metadata holder under `Common/Constants` can share a type or helper
+method name with a real platform implementation. Those declarations describe APIs rather than
+implementing them; counting them as implementation evidence would incorrectly imply `Custom`.
+
+An exact, case-sensitive `Constants` directory segment is excluded from **both** declared type and
+method indexes before syntax traversal. Windows, Unix and mixed separators are supported, including
+a relative path starting with `Constants/`. `Constants.cs`, `MyConstants` and `ConstantsHelpers` do
+not match. A genuine same-named implementation elsewhere still contributes evidence. This exclusion
+applies only to Origin evidence; normal rules still analyze Constants files.
+
+`CollectDeclaredNames` collects both sets in one cached traversal per eligible file. The public
+`CollectDeclaredTypeNames` and `CollectDeclaredMethodNames` wrappers remain available, while the
+scanner calls the combined collector once. [Origin classification](origin-classification.md) explains
+the evidence and how to retain it in reports.
+
+**Excluding generic BusinessObject lifecycle verbs.** The method-fallback guard excludes
+`Create`, `CreateEntity`, `CreateVersion`, `Save`, `Terminate`, `Load`, `TryLoad`,
+`LoadRelations`, `RemoveRelations`, `AddRelations`, `AddRelatedRelations`, `RemoveRelatedRelations`,
+`ObjectExists`, `GetVersions`, `Delete`, `Clone`, `ToString`, `Equals`, `GetHashCode` and `GetType`.
+A coincidental `Create()` method on an unrelated factory is insufficient evidence for custom
+ownership. The guard restricts method-name fallback only: a genuine declared type remains `Custom`
+even when its method is a lifecycle verb.
+
 Findings inside DEE files carry a `CrossReference` back to the Orchestration call site that triggers them
 (`CalledByOrchestration`/`NoCallerFound`), and Orchestration findings that are triggered by a DEE call
 carry the reverse link (`CalledByDee`). Findings flagged via `LoopInducedByCaller` (or escalated for the
 same reason) carry a `LoopExposure` chain describing the call path back to the loop that causes the
 repetition — rendered as prose by `CmLoopExposureFinder.FormatChain` and included in both the Standard and
 Detailed reports.
+
+### Recognized wiring removals
+
+Versioned Process Rule scripts can remove all groups with `RemoveAction` and
+`IsToRemoveAllVersions = true`, or `RemoveActionGroups(action.ActionGroupActions)`.
+A collection filtered with `ActionGroup.Name.Equals("Group")` removes one group.
+Names must resolve to literals or literal local variables, with exactly one distinct DEE name
+in the script. Ambiguous, helper-generated or dynamic names are outside this bounded analysis.
+Removal wins regardless of version order, including a subsequent JSON re-add; deployment history
+is not replayed. Ordinary DEEs outside ProcessRules are not removal sources.
+
+### Per-finding Action Groups
+
+DEE findings carry `ActionGroups` and `ActionGroupSources` lists. Corresponding indexes identify
+each group and its selected MasterData source. Markdown and HTML render all groups comma-joined;
+SARIF stores the lists in each result's properties. Unwired and non-DEE findings have null lists.
+The default findings file remains an array, with additive fields; consumers should tolerate new fields.
+
+### Also Triggers: curated nested Action Groups
+
+The embedded catalog supplies default nested Action Group edges. Traversal is cycle-safe and
+preserves direct-edge order. Markdown and HTML show Also Triggers; enriched JSON and SARIF retain
+the field. An absent entry means no known edge, not proof of no nested activity. These results are
+static candidates, not runtime observations. Repository configuration can replace or extend defaults.
+
+### Runtime trace identifiers
+
+`ActionGroupSummary.DeeSpanName` is exactly `DEE::{ActionGroup}`, including its complete Pre/Post
+suffix. Pre and Post remain distinct. Use the exact identifier for external correlation;
+static catalog or endpoint reachability alone does not prove that a span occurred at runtime.
+
+MasterData files are parsed independently across available processors, then merged in the globally
+ordered version/path sequence. Parallel parsing preserves pair selection, stable findings and source
+locations, including across multiple MasterData roots.
+
+`ProcessRuleSchemaRegeneration` also checks `IEntityType.AddProperties(...)`. The same entity requires
+a recognized subsequent `GenerateSchema()` or `GenerateEntityTypeDBSchema(...)` on the update
+execution path. An earlier schema call, a different entity or a conditional schema call that does not
+cover the update cannot satisfy it. An existence guard returning before the update is supported.
+
+ExcessiveLazyLoading recognizes a same-block, unconditional collection `LoadReference` or literal-array
+`LoadReferences` before foreach. The same reference and collection must match. `LoadRelations` loads
+relation data, not an arbitrary reference property: a relation type name (even one matching the property
+name), a direction/depth argument or the parameterless overload does not prove that property is loaded.
+Without a proven relation-to-reference mapping, these calls retain the finding. Filtering/ordering
+chains such as `collection.Where(...)` retain identity. Reassignment, aliasing, intervening
+calls/mutations, conditional preloads, local-function or lambda boundaries and unrecognized collection
+transformations retain the finding. The check does not follow values between methods or infer runtime
+state.
+
+ExcessiveLazyLoading suppresses an access only when its receiver type is resolved, its known base and
+interface hierarchy has no EntityBase/IEntityBase, and it exposes no LoadReference/LoadReferences/
+LoadRelations members. This covers DTOs with entity-shaped property names. Missing or ambiguous
+project/type metadata and unresolved base types retain the previous heuristic finding. Real entities
+and types exposing lazy-load APIs keep detection and the preload-before-loop check. The compilation
+is shared across semantic rules and does not execute analyzed code.
+
+### NativeValueInsteadOfProperty (Medium)
+
+For resolved platform Material, Product and Resource types (including their standard interfaces),
+`GetNativeValue<string>("Name")` can use `.Name` when the supported scalar-access checks pass.
+Other attributes, unknown types, differing value types and relation/FK reads are excluded. Missing
+semantic context does not produce speculative guidance. The catalog is deliberately limited to these
+verified type/property combinations; it does not recommend typed navigation for foreign-key reads.
+
+### LoadThenNativeValueOnly
+
+This rule requires visible availability evidence: the immediately preceding statement in the same
+block must call the same parameterless, void `Load()` method on the same stable receiver. Only the
+second load can be reported, and its subsequent receiver uses must be exclusively `GetNativeValue<T>`.
+Severity is Medium outside loops, High in a loop and Critical in nested or caller-induced loops.
+Keep a repeated load when it is an intentional refresh.
+
+A single load on an incoming parameter, a newly created lookup or an unknown object is not reported.
+Native-only reads, lookup-key assignments and object initializers do not establish availability.
+Caller state is not inferred across methods. Conditional or non-adjacent prior loads, different
+receivers, argument-taking overloads, aliases, escapes, reassignment, nested captures, other member
+uses and unresolved types do not produce this finding.
+
+Stable receivers are ordinary locals or value parameters, optionally through readonly fields.
+Mutable navigation fields and properties are excluded because identical syntax need not identify the
+same object on successive reads. Capture such a reference in a local before using this pattern.

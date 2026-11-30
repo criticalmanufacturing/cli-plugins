@@ -47,6 +47,9 @@ public static class CodeReviewPaths
     private static readonly Regex ProcessRulesSegmentRegex =
         new(@"Cmf\.[^\\/]+\.Data[\\/](?:Cmf\.[^\\/]+\.Data\.Packages[\\/])?DEEs[\\/]ProcessRules[\\/]", RegexOptions.Compiled);
 
+    private static readonly Regex ConstantsSegmentRegex =
+        new(@"(?:^|[\\/])Constants[\\/]", RegexOptions.Compiled);
+
     /// <summary>Returns the default relative folder roots for the given scope (DEEs, Orchestration, or Both), for this repository.</summary>
     public static string[] ResolveRoots(string repositoryRoot, ReviewScope scope)
     {
@@ -70,6 +73,26 @@ public static class CodeReviewPaths
         contentType.Equals("EntityTypes", StringComparison.OrdinalIgnoreCase) ||
         contentType.Equals("ProcessRulesPre", StringComparison.OrdinalIgnoreCase) ||
         contentType.Equals("ProcessRulesPost", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Existing literal MasterData prefixes from Data package manifests, in stable path order.</summary>
+    public static string[] DiscoverMasterDataRoots(string repositoryRoot) =>
+        DiscoverDataPackageContent(repositoryRoot)
+            .Where(content => content.ContentType.Equals("MasterData", StringComparison.OrdinalIgnoreCase))
+            .Select(content => Path.Combine(content.Directory, ExtractLiteralDirectory(content.Source)))
+            .Where(Directory.Exists)
+            .Select(path => GetRelativePath(repositoryRoot, path))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(path => path, StringComparer.Ordinal).ToArray();
+
+    /// <summary>Existing DEE/Process Rule content roots; empty for repositories containing only MasterData.</summary>
+    public static string[] DiscoverDeeContentRoots(string repositoryRoot) =>
+        DiscoverDataPackageContent(repositoryRoot)
+            .Where(content => content.ContentType.Equals("DEE", StringComparison.OrdinalIgnoreCase) || IsProcessRuleContent(content.ContentType))
+            .Select(content => Path.Combine(content.Directory, ExtractLiteralDirectory(content.Source)))
+            .Where(Directory.Exists)
+            .Select(path => GetRelativePath(repositoryRoot, path))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(path => path, StringComparer.Ordinal).ToArray();
 
     private static ResolvedRoots Discover(string repositoryRoot)
     {
@@ -314,6 +337,9 @@ public static class CodeReviewPaths
 
     /// <summary>True if the file sits under the DEEs/ProcessRules root -- one-time migration code, exempt from a couple of otherwise-real-time-only rules.</summary>
     public static bool IsOneTimeMigrationFile(string path) => ProcessRulesSegmentRegex.IsMatch(path);
+
+    /// <summary>True for an exact Constants directory segment, with either path separator.</summary>
+    public static bool IsConstantsFile(string path) => ConstantsSegmentRegex.IsMatch(path);
 
     /// <summary>True if the file is an extension-method file by folder or filename convention.</summary>
     public static bool IsExtensionFile(string path) =>

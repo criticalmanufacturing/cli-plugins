@@ -1,11 +1,11 @@
 # Command Reference
 
-`cmf-codereview` has three subcommands: `scan`, `report`, and `review`. All of them are built with
+`cmf-codereview` provides `scan`, `report`, `review`, and `pr-review`. All of them are built with
 `System.CommandLine`, so `--help` is available on the root command and on every subcommand
 (`cmf-codereview --help`, `cmf-codereview scan --help`, etc.) and always reflects the current option set.
 
 Exit code is `0` on success and non-zero on any unhandled error (e.g. a missing required option, an
-invalid path, a malformed findings file), or when `scan --fail-on` is used and a qualifying finding exists
+invalid path, a malformed findings file), or when `scan` or `pr-review` is run with `--fail-on` and a qualifying finding exists
 (see below).
 
 ## `scan`
@@ -14,7 +14,7 @@ Runs the review engine over a repository and prints findings as a JSON array by 
 SARIF 2.1.0 log with `--report-format Sarif`. Optionally also saves the selected output to a file.
 
 ```bash
-cmf-codereview scan --repository-root <path> [--scope DEEs|Orchestration|Both] [--roots <rel1> <rel2> ...] [--output <file>] [--report-format Json|Sarif] [--changed-files-list <file>] [--fail-on Critical|High|Medium] [--update-baseline]
+cmf-codereview scan --repository-root <path> [--scope DEEs|Orchestration|Both] [--roots <rel1> <rel2> ...] [--output <file>] [--report-format Json|Sarif] [--include-action-group-summary] [--changed-files-list <file>] [--fail-on Critical|High|Medium] [--update-baseline]
 ```
 
 | Option | Required | Default | Description |
@@ -24,6 +24,7 @@ cmf-codereview scan --repository-root <path> [--scope DEEs|Orchestration|Both] [
 | `--roots` | No | (derived from `--scope`) | One or more explicit relative folders to scan instead of the `--scope` default. Accepts multiple values, e.g. `--roots Cmf.Custom.Data/Cmf.Custom.Data.Packages/DEEs Cmf.Custom.Business/Cmf.Custom.Common`. |
 | `--output` | No | (none — stdout only) | Path to also write findings in the selected format to disk. Parent directories are created automatically. |
 | `--report-format` | No | `Json` | `Json` (findings array) or `Sarif` (SARIF 2.1.0). Values are case-insensitive. The selected format applies to stdout and `--output`. |
+| `--include-action-group-summary` | No | `false` | JSON: write a `{ Findings, ActionGroupSummaries }` envelope instead of the legacy array. SARIF: include summaries in run properties. Applies to stdout and `--output`. |
 | `--changed-files-list` | No | (none — reports on every scanned file) | Path to a text file listing changed files, one relative or absolute path per line (e.g. the output of `git diff --name-only`). When given, only findings on those files are returned — but the whole repository is still analyzed for cross-reference and loop-exposure context, so a finding on a changed file caused by an unchanged caller elsewhere is still correctly reported. Intended for CI gates that should only comment on files actually touched by a change. |
 | `--fail-on` | No | (none — always exits `0`) | `Critical`, `High`, or `Medium`. When given, the command exits `1` if any reported finding is at or above this severity. Omit it to keep `scan` purely informational. |
 | `--update-baseline` | No | `false` | Write all current findings (ignoring any existing baseline) to `.codereview.baseline.json` at the repository root, accepting them as known debt — subsequent scans only report findings not in the baseline. Always exits `0` (ignores `--fail-on`). See [docs/configuration.md](configuration.md). |
@@ -116,7 +117,7 @@ cmf-codereview report --findings-path <file> [--repository-root <path>] [--repor
 | Option | Required | Default | Description |
 |---|---|---|---|
 | `--findings-path` | Yes | — | Path to a findings JSON file produced by `scan`. |
-| `--repository-root` | No | current directory | Used only to compute the default `--report-path` when `--report-path` is not given. Ignored when `--stdout` is set. |
+| `--repository-root` | No | current directory for output path only | Computes the default report path. When explicitly supplied, also resolves MasterData counts for findings files without a recorded summary, including with `--stdout`. This fallback does not rebuild a call graph. |
 | `--report-path` | No | `Tools/CodeReview/Reports/cm-framework-scan-<mode>-<timestamp>.<md\|html\|sarif>` under `--repository-root` | Output path for the report. The default file extension follows `--report-format`. Ignored when `--stdout` is set. |
 | `--report-mode` | No | `Standard` | `Standard` (severity-grouped) or `Detailed` (rule-grouped) report shape — see [docs/rules.md](rules.md#cross-reference-and-loop-exposure-context). |
 | `--report-format` | No | `Markdown` | `Markdown` (portable — for PR comments, plain viewers) or `Html` (a single self-contained page — no external assets, opens straight from disk — with a live text filter, collapsible severity-colored rule sections, and light/dark theming, for triaging findings in a browser). Markdown and HTML honour `--report-mode`; SARIF emits the same log for Standard and Detailed. `Sarif` produces machine-readable static analysis results. |
@@ -125,6 +126,14 @@ cmf-codereview report --findings-path <file> [--repository-root <path>] [--repor
 | `--stdout` | No | `false` | Print the report to stdout instead of writing a file — no file is created when this is set. Works for all report formats, including SARIF. Useful for piping the content elsewhere (e.g. into a pull request comment) without leaving a report artifact on disk. |
 
 Prints the resolved report path to stdout on success (or the report content itself, when `--stdout` is set).
+
+`report` accepts legacy arrays and enriched findings envelopes. Recorded summaries, including an
+empty summary, take precedence over the current repository. See [action-group-wiring.md](action-group-wiring.md).
+Legacy findings files do not retain the scan's call graph. Reports state that possible endpoints are
+unavailable; empty fallback lists are not evidence that a group has no callers. Use
+`scan --include-action-group-summary` or `review` to retain scan context. SARIF carries the same
+explanation in `runs[0].properties.actionGroupSummaryNote`.
+Origin also remains `Unknown` for legacy findings because declaration indexes were not recorded.
 
 **Examples**
 
@@ -154,7 +163,7 @@ One-shot: runs `scan` and `report` together against a repository, so both the fi
 report are produced from a single command.
 
 ```bash
-cmf-codereview review --repository-root <path> [--scope DEEs|Orchestration|Both] [--roots <rel1> <rel2> ...] [--findings-path <file>] [--report-path <file>] [--report-mode Standard|Detailed] [--report-format Markdown|Html|Sarif] [--title <text>] [--summary <text>]
+cmf-codereview review --repository-root <path> [--scope DEEs|Orchestration|Both] [--roots <rel1> <rel2> ...] [--findings-path <file>] [--include-action-group-summary] [--report-path <file>] [--report-mode Standard|Detailed] [--report-format Markdown|Html|Sarif] [--title <text>] [--summary <text>]
 ```
 
 | Option | Required | Default | Description |
@@ -163,6 +172,7 @@ cmf-codereview review --repository-root <path> [--scope DEEs|Orchestration|Both]
 | `--scope` | No | `Both` | Same as `scan --scope`. |
 | `--roots` | No | (derived from `--scope`) | Same as `scan --roots`. |
 | `--findings-path` | No | `Tools/CodeReview/Reports/cm-framework-scan-<timestamp>.json` under `--repository-root` | Where to write the intermediate findings JSON. |
+| `--include-action-group-summary` | No | `false` | Save an enriched findings envelope for later reports. The immediate report always uses the scan's in-memory summary. |
 | `--report-path` | No | (see `report` command) | Output path for the report. |
 | `--report-mode` | No | `Standard` | Same as `report --report-mode`. |
 | `--report-format` | No | `Markdown` | Same as `report --report-format`. |
@@ -192,6 +202,28 @@ Scan and produce a Detailed, self-contained HTML report for browser triage:
 ```bash
 cmf-codereview review --repository-root C:\repos\YourProject --report-mode Detailed --report-format Html
 ```
+
+## `pr-review`
+
+Runs the Azure DevOps PR review from the repository checkout. Git fetches the target branch from
+`origin` and compares `HEAD` with the merge base. The scanner reports findings in changed files,
+using the full repository for analysis. The command posts a summary and inline comments for
+findings on added or modified lines. It recognizes fingerprints from previous reviews, including
+resolved threads and comments posted by the pipeline templates.
+
+```bash
+cmf-codereview pr-review --repository-root . --output findings.json --fail-on High
+```
+
+Use a checkout with full history (`fetchDepth: 0`) and credentials for `git fetch`
+(`persistCredentials: true`), and restore the solution before running the command. The command reads
+`SYSTEM_PULLREQUEST_TARGETBRANCH` and uses `SYSTEM_TEAMFOUNDATIONCOLLECTIONURI`, `SYSTEM_TEAMPROJECT`,
+`BUILD_REPOSITORY_ID`, and `SYSTEM_PULLREQUEST_PULLREQUESTID` when publishing. Map `$(System.AccessToken)`
+to `SYSTEM_ACCESSTOKEN` and grant the build identity permission to contribute to pull requests.
+
+`--output` optionally saves the findings JSON. `--fail-on` accepts `Critical`, `High`, or `Medium`.
+When the threshold is met anywhere in a changed file, the command writes the findings and exits `1`
+before posting comments. An omitted or empty threshold enables comment-only review.
 
 ## SARIF output
 
@@ -232,7 +264,7 @@ cmf-codereview report --findings-path findings.json --report-mode Detailed --rep
 Supported Process Rule checks and deployment evidence that still needs review are documented in
 [rules.md](rules.md#process-rule-deployment-validation).
 
-## Choosing between the three commands
+## Choosing a command
 
 - Use **`review`** for everyday use — it's the one-command path from repository to report.
 - Use **`scan`** on its own when you want the raw findings JSON to feed into other tooling (a dashboard, a
@@ -241,6 +273,7 @@ Supported Process Rule checks and deployment evidence that still needs review ar
 - Use **`report`** on its own to re-render a report (e.g. switch from Standard to Detailed, change the
   title, or get Markdown on stdout via `--stdout`) from a findings JSON you already have, without
   re-scanning the repository.
+- Use **`pr-review`** for changed-file analysis and inline comments in Azure DevOps PR builds.
 
 ## Example: gating a pull request without writing a report file
 
@@ -256,6 +289,5 @@ cmf-codereview report --findings-path findings.json --report-mode Detailed --std
 # REST API call, or an existing CLI/task for that), then propagate $scanExitCode as the step's exit code.
 ```
 
-This plugin does not post pull request comments itself (it has no knowledge of Azure DevOps, GitHub, or
-any other host) — that step belongs in your pipeline, using whatever mechanism your CI platform/toolchain
-already provides for commenting on a PR.
+This example produces Markdown for consumers that handle PR comments. For Azure DevOps inline
+comments, use `pr-review`.
