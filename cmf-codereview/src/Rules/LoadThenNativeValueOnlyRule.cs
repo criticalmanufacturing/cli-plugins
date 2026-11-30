@@ -55,7 +55,11 @@ public sealed class LoadThenNativeValueOnlyRule : IReviewRule
             SymbolEqualityComparer.Default.Equals(rootSymbol, model.GetSymbolInfo(id).Symbol));
         // Key-based lookup populates native data; GetNativeValue itself does not fetch missing values.
         if (scope.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a => a.SpanStart < load.SpanStart &&
-            a.Left is MemberAccessExpressionSyntax key && key.Name.Identifier.ValueText is "Name" or "Id" or "DefinitionId" && Same(key.Expression))) return false;
+            ((a.Left is MemberAccessExpressionSyntax key && IsLookupKey(key.Name.Identifier.ValueText) && Same(key.Expression)) ||
+             (Scope(a) == scope && Same(a.Left) && HasLookupKeyInitializer(a.Right)))) ||
+            scope.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v => v.SpanStart < load.SpanStart && Scope(v) == scope &&
+                SymbolEqualityComparer.Default.Equals(model.GetDeclaredSymbol(v), receiverSymbol) &&
+                v.Initializer?.Value is { } initialValue && HasLookupKeyInitializer(initialValue))) return false;
         // A direct alias or escape anywhere in this callable defeats the local usage proof.
         if (scope.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v => v.Initializer?.Value is { } value && Same(Unwrap(value))) ||
             scope.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a => Same(Unwrap(a.Right))) ||
@@ -80,6 +84,13 @@ public sealed class LoadThenNativeValueOnlyRule : IReviewRule
         }
         return reads > 0;
     }
+
+    private static bool IsLookupKey(string name) => name is "Name" or "Id" or "DefinitionId";
+
+    private static bool HasLookupKeyInitializer(ExpressionSyntax expression) =>
+        Unwrap(expression) is BaseObjectCreationExpressionSyntax { Initializer: { } initializer } &&
+        initializer.Expressions.OfType<AssignmentExpressionSyntax>().Any(assignment =>
+            assignment.Left is IdentifierNameSyntax key && IsLookupKey(key.Identifier.ValueText));
 
     private static ExpressionSyntax Unwrap(ExpressionSyntax expression) => expression is ParenthesizedExpressionSyntax p ? Unwrap(p.Expression) : expression;
     private static IdentifierNameSyntax? Root(ExpressionSyntax expression) => expression switch

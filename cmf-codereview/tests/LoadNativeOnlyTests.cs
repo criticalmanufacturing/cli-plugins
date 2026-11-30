@@ -13,6 +13,15 @@ public class LoadNativeOnlyTests
     [InlineData("entity.Load();", null)]
     [InlineData("entity.Load(); var value = entity.Name;", null)]
     [InlineData("entity.Name = \"Example\"; entity.Load(); var value = entity.GetNativeValue<long>(\"Id\");", null)]
+    [InlineData("var lookup = new Material { Name = \"Example\" }; lookup.Load(); var value = lookup.GetNativeValue<long>(\"Id\");", null)]
+    [InlineData("var lookup = new Material { Id = 42 }; lookup.Load(); var value = lookup.GetNativeValue<string>(\"Name\");", null)]
+    [InlineData("Material lookup = new() { DefinitionId = 42 }; lookup.Load(); var value = lookup.GetNativeValue<long>(\"Id\");", null)]
+    [InlineData("entity = new Material { Name = \"Example\" }; entity.Load(); var value = entity.GetNativeValue<long>(\"Id\");", null)]
+    [InlineData("holder.Material = new() { Name = \"Example\" }; holder.Material.Load(); var value = holder.Material.GetNativeValue<long>(\"Id\");", null)]
+    [InlineData("var unrelated = new Material { Name = \"Example\" }; entity.Load(); var value = entity.GetNativeValue<long>(\"Id\");", "Medium")]
+    [InlineData("var lookup = new Material { MaintenanceActivities = new Material { Name = \"Example\" } }; lookup.Load(); var value = lookup.GetNativeValue<long>(\"Id\");", "Medium")]
+    [InlineData("var lookup = new Material { MaintenanceActivities = null }; lookup.Load(); var value = lookup.GetNativeValue<long>(\"Id\");", "Medium")]
+    [InlineData("var lookup = new Material(); lookup.Load(); var value = lookup.GetNativeValue<long>(\"Id\");", "Medium")]
     [InlineData("entity.Load(); var value = entity.GetNativeValue<long>(\"Id\"); var activities = entity.MaintenanceActivities;", null)]
     [InlineData("other.Load(); var value = entity.GetNativeValue<long>(\"Id\");", null)]
     [InlineData("entity.Load(); var alias = entity; var value = entity.GetNativeValue<long>(\"Id\");", null)]
@@ -52,6 +61,8 @@ public class LoadNativeOnlyTests
             using System.Collections.Generic;
             namespace Cmf.Foundation.BusinessObjects {
                 public class EntityBase {
+                    public long Id { get; set; }
+                    public long DefinitionId { get; set; }
                     public void Load() {}
                     public T GetNativeValue<T>(string name) => default(T);
                 }

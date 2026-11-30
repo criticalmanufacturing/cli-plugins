@@ -303,6 +303,7 @@ Other property/method use, no native read, aliases, escapes, reassignment, neste
 unresolved types and invocation-based receivers are excluded. Analysis is local to the callable and
 does not prove runtime loaded state. A handler also reading MaintenanceActivities is a negative case.
 
-A preceding Name/Id/DefinitionId assignment is excluded: loading by a lookup key can be necessary
-to populate native values, even when the only later read is GetNativeValue. This rule identifies a
-bounded review pattern; it does not prove that the native-value store is already populated.
+A preceding Name/Id/DefinitionId assignment or object initializer on the same receiver is excluded.
+Loading by a lookup key can be necessary to populate native values, even when the only later read is
+GetNativeValue. This rule identifies a bounded review pattern; it does not prove that the native-value
+store is already populated.
