@@ -295,15 +295,18 @@ verified type/property combinations; it does not recommend typed navigation for 
 
 ### LoadThenNativeValueOnly
 
-A resolved entity `Load()` followed exclusively by `GetNativeValue<T>` uses of that same receiver
-in the enclosing callable produces a review finding: Medium outside loops, High in a loop and
-Critical for nested or caller-induced loops using the existing loop weighting. Verify that the values
-are already available before removing the load; otherwise source them from an already-loaded collection.
-Other property/method use, no native read, aliases, escapes, reassignment, nested callable captures,
-unresolved types and invocation-based receivers are excluded. Analysis is local to the callable and
-does not prove runtime loaded state. A handler also reading MaintenanceActivities is a negative case.
+This rule requires visible availability evidence: the immediately preceding statement in the same
+block must call the same parameterless, void `Load()` method on the same stable receiver. Only the
+second load can be reported, and its subsequent receiver uses must be exclusively `GetNativeValue<T>`.
+Severity is Medium outside loops, High in a loop and Critical in nested or caller-induced loops.
+Keep a repeated load when it is an intentional refresh.
 
-A preceding Name/Id/DefinitionId assignment or object initializer on the same receiver is excluded.
-Loading by a lookup key can be necessary to populate native values, even when the only later read is
-GetNativeValue. This rule identifies a bounded review pattern; it does not prove that the native-value
-store is already populated.
+A single load on an incoming parameter, a newly created lookup or an unknown object is not reported.
+Native-only reads, lookup-key assignments and object initializers do not establish availability.
+Caller state is not inferred across methods. Conditional or non-adjacent prior loads, different
+receivers, argument-taking overloads, aliases, escapes, reassignment, nested captures, other member
+uses and unresolved types do not produce this finding.
+
+Stable receivers are ordinary locals or value parameters, optionally through readonly fields.
+Mutable navigation fields and properties are excluded because identical syntax need not identify the
+same object on successive reads. Capture such a reference in a local before using this pattern.

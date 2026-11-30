@@ -6,11 +6,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Cmf.Cli.Plugin.CodeReview.Rules;
 
-/// <summary>Finds bounded entity loads whose subsequent receiver uses are exclusively native-value reads.</summary>
+/// <summary>Finds repeated entity loads with visible prior-load evidence and only native-value reads afterward.</summary>
 public sealed class LoadThenNativeValueOnlyRule : IReviewRule
 {
     public const string RuleName = "LoadThenNativeValueOnly";
-    private const string Fix = "Verify that the native values are already available and remove the explicit Load, or source the required values from an already-loaded collection. Keep the load when it is needed to obtain those values.";
+    private const string Fix = "The same receiver was loaded immediately beforehand. Remove the repeated Load if no refresh is intended; keep intentional refreshes.";
     public IEnumerable<string> EscalatableRuleNames => [RuleName];
 
     public IEnumerable<RuleMatch> FindMatches(RuleFileContext context)
@@ -22,7 +22,7 @@ public sealed class LoadThenNativeValueOnlyRule : IReviewRule
             .Where(call => IsCandidate(call, model)).ToHashSet();
         if (candidates.Count == 0) yield break;
         var loopRule = new LoopSensitiveCallRule(RuleName, (call, _) => candidates.Contains(call),
-            "Load followed only by native-value reads", Fix, Fix);
+            "Repeated load followed only by native-value reads", Fix, Fix);
         foreach (var match in loopRule.FindMatches(context)) yield return match with { RuleName = RuleName };
         foreach (var call in candidates)
         {
@@ -31,7 +31,7 @@ public sealed class LoadThenNativeValueOnlyRule : IReviewRule
             var method = context.GetMethodNameForLine(line);
             if (method is not null && context.GetLoopExposure(method)?.Kind == LoopExposure.CalledFromLoopKind) continue;
             yield return new RuleMatch(RuleName, line, Severity.Medium,
-                "This entity's subsequent uses in the enclosing scope are only GetNativeValue reads; review whether its explicit Load is necessary.", Fix);
+                "The same entity was loaded immediately beforehand, and subsequent uses are only GetNativeValue reads; review whether the repeated Load is necessary.", Fix);
         }
     }
 
@@ -53,13 +53,8 @@ public sealed class LoadThenNativeValueOnlyRule : IReviewRule
             Root(expression) is { } otherRoot && SymbolEqualityComparer.Default.Equals(rootSymbol, model.GetSymbolInfo(otherRoot).Symbol);
         bool RootUse(SyntaxNode node) => node.DescendantNodesAndSelf().OfType<IdentifierNameSyntax>().Any(id =>
             SymbolEqualityComparer.Default.Equals(rootSymbol, model.GetSymbolInfo(id).Symbol));
-        // Key-based lookup populates native data; GetNativeValue itself does not fetch missing values.
-        if (scope.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a => a.SpanStart < load.SpanStart &&
-            ((a.Left is MemberAccessExpressionSyntax key && IsLookupKey(key.Name.Identifier.ValueText) && Same(key.Expression)) ||
-             (Scope(a) == scope && Same(a.Left) && HasLookupKeyInitializer(a.Right)))) ||
-            scope.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v => v.SpanStart < load.SpanStart && Scope(v) == scope &&
-                SymbolEqualityComparer.Default.Equals(model.GetDeclaredSymbol(v), receiverSymbol) &&
-                v.Initializer?.Value is { } initialValue && HasLookupKeyInitializer(initialValue))) return false;
+        // Native-only use does not establish availability, including for parameters and new objects.
+        if (!IsStableReceiver(receiver, model) || !WasLoadedImmediatelyBefore(load, model, Same)) return false;
         // A direct alias or escape anywhere in this callable defeats the local usage proof.
         if (scope.DescendantNodes().OfType<VariableDeclaratorSyntax>().Any(v => v.Initializer?.Value is { } value && Same(Unwrap(value))) ||
             scope.DescendantNodes().OfType<AssignmentExpressionSyntax>().Any(a => Same(Unwrap(a.Right))) ||
@@ -85,12 +80,31 @@ public sealed class LoadThenNativeValueOnlyRule : IReviewRule
         return reads > 0;
     }
 
-    private static bool IsLookupKey(string name) => name is "Name" or "Id" or "DefinitionId";
+    private static bool WasLoadedImmediatelyBefore(InvocationExpressionSyntax load, SemanticModel model, Func<ExpressionSyntax, bool> sameReceiver)
+    {
+        if (load.ArgumentList.Arguments.Count != 0 ||
+            model.GetSymbolInfo(load).Symbol is not IMethodSymbol { IsStatic: false, ReducedFrom: null, ReturnsVoid: true, Arity: 0 } method ||
+            load.Parent is not ExpressionStatementSyntax { Parent: BlockSyntax block } statement) return false;
+        var index = block.Statements.IndexOf(statement);
+        return index > 0 && block.Statements[index - 1] is ExpressionStatementSyntax
+        {
+            Expression: InvocationExpressionSyntax
+            {
+                Expression: MemberAccessExpressionSyntax { Name.Identifier.ValueText: "Load" } previousMember,
+                ArgumentList.Arguments.Count: 0
+            } previous
+        } && sameReceiver(previousMember.Expression) &&
+            SymbolEqualityComparer.Default.Equals(method, model.GetSymbolInfo(previous).Symbol);
+    }
 
-    private static bool HasLookupKeyInitializer(ExpressionSyntax expression) =>
-        Unwrap(expression) is BaseObjectCreationExpressionSyntax { Initializer: { } initializer } &&
-        initializer.Expressions.OfType<AssignmentExpressionSyntax>().Any(assignment =>
-            assignment.Left is IdentifierNameSyntax key && IsLookupKey(key.Identifier.ValueText));
+    private static bool IsStableReceiver(ExpressionSyntax receiver, SemanticModel model) => Unwrap(receiver) switch
+    {
+        IdentifierNameSyntax name => model.GetSymbolInfo(name).Symbol is
+            ILocalSymbol { RefKind: RefKind.None } or IParameterSymbol { RefKind: RefKind.None } or IFieldSymbol { IsReadOnly: true },
+        MemberAccessExpressionSyntax member => model.GetSymbolInfo(member).Symbol is IFieldSymbol { IsReadOnly: true } &&
+            IsStableReceiver(member.Expression, model),
+        _ => false
+    };
 
     private static ExpressionSyntax Unwrap(ExpressionSyntax expression) => expression is ParenthesizedExpressionSyntax p ? Unwrap(p.Expression) : expression;
     private static IdentifierNameSyntax? Root(ExpressionSyntax expression) => expression switch
