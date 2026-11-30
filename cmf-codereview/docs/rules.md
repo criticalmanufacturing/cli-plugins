@@ -181,7 +181,7 @@ reachability through compiled platform code. It retains the existing endpoint re
 `Cmf.Custom.Business/Cmf.Custom.Services` controller discovery limitation. Legacy report fallback
 without a scan graph leaves endpoint lists empty.
 
-This summary applies recognized Process Rule removals after JSON additions. Trace-span identifiers are not resolved by this summary.
+This summary applies recognized Process Rule removals after JSON additions. Trace identifiers preserve the exact Action Group name.
 Malformed/unreadable MasterData JSON is skipped with a warning on stderr; unrelated valid files
 still contribute wiring.
 
@@ -252,3 +252,9 @@ The embedded catalog supplies default nested Action Group edges. Traversal is cy
 preserves direct-edge order. Markdown and HTML show Also Triggers; enriched JSON and SARIF retain
 the field. An absent entry means no known edge, not proof of no nested activity. These results are
 static candidates, not runtime observations. Repository configuration can replace or extend defaults.
+
+### Runtime trace identifiers
+
+`ActionGroupSummary.DeeSpanName` is exactly `DEE::{ActionGroup}`, including its complete Pre/Post
+suffix. Pre and Post remain distinct. Use the exact identifier for external correlation;
+static catalog or endpoint reachability alone does not prove that a span occurred at runtime.
