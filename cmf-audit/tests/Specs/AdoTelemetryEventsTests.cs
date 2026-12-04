@@ -11,6 +11,17 @@ namespace specs
     {
         private static JsonElement J(string json) => JsonDocument.Parse(json).RootElement.Clone();
 
+        [Fact]
+        public void StandaloneFeatureEventDefinitionsMatchCollectorSchema()
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory != null && !Directory.Exists(Path.Combine(directory.FullName, "cmf-ado-telemetry")))
+                directory = directory.Parent;
+            Assert.NotNull(directory);
+            var file = Path.Combine(directory!.FullName, "cmf-ado-telemetry", "AdoTelemetry.Data", "MasterData", "11230.0.1", "001-ADOTelemetry-IoTEvents.json");
+            Assert.True(JsonNode.DeepEquals(JsonNode.Parse(AdoTelemetryEvents.MasterDataJson()), JsonNode.Parse(File.ReadAllText(file))));
+        }
+
         private static PipelineRunsSettings Settings() =>
             PipelineRunsSettings.From(new PipelineRunsOptions
             {
