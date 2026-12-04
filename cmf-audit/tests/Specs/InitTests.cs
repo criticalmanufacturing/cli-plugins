@@ -264,6 +264,15 @@ namespace specs
                     Assert.True(File.Exists(Path.Combine(builds, file)), file);
                 }
 
+                var telemetryPipeline = File.ReadAllText(Path.Combine(builds, "CD-AdoTelemetry.yml"));
+                var telemetryTask = File.ReadAllText(Path.Combine(builds, ".tasks", "collect-ado-telemetry.yml"));
+                Assert.DoesNotContain("<%=", telemetryPipeline);
+                Assert.Contains("--typedEvents", telemetryTask);
+                Assert.Contains("--strictCollection", telemetryTask);
+                var auditPackage = Path.Combine(root, Init.AuditPackageName);
+                Assert.Empty(Directory.GetFiles(auditPackage, "Dataset-ADO*.xml", SearchOption.AllDirectories));
+                Assert.False(Directory.Exists(Path.Combine(root, "Cmf.Community.AdoTelemetry")));
+
                 // shared tasks the project already had are kept
                 Assert.Equal("# project version\n", File.ReadAllText(Path.Combine(builds, ".tasks", "use-node-version.yml")));
 
