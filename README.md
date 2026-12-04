@@ -7,6 +7,10 @@ Plugins for the [Critical Manufacturing CLI](https://github.com/criticalmanufact
 | [cmf-codereview](cmf-codereview/README.md) | Static analysis of CM customization C# code, with JSON findings and Markdown or HTML reports. |
 | [cmf-audit](cmf-audit/README.md) | Audit CM CLI based projects. |
 
+The repository also contains [ADO Telemetry](cmf-ado-telemetry/README.md), a
+standalone MES feature providing event definitions, datasets and dashboards.
+Its deployment packages are independent of the optional `cmf-audit` collector.
+
 ## Repository layout
 
 Each plugin has its own source, tests, documentation, and npm package. Run the
