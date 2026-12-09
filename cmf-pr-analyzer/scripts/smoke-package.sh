@@ -20,7 +20,7 @@ install_dir="$(mktemp -d)"
 trap 'rm -rf -- "$install_dir"' EXIT
 npm install --global --prefix "$install_dir/npm" \
   --registry=https://registry.npmjs.org/ --no-audit --no-fund \
-  --allow-scripts=@criticalmanufacturing/pr-analyzer,@criticalmanufacturing/codereview \
+  --allow-scripts="file:$scanner_archive,file:$analyzer_archive" \
   "$scanner_archive" "$analyzer_archive"
 
 analyzer="$install_dir/npm/bin/cmf-pr-analyzer"

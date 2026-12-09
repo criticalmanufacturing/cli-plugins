@@ -149,7 +149,7 @@ The default report paths are excluded from Git in that checkout.
 | Symptom | Check |
 | --- | --- |
 | npm returns `401`, `403` or `404` | Confirm feed access and that it serves the required versions, or install the original release archives together. For AI, the configured CMF feed must serve the central policy under the `latest` tag. |
-| npm requires approval of install scripts | Add `--allow-scripts=@criticalmanufacturing/pr-analyzer,@criticalmanufacturing/codereview` to the npm install command if your npm version enforces a script allowlist. |
+| npm requires approval of install scripts | Add `--allow-scripts=@criticalmanufacturing/pr-analyzer,@criticalmanufacturing/codereview` to the npm install command for registry installs when your npm version enforces a script allowlist. For local archives, use their absolute `file:` paths in the allowlist. |
 | `cmf-pr-analyzer` is missing in a new terminal | Confirm that the analyzer's `commands` directory is on that terminal’s `PATH`. |
 | The AI reviewer cannot create its environment | Run `python3 -c 'import ensurepip, venv'`. On Debian or Ubuntu, install `python3-venv` in the Dev Container image, or run `sudo apt-get update && sudo apt-get install -y python3-venv` inside the container if you have sudo access. |
 | Git rejects a trusted bind-mounted checkout because of ownership | From the root of that checkout, run `git config --global --add safe.directory "$PWD"` inside the container. |
