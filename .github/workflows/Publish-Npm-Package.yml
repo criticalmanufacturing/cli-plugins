@@ -1,0 +1,126 @@
+name: Publish an npm package
+
+on:
+  workflow_call:
+    inputs:
+      plugin:
+        type: string
+        required: true
+      run_id:
+        type: string
+        required: true
+      dist_tag:
+        type: string
+        required: true
+      registry:
+        type: string
+        required: true
+    secrets:
+      npm_token:
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+env:
+  NPM_REGISTRY: ${{ inputs.registry }}
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Verify the package run
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLUGIN: ${{ inputs.plugin }}
+          RUN_ID: ${{ inputs.run_id }}
+          DIST_TAG: ${{ inputs.dist_tag }}
+        run: |
+          case "$PLUGIN" in
+            audit) workflow=Package-Audit ;;
+            codereview) workflow=Package-CodeReview ;;
+            *) echo '::error::Unknown plugin.'; exit 1 ;;
+          esac
+          if [[ ! "$NPM_REGISTRY" =~ ^https://[^[:space:]@]+$ ]]; then
+            echo '::error::Configure an HTTPS npm registry URL for this plugin. For Audit, set AUDIT_NPM_REGISTRY.'
+            exit 1
+          fi
+          if [[ ! "$RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "::error::Enter a numeric $workflow run ID."
+            exit 1
+          fi
+          if [[ "$DIST_TAG" != next && "$DIST_TAG" != latest ]]; then
+            echo '::error::Select next or latest as the distribution tag.'
+            exit 1
+          fi
+          if ! commit=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" | jq -er \
+            --arg repo "$GITHUB_REPOSITORY" --arg workflow_path ".github/workflows/$workflow.yml" '
+              select(.path == $workflow_path and
+                     .head_repository.full_name == $repo and .head_branch == "main" and
+                     (.event == "push" or .event == "workflow_dispatch") and
+                     .status == "completed" and .conclusion == "success") |
+              .head_sha | select(test("^[0-9a-f]{40}$"))
+            '); then
+            echo "::error::Select a successful $workflow push or manual run from main."
+            exit 1
+          fi
+          status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$commit...$GITHUB_SHA" --jq '.status')
+          if [[ "$status" != ahead && "$status" != identical ]]; then
+            echo '::error::The package source commit is outside the history of main.'
+            exit 1
+          fi
+          printf 'commit=%s\n' "$commit" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ steps.source.outputs.commit }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: ${{ env.NPM_REGISTRY }}
+          package-manager-cache: false
+      - name: Read the package version from the source commit
+        id: package
+        working-directory: cmf-${{ inputs.plugin }}
+        run: |
+          node --input-type=module <<'JS'
+          import { appendFileSync, readFileSync } from 'node:fs';
+          import { validateVersion } from './scripts/package.mjs';
+          const { version } = JSON.parse(readFileSync('npm/package.json', 'utf8'));
+          appendFileSync(process.env.GITHUB_OUTPUT, `version=${validateVersion(version)}\n`);
+          JS
+      - uses: actions/download-artifact@v8
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.run_id }}
+          name: ${{ inputs.plugin }}-${{ steps.package.outputs.version }}
+          path: ${{ runner.temp }}/plugin-release
+      - name: Verify the archive
+        id: archive
+        working-directory: cmf-${{ inputs.plugin }}
+        env:
+          ARCHIVE_DIR: ${{ runner.temp }}/plugin-release
+          PACKAGE_VERSION: ${{ steps.package.outputs.version }}
+          SOURCE_COMMIT: ${{ steps.source.outputs.commit }}
+        run: |
+          archive=$(node scripts/package.mjs archive "$ARCHIVE_DIR" "$PACKAGE_VERSION" "$SOURCE_COMMIT")
+          printf 'path=%s/%s\n' "$ARCHIVE_DIR" "$archive" >> "$GITHUB_OUTPUT"
+      - name: Publish the verified tarball
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.path }}
+          DIST_TAG: ${{ inputs.dist_tag }}
+          NODE_AUTH_TOKEN: ${{ secrets.npm_token }}
+        run: |
+          if [[ -z "$NODE_AUTH_TOKEN" ]]; then
+            echo '::error::Set the npm token for this plugin (AUDIT_NPM_TOKEN or CODEREVIEW_NPM_TOKEN).'
+            exit 1
+          fi
+          npm publish "$ARCHIVE" --registry="$NPM_REGISTRY" --tag="$DIST_TAG" --ignore-scripts

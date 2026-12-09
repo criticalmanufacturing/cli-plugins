@@ -1,0 +1,30 @@
+name: Publish-CodeReview
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: ID of a successful Package-CodeReview run on main
+        type: string
+        required: true
+      dist_tag:
+        description: npm distribution tag
+        type: choice
+        options: [next, latest]
+        default: next
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  publish:
+    uses: ./.github/workflows/Publish-Npm-Package.yml
+    with:
+      plugin: codereview
+      run_id: ${{ inputs.run_id }}
+      dist_tag: ${{ inputs.dist_tag }}
+      registry: https://cm-collaborationhub.io/api/npm/2305290000030000002/dev/
+    secrets:
+      npm_token: ${{ secrets.CODEREVIEW_NPM_TOKEN }}

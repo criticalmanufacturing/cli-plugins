@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    paths:
+      - 'cmf-codereview/**'
+      - 'NuGet.Config'
+      - '.gitattributes'
+      - '.github/workflows/Package-CodeReview.yml'
   workflow_dispatch:
 
 permissions:
@@ -16,7 +21,32 @@ defaults:
     working-directory: cmf-codereview
 
 jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Test package validation and catalog discovery
+        run: node --test scripts/package.test.mjs scripts/discovery.test.mjs
+      - name: Stamp the executable version for validation
+        run: node scripts/package.mjs prepare
+      - name: Restore, build and test
+        run: |
+          dotnet restore cmf-codereview.sln
+          dotnet build cmf-codereview.sln -c Release --no-restore
+          dotnet test cmf-codereview.sln -c Release --no-build
+
   package:
+    needs: validate
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
@@ -33,17 +63,9 @@ jobs:
           node-version: '24'
           cache: npm
           cache-dependency-path: cmf-codereview/package-lock.json
-      - name: Test package validation and catalog discovery
-        run: node --test scripts/package.test.mjs scripts/discovery.test.mjs
       - name: Read npm version and stamp the executable
         id: prepare
         run: node scripts/package.mjs prepare
-      - name: Restore, build and test
-        run: |
-          set -Eeuo pipefail
-          dotnet restore cmf-codereview.sln
-          dotnet build cmf-codereview.sln -c Release --no-restore
-          dotnet test cmf-codereview.sln -c Release --no-build
       - name: Build Windows, Linux and Intel macOS bundles
         run: |
           set -Eeuo pipefail
@@ -129,4 +151,4 @@ jobs:
           printf 'Package codereview-%s is ready for manual testing.\n' "$PACKAGE_VERSION" >> "$GITHUB_STEP_SUMMARY"
           printf 'Build, unit tests and Windows/Linux/Intel macOS install-and-scan checks passed.\n' >> "$GITHUB_STEP_SUMMARY"
           printf 'Source commit: %s\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          printf 'Download the codereview artifact from this successful run. Testing in a consuming pipeline and publication are manual.\n' >> "$GITHUB_STEP_SUMMARY"
+          printf 'Download this artifact for testing in a consuming pipeline. To publish an artifact from main, run Publish-CodeReview.\n' >> "$GITHUB_STEP_SUMMARY"

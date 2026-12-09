@@ -103,7 +103,15 @@ You should see `package/dist/win-x64/...`, `package/dist/linux-x64/...`, `packag
 
 ## 4. Publishing (optional)
 
-If you also want to publish instead of just producing the tarball locally, bump the version first (`npm run bump:pre` / `bump:patch` / `bump:feature` / `bump:breaking`, which bumps both `npm/package.json` and the `.csproj` version in lockstep), rebuild with `build:bundle`, then:
+To publish the artifact tested by GitHub Actions:
+
+1. Configure the `AUDIT_NPM_REGISTRY` repository variable with the Audit registry's HTTPS URL and the `AUDIT_NPM_TOKEN` repository secret with publish access to that registry.
+2. Select a successful `Package-Audit` run from a push to `main` or a manual run on `main`. Use that run's `audit-<version>` artifact for any manual testing.
+3. Open **Actions > Publish-Audit > Run workflow**, select `main`, enter the package run ID shown in its URL, and choose `next` (the default) or `latest`.
+
+`Publish-Audit` checks the archive version, source commit, and SHA-512 before publishing the same `.tgz` as `@criticalmanufacturing/audit`.
+
+To publish from a local build, bump the version first (`npm run bump:pre` / `bump:patch` / `bump:feature` / `bump:breaking`, which bumps both `npm/package.json` and the `.csproj` version in lockstep), rebuild with `build:bundle`, then run one of these commands.
 
 ```powershell
 npm run publish       # publishes with the "next" tag
