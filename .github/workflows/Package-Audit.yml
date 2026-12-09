@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+    paths:
+      - 'cmf-audit/**'
+      - 'NuGet.Config'
+      - '.gitattributes'
+      - '.github/workflows/Package-Audit.yml'
   workflow_dispatch:
 
 permissions:
