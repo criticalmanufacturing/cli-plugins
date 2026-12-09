@@ -5,48 +5,39 @@ The CMF pull request analyzer runs static analysis and AI review and writes HTML
 ## Local setup for developers
 
 Open your project in its Dev Container and run these steps from a terminal inside
-the container. Use an x64 container with Git, Node.js 22 or later, and npm. The
-npm packages include the .NET executables. For AI review, the container also
-needs Python 3.10+ with `venv` and `ensurepip`, access to the Python package
-index, and a Bedrock API key provisioned for CMF review.
+the container. Use an x64 container with Git, Node.js 22 or later, npm, and access
+to the CMF npm feed. The npm packages include the .NET executables. To run
+`dotnet restore` for entity-aware static rules, use the .NET SDK configured
+by your project.
 
 ### 1. Install the analyzer
 
-Use a PR Analyzer build that depends on the official
-`@criticalmanufacturing/codereview@1.2.0`. Use the same analyzer version locally
-and in the PR pipeline. The Code Review team owns
-[the scanner release](https://github.com/criticalmanufacturing/cli-plugins/releases/tag/cmf-codereview/1.2.0).
+Install the analyzer in a private npm prefix. npm installs the official
+`@criticalmanufacturing/codereview@1.2.0` dependency with it. The command
+directory exposes only `cmf-pr-analyzer`, so your existing `cmf codereview`
+command keeps using its own installation.
 
 ```sh
 export CMF_REVIEW_NPM_REGISTRY=https://dev.criticalmanufacturing.io/repository/npm-public/
 install_dir="${XDG_DATA_HOME:-$HOME/.local/share}/cmf-pr-analyzer"
-```
 
-If your npm feed serves both the analyzer and the official scanner release,
-install the approved analyzer version with npm. If the scanner is distributed
-through GitHub Releases, extract its original `.tgz` from the release ZIP and
-install both archives together. This prefix keeps the analyzer and its scanner
-dependency separate from any existing `cmf codereview` installation.
-
-```sh
 npm install --global --prefix "$install_dir/npm" \
-  --registry "$CMF_REVIEW_NPM_REGISTRY" @criticalmanufacturing/pr-analyzer@1.0.4
-```
-
-When installing from release archives, use this install command instead:
-
-```sh
-npm install --global --prefix "$install_dir/npm" \
-  ./criticalmanufacturing-codereview-1.2.0.tgz ./criticalmanufacturing-pr-analyzer-1.0.4.tgz
-```
-
-Then make the analyzer command available in the terminal:
-
-```sh
+  --registry "$CMF_REVIEW_NPM_REGISTRY" \
+  "--@criticalmanufacturing:registry=$CMF_REVIEW_NPM_REGISTRY" \
+  @criticalmanufacturing/pr-analyzer@1.0.4
 mkdir -p "$install_dir/commands"
 ln -sfn ../npm/bin/cmf-pr-analyzer "$install_dir/commands/cmf-pr-analyzer"
 export PATH="$install_dir/commands:$PATH"
 cmf-pr-analyzer --version
+```
+
+If you receive the release archives directly, replace the `npm install` command
+above with the command below and run the same remaining steps. Extract the
+original scanner `.tgz` from the [official release ZIP](https://github.com/criticalmanufacturing/cli-plugins/releases/tag/cmf-codereview/1.2.0).
+
+```sh
+npm install --global --prefix "$install_dir/npm" \
+  ./criticalmanufacturing-codereview-1.2.0.tgz ./criticalmanufacturing-pr-analyzer-1.0.4.tgz
 ```
 
 Use the same approved version when updating the package or release archive. For future Bash terminals,
@@ -82,7 +73,28 @@ before reviewing. If the project uses the CMF NuGet sign-in, run
 coverage when the scanner cannot load the entity types or find supported CMF
 source folders.
 
+For a static review without the menu, run:
+
+```sh
+cmf-pr-analyzer analyze --run-roslyn
+```
+
+To also include files changed in local commits, fetch the PR target branch and
+pass its ref to static analysis. Replace `development` with your target branch.
+
+```sh
+git fetch origin
+cmf-pr-analyzer analyze --run-roslyn --diff-base origin/development
+```
+
+The comparison starts at the merge base with the target branch. Local AI review
+uses the working tree compared with `HEAD`, including eligible untracked files.
+Use a [PR dry-run](#azure-devops-comment) for AI review of commits already in a PR.
+
 ### 3. Enable AI when you need it
+
+AI review needs Python 3.10+ with `venv` and `ensurepip`, access to the Python
+package index, and a Bedrock API key provisioned for CMF review.
 
 Choose **AI review** or **Both** and enter the Bedrock API key at the hidden
 terminal prompt. The container can also inject `AWS_BEARER_TOKEN_BEDROCK` or
@@ -104,8 +116,13 @@ cmf-pr-analyzer policy-info
 
 `prepare-ai` installs or checks the cached reviewer. `policy-info` fetches the
 current policy and displays its version, model, region and prompt hash. Both
-commands run without an inference request to Bedrock. The regular npm workflow
-starts with the menu and uses your existing Git checkout for local review.
+commands run without an inference request to Bedrock. With the credential
+available through the environment or a mounted file, you can run both analyzers
+directly:
+
+```sh
+cmf-pr-analyzer analyze --run-roslyn --run-ai --ai-local
+```
 
 ### 4. Read the results
 
@@ -132,8 +149,9 @@ The default report paths are excluded from Git in that checkout.
 | Symptom | Check |
 | --- | --- |
 | npm returns `401`, `403` or `404` | Confirm feed access and that it serves the required versions, or install the original release archives together. For AI, the configured CMF feed must serve the central policy under the `latest` tag. |
+| npm requires approval of install scripts | Add `--allow-scripts=@criticalmanufacturing/pr-analyzer,@criticalmanufacturing/codereview` to the npm install command if your npm version enforces a script allowlist. |
 | `cmf-pr-analyzer` is missing in a new terminal | Confirm that the analyzer's `commands` directory is on that terminal’s `PATH`. |
-| The AI reviewer cannot create its environment | Run `python3 -c 'import ensurepip, venv'`. On Debian or Ubuntu, have the Dev Container image include `python3-venv` and rebuild it. |
+| The AI reviewer cannot create its environment | Run `python3 -c 'import ensurepip, venv'`. On Debian or Ubuntu, install `python3-venv` in the Dev Container image, or run `sudo apt-get update && sudo apt-get install -y python3-venv` inside the container if you have sudo access. |
 | Git rejects a trusted bind-mounted checkout because of ownership | From the root of that checkout, run `git config --global --add safe.directory "$PWD"` inside the container. |
 | The policy or Bedrock call fails | Use `cmf-pr-analyzer policy-info` to check the policy feed. If that works, check the Bedrock credential and access to the model and region shown by the command. Static analysis can still run. |
 
@@ -209,25 +227,12 @@ files are returned. Use `--changed-files-list` for an explicit list or `--all-fi
 | --- | --- |
 | `0` | Analysis ran. Findings are advisory and coverage can be partial. |
 | `1` | A Roslyn finding reached an explicitly configured `--fail-on` threshold when using the official policy. |
-| `2` | A command or analyzer failed, for example because AI configuration was missing. The PR pipeline reports this as a warning. |
+| `2` | A command or analyzer failed, for example because AI configuration was missing. An informational PR job should surface this as a warning. |
 
 Findings from successful analyzers remain in the reports if another analyzer
 fails. Markdown and HTML show an analyzer-status section, and SARIF uses invocation
 notifications for incomplete or failed runs. PR comment resolution still requires
 complete coverage.
-
-For CI on a Linux agent, use `cmf dev pipeline code-review --analyzer-version <published-version>`
-to integrate the analyzer in an existing Azure DevOps PR pipeline. For new pipelines,
-`cmf pipeline azureDevOps init --pr-review-version <published-version>` uses the same
-integration. Authorize the Secure File containing only the Bedrock key and grant the pipeline
-identity permission to read the PR and post comments when enabled. The template supplies the
-job token to the managed reviewer. Use `--restore-project` on `cmf dev pipeline code-review`
-when Roslyn needs restored entity references. The PR job installs the configured
-analyzer version. The analyzer fetches the latest central policy from the same feed
-and logs the policy version and model before running the review. For a first
-pipeline run, add `--reports-only` to skip PR comment publication. The selected
-feed must serve the analyzer, the scanner version declared by that analyzer, and
-the central policy's `latest` release.
 
 Validate the setup before reviewing a real PR with a fixture run from the
 `cmf-pr-analyzer` source directory. The fixtures live in the source checkout.
@@ -436,7 +441,8 @@ Publishing requires a checkout of the current PR source or merge commit with cle
 Fetch enough Git history to include the common commit. The publisher checks the PR revision before
 writing and before resolving threads. Missing findings are marked fixed only when the tracked thread
 position is still in the verified PR diff and all recorded analyzers completed with sufficient coverage.
-Open discussions whose position is outside the diff or could not be verified stay open.
+Discussions whose position is outside the diff or could not be verified stay open.
+The publisher can close a discussion without replies when Git confirms that its file was deleted.
 For threads with an AI origin, the publisher compares the PR source with the commit where
 it last matched the finding. It requires a substantive edit at the observed location.
 Retries, commits in other files, and edits elsewhere in the same file keep the discussion
@@ -445,8 +451,8 @@ be verified, the discussion stays open. Older threads without a recorded source 
 need to match the finding again before a later run can resolve them.
 
 The pipeline updates PR discussions when comment publication is enabled.
-Use the local menu or a PR dry-run to generate local reports. A pipeline with
-`--reports-only` can still attach its reports to linked work items.
+Use the local menu or a PR dry-run to generate local reports. The pipeline can
+attach reports to linked work items independently of comment publication.
 Imported results, restricted Roslyn scopes,
 and missing Roslyn entity metadata cannot authorize resolution. The managed reviewer checks that
 Bedrock received the added lines from the verified PR revision and completed each response with
@@ -464,14 +470,37 @@ cmf-pr-analyzer analyze --run-roslyn --run-ai --pr-id 42 \
   --azure-devops-token-file "$HOME/.config/cmf/azure-devops-pat"
 ```
 
-In Azure Pipelines, the template sets `AZURE_DEVOPS_TOKEN` to `System.AccessToken` and uses
-`AZURE_DEVOPS_TOKEN_SCHEME: Bearer`. The npm-managed reviewer uses the token to read the PR,
-including in reports-only pipelines. The PR summary is posted as a closed thread.
-Only findings on changed lines can open a review discussion. Findings are informational unless a failure threshold is
-explicitly configured. Azure Pipelines records review execution failures as warnings. The pipeline publishes
-the SARIF, Markdown and HTML it generated. It passes `--attach-work-items` to attach
-HTML and SARIF to each work item linked to the PR, keyed by the reviewed source commit.
-The review logs an informational message when there are no linked work items.
+## Azure Pipelines integration
+
+The `cmf-dev` CLI owns pipeline scaffolding. The analyzer runs as a step in
+the project's existing Azure DevOps PR validation job. The job installs the
+approved analyzer version from a feed that serves the pinned static scanner
+and the central policy's `latest` release.
+
+The job supplies a clean PR checkout with enough history for the common
+commit, restores the project when static rules need entity references, and
+maps `System.AccessToken` to `AZURE_DEVOPS_TOKEN` with
+`AZURE_DEVOPS_TOKEN_SCHEME=Bearer`. Authorize the Secure File containing the
+Bedrock API key and provide its path through `CMF_PR_ANALYZER_BEDROCK_TOKEN_FILE`.
+Set `CMF_REVIEW_NPM_REGISTRY` to the CMF feed used for the central policy.
+The analyzer logs the actual policy version, model, region and prompt hash.
+
+A reports-only invocation in an existing job is:
+
+```sh
+cmf-pr-analyzer analyze --run-roslyn --run-ai --official-policy \
+  --pr-id "$SYSTEM_PULLREQUEST_PULLREQUESTID"
+```
+
+Add `--publish-comment` to publish a closed summary and open inline
+discussions on verified changed lines. Add `--attach-work-items` to attach
+HTML and SARIF to PR-linked work items for the reviewed source commit. The
+analyzer logs an informational message when the PR has no linked work items.
+Grant the job identity the Azure DevOps permissions for the actions you enable.
+
+The job can publish the HTML, Markdown and SARIF files as build artifacts.
+Keep findings advisory by leaving `--fail-on` unset. Configure the review step
+to surface operational failures as warnings if it is an informational check.
 
 ## Build and test
 

@@ -15,9 +15,11 @@ review, or both. It combines matching findings and generates HTML, Markdown, and
 SARIF reports. In Azure Pipelines, it can also post review comments on changed
 lines and attach reports to linked work items.
 
-See the [PR Analyzer guide](cmf-pr-analyzer/README.md) for installation in a
-Dev Container, pipeline usage, tests, and packaging. The analyzer uses the
+See the [Dev Container setup](cmf-pr-analyzer/README.md#local-setup-for-developers)
+for installation and commands you can run in your checkout. The analyzer uses the
 official `@criticalmanufacturing/codereview` package for static analysis.
+The `cmf-dev` CLI owns pipeline scaffolding. The [Azure Pipelines guide](cmf-pr-analyzer/README.md#azure-pipelines-integration)
+describes the analyzer's role in the existing PR job.
 
 ## Repository layout
 

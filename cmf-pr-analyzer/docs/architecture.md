@@ -35,7 +35,10 @@ Analyzers run out-of-process. This keeps Python, Roslyn, model SDKs, and future 
 
 ## Adding a plugin
 
-Implement `IAnalyzerPlugin`, return an `AnalyzerRun`, and register the implementation in the command composition root. Identify partial coverage in the result and put code findings in its `Findings` collection. The orchestrator owns report output, comment publication and the command exit code.
+Implement `IAnalyzerPlugin` and return an `AnalyzerRun` with findings and coverage.
+Wire the tool into `ReviewRunner`, which currently assembles the static and AI
+stages, and expose its inputs through `ReviewRequest` and `AnalyzeCommand`.
+The runner owns report output, comment publication and the command exit code.
 
 ## Security
 
