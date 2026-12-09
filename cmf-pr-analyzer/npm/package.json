@@ -15,7 +15,7 @@
     "azure-devops"
   ],
   "author": "Critical Manufacturing, SA",
-  "license": "BSD-3-Clause",
+  "license": "MIT",
   "homepage": "https://github.com/criticalmanufacturing/cli-plugins/tree/main/cmf-pr-analyzer#readme",
   "repository": {
     "type": "git",
@@ -23,6 +23,7 @@
     "directory": "cmf-pr-analyzer"
   },
   "files": [
+    "LICENSE",
     "dist",
     "azure-repos-review.py",
     "local-review.py",

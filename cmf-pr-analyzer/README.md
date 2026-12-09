@@ -521,6 +521,10 @@ python -m unittest discover -s tests -p test_azure_repos_adapter.py
 For development in a Dev Container, include the .NET 8 SDK alongside the runtime
 prerequisites above. Use `cmf-pr-analyzer prepare-ai` to prepare its Python reviewer.
 
+The GitHub **Test PR Analyzer** workflow runs these suites, builds a Linux x64
+archive and installs it alongside the pinned official scanner. The smoke test
+checks the packaged MIT license, the CLI version and a scan of a changed C# file.
+
 ## Package a release
 
 From `cmf-pr-analyzer/`, build the Windows, Linux, and Intel macOS bundles and

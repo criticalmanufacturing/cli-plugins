@@ -1,0 +1,84 @@
+name: Test PR Analyzer
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - cmf-pr-analyzer/**
+      - LICENSE
+      - NuGet.Config
+      - .github/workflows/CI-PrAnalyzer.yml
+  push:
+    branches: [main]
+    paths:
+      - cmf-pr-analyzer/**
+      - LICENSE
+      - NuGet.Config
+      - .github/workflows/CI-PrAnalyzer.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: cmf-pr-analyzer
+
+jobs:
+  test-and-install:
+    name: Test and install PR Analyzer (Linux x64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Run .NET tests
+        run: dotnet test tests/PrAnalyzer.Tests.csproj --configuration Release
+
+      - name: Run npm policy tests
+        run: node --test tests/fetch-policy.test.cjs
+
+      - name: Run Python adapter tests
+        run: |
+          reviewer_version="$(node -p "require('./npm/utils').AI_REVIEW_VERSION")"
+          bedrock_sdk_version="$(node -p "require('./npm/utils').BEDROCK_SDK_VERSION")"
+          python -m pip install "code-review-ai-cli[bedrock]==$reviewer_version" "boto3==$bedrock_sdk_version"
+          python -m unittest discover -s tests -p test_azure_repos_adapter.py
+
+      - name: Build the analyzer package
+        run: |
+          npm run build:bundle:linux
+          npm pack ./npm --pack-destination "$RUNNER_TEMP" --ignore-scripts
+
+      - name: Download the official scanner release
+        env:
+          SCANNER_VERSION: '1.2.0'
+          SCANNER_ZIP_SHA256: '4d429a11f87c7946e77d9061f1f4bee4ca7d2076f42a537e7b264d4b72e124cb'
+        run: |
+          test "$(node -p "require('./npm/package.json').dependencies['@criticalmanufacturing/codereview']")" = "$SCANNER_VERSION"
+          zip_name="codereview-$SCANNER_VERSION.zip"
+          curl --fail --location --silent --show-error --retry 3 --max-time 180 \
+            "https://github.com/criticalmanufacturing/cli-plugins/releases/download/cmf-codereview/$SCANNER_VERSION/$zip_name" \
+            --output "$RUNNER_TEMP/$zip_name"
+          printf '%s  %s\n' "$SCANNER_ZIP_SHA256" "$RUNNER_TEMP/$zip_name" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/$zip_name" "criticalmanufacturing-codereview-$SCANNER_VERSION.tgz" -d "$RUNNER_TEMP"
+          echo "SCANNER_ARCHIVE=$RUNNER_TEMP/criticalmanufacturing-codereview-$SCANNER_VERSION.tgz" >> "$GITHUB_ENV"
+
+      - name: Install the npm archive and scan a changed C# file
+        run: |
+          analyzer_version="$(node -p "require('./npm/package.json').version")"
+          bash scripts/smoke-package.sh \
+            "$RUNNER_TEMP/criticalmanufacturing-pr-analyzer-$analyzer_version.tgz" "$SCANNER_ARCHIVE"
