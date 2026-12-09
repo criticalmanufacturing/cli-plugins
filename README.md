@@ -6,6 +6,18 @@ Plugins for the [Critical Manufacturing CLI](https://github.com/criticalmanufact
 | --- | --- |
 | [cmf-codereview](cmf-codereview/README.md) | Static analysis of CM customization C# code, with JSON findings and Markdown or HTML reports. |
 | [cmf-audit](cmf-audit/README.md) | Audit CM CLI based projects. |
+| [cmf-pr-analyzer](cmf-pr-analyzer/README.md) | Pull request review for local development and Azure Pipelines, combining the official static scanner with optional AI review. |
+
+## Pull request analysis
+
+Run `cmf-pr-analyzer` from your project checkout to choose static analysis, AI
+review, or both. It combines matching findings and generates HTML, Markdown, and
+SARIF reports. In Azure Pipelines, it can also post review comments on changed
+lines and attach reports to linked work items.
+
+See the [PR Analyzer guide](cmf-pr-analyzer/README.md) for installation in a
+Dev Container, pipeline usage, tests, and packaging. The analyzer uses the
+official `@criticalmanufacturing/codereview` package for static analysis.
 
 ## Repository layout
 

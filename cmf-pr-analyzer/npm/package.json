@@ -1,0 +1,48 @@
+{
+  "name": "@criticalmanufacturing/pr-analyzer",
+  "version": "1.0.4",
+  "description": "Critical Manufacturing pull request analysis orchestrator",
+  "bin": {
+    "cmf-pr-analyzer": "./run.js"
+  },
+  "scripts": {
+    "postinstall": "node -e \"require('./utils').prepareExecutable()\""
+  },
+  "keywords": [
+    "cmf",
+    "pull-request",
+    "code-review",
+    "azure-devops"
+  ],
+  "author": "Critical Manufacturing, SA",
+  "license": "BSD-3-Clause",
+  "homepage": "https://github.com/criticalmanufacturing/cli-plugins/tree/main/cmf-pr-analyzer#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/criticalmanufacturing/cli-plugins.git",
+    "directory": "cmf-pr-analyzer"
+  },
+  "files": [
+    "dist",
+    "azure-repos-review.py",
+    "local-review.py",
+    "git_blobs.py",
+    "review_scope.py",
+    "review_dependencies.py",
+    "review_diff.py",
+    "review_notes.py",
+    "review_roslyn.py",
+    "review_secrets.py",
+    "review_batches.py",
+    "install-ai.js",
+    "fetch-policy.js",
+    "run.js",
+    "utils.js"
+  ],
+  "dependencies": {
+    "@criticalmanufacturing/codereview": "1.2.0"
+  },
+  "publishConfig": {
+    "registry": "https://dev.criticalmanufacturing.io/repository/npm-releases/"
+  }
+}

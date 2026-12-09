@@ -1,0 +1,10 @@
+[
+  {
+    "RelativePath": "src/OrderService.cs",
+    "LineNumber": 27,
+    "Severity": "High",
+    "Rule": "CM001",
+    "Description": "The operation can dereference a nullable value.",
+    "SuggestedFix": "Validate the value before accessing it."
+  }
+]

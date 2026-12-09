@@ -1,0 +1,24 @@
+{
+  "name": "cmf-pr-analyzer-builder",
+  "version": "1.0.4",
+  "private": true,
+  "scripts": {
+    "install:local": "node install-local.js",
+    "build:clean": "rimraf --glob dist/** && rimraf --glob npm/dist/**",
+    "build:bundle": "npm run build:clean && npm run build:bundle:win && npm run build:bundle:linux && npm run build:bundle:osx",
+    "build:bundle:win": "dotnet publish ./src/cmf-pr-analyzer.csproj -c Release -r win-x64 -o npm/dist/win-x64 --self-contained /p:PublishSingleFile=true /p:IncludeSourceRevisionInInformationalVersion=false",
+    "build:bundle:linux": "dotnet publish ./src/cmf-pr-analyzer.csproj -c Release -r linux-x64 -o npm/dist/linux-x64 --self-contained /p:PublishSingleFile=true /p:IncludeSourceRevisionInInformationalVersion=false",
+    "build:bundle:osx": "dotnet publish ./src/cmf-pr-analyzer.csproj -c Release -r osx-x64 -o npm/dist/osx-x64 --self-contained /p:PublishSingleFile=true /p:IncludeSourceRevisionInInformationalVersion=false",
+    "pack": "cd npm && mkdirp ./packs/ && npm pack --pack-destination ./packs/",
+    "publish": "cd npm && npm publish --tag next --registry https://dev.criticalmanufacturing.io/repository/npm-releases/ --always-auth",
+    "publish:live": "cd npm && npm publish --tag latest --registry https://dev.criticalmanufacturing.io/repository/npm-releases/ --always-auth",
+    "test": "dotnet test ./tests/PrAnalyzer.Tests.csproj --configuration Release"
+  },
+  "dependencies": {
+    "mkdirp": "^3.0.1",
+    "rimraf": "^6.1.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CMF analyzer output v1",
+  "type": "object",
+  "required": ["schemaVersion", "tool", "status"],
+  "properties": {
+    "schemaVersion": { "type": "integer", "const": 1 },
+    "status": { "enum": ["complete", "partial", "failed"] },
+    "warnings": { "type": "array", "items": { "type": "string" } }
+  },
+  "oneOf": [
+    {
+      "required": ["findings"],
+      "properties": {
+        "tool": { "const": "cmf-codereview" },
+        "findings": { "type": "array", "items": { "$ref": "#/$defs/finding" } }
+      }
+    },
+    {
+      "required": ["comments"],
+      "properties": {
+        "tool": { "const": "ai-code-review" },
+        "comments": { "type": "array", "items": { "$ref": "#/$defs/comment" } },
+        "complete": { "type": "boolean" },
+        "coverage": { "$ref": "#/$defs/coverage" }
+      }
+    }
+  ],
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["Rule", "Description", "Severity"],
+      "properties": {
+        "Rule": { "type": "string" },
+        "Description": { "type": "string" },
+        "Severity": { "type": "string" },
+        "QueryCreation": {
+          "type": "object",
+          "required": ["Line", "CodeAnchor"],
+          "properties": {
+            "Line": { "type": "integer", "minimum": 1 },
+            "CodeAnchor": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "comment": {
+      "type": "object",
+      "required": ["comment"],
+      "properties": {
+        "comment": { "type": "string", "minLength": 1 },
+        "roslynId": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "roslynKind": { "type": "string", "pattern": "^[a-z-]{1,32}$" }
+      },
+      "dependentRequired": {
+        "roslynId": ["roslynKind"],
+        "roslynKind": ["roslynId"]
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["iteration", "changedFiles", "reviewableFiles", "reviewedFiles"],
+      "properties": {
+        "iteration": { "type": "integer", "minimum": 1 },
+        "changedFiles": { "type": "integer", "minimum": 0 },
+        "reviewableFiles": { "type": "integer", "minimum": 0 },
+        "submittedFiles": { "type": "integer", "minimum": 0 },
+        "reviewedFiles": { "type": "integer", "minimum": 0 },
+        "excludedFiles": { "type": "integer", "minimum": 0 },
+        "filesWithoutAdditions": { "type": "integer", "minimum": 0 },
+        "reviewedPaths": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+      },
+      "dependentRequired": {
+        "reviewedPaths": ["excludedFiles", "filesWithoutAdditions"],
+        "excludedFiles": ["reviewedPaths"],
+        "filesWithoutAdditions": ["reviewedPaths"]
+      }
+    }
+  }
+}

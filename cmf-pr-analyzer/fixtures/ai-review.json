@@ -1,0 +1,19 @@
+{
+  "review": {
+    "comments": [
+      {
+        "file": "src/OrderService.cs",
+        "line": 31,
+        "type": "security",
+        "comment": "User-controlled input reaches the query without validation.",
+        "suggestion": "Validate and parameterize the input before executing the query."
+      },
+      {
+        "file": "docs/review-notes.md",
+        "line": 0,
+        "type": "style",
+        "comment": "This file can be simplified for readability."
+      }
+    ]
+  }
+}
