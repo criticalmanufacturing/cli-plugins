@@ -1,6 +1,8 @@
 # cmf-pr-analyzer
 
-The CMF pull request analyzer runs static analysis and AI review and writes HTML, Markdown and SARIF reports.
+The CMF pull request analyzer combines the official static scanner with optional
+AI review and writes HTML, Markdown and SARIF reports. The
+[repository overview](../README.md) lists the available CLI plugins.
 
 ## Local setup for developers
 
@@ -43,8 +45,7 @@ npm install --global --prefix "$install_dir/npm" \
 Use the same approved version when updating the package or release archive. For future Bash terminals,
 add the `install_dir` and `PATH` lines to `~/.bashrc`. For Zsh, use `~/.zshrc`. If your team
 uses a different CMF feed, make the `CMF_REVIEW_NPM_REGISTRY` export available
-in those terminals too. AI review reads it each time it fetches
-`@criticalmanufacturing/pr-review-policy@latest`.
+in those terminals too.
 
 ### 2. Run a local review
 
@@ -94,7 +95,9 @@ Use a [PR dry-run](#azure-devops-comment) for AI review of commits already in a 
 ### 3. Enable AI when you need it
 
 AI review needs Python 3.10+ with `venv` and `ensurepip`, access to the Python
-package index, and a Bedrock API key provisioned for CMF review.
+package index, and a Bedrock API key provisioned for CMF review. The installed
+analyzer fetches `@criticalmanufacturing/pr-review-policy@latest` from the configured CMF feed.
+The central policy package supplies the model, prompt and review criteria.
 
 Choose **AI review** or **Both** and enter the Bedrock API key at the hidden
 terminal prompt. The container can also inject `AWS_BEARER_TOKEN_BEDROCK` or
@@ -157,14 +160,14 @@ The default report paths are excluded from Git in that checkout.
 
 ## Install the published package on a host
 
-You need Node.js with npm and Git on Windows, Linux or macOS x64. On Windows,
+Use Node.js 22 or later, npm and Git on Windows, Linux or macOS x64. On Windows,
 install the original archives from PowerShell as follows, or use the package
 name and approved version when your feed serves both packages.
 
 ```powershell
 $install = Join-Path $env:LOCALAPPDATA 'cmf-pr-analyzer\npm'
 npm.cmd install --global --prefix $install --ignore-scripts .\criticalmanufacturing-codereview-1.2.0.tgz `
-  .\criticalmanufacturing-pr-analyzer-VERSION.tgz
+  .\criticalmanufacturing-pr-analyzer-1.0.4.tgz
 & (Join-Path $install 'cmf-pr-analyzer.cmd') --version
 ```
 
@@ -215,8 +218,9 @@ cmf-pr-analyzer analyze --run-ai --ai-local
 cmf-pr-analyzer analyze --run-roslyn --run-ai --ai-local
 ```
 
-Roslyn is diff-scoped by default. The orchestrator combines working-tree changes (`git diff HEAD`),
-untracked non-ignored files, and the branch diff when a base is available. The base is selected from
+Roslyn is diff-scoped by default. For local static scans, the orchestrator combines
+working-tree changes (`git diff HEAD`), untracked non-ignored files, and the branch
+diff when a base is available. The base is selected from
 `--diff-base`, `CMF_PR_ANALYZER_DIFF_BASE`, or `SYSTEM_PULLREQUEST_TARGETBRANCH`, in that order.
 An unresolved base or missing common history fails the command. The orchestrator passes a temporary
 file list to `cmf-codereview` and removes it when analysis finishes. The
@@ -226,7 +230,7 @@ files are returned. Use `--changed-files-list` for an explicit list or `--all-fi
 | Exit code | Meaning |
 | --- | --- |
 | `0` | Analysis ran. Findings are advisory and coverage can be partial. |
-| `1` | A Roslyn finding reached an explicitly configured `--fail-on` threshold when using the official policy. |
+| `1` | A finding reached an explicitly configured `--fail-on` threshold. With the official policy, only Roslyn findings count toward the threshold. |
 | `2` | A command or analyzer failed, for example because AI configuration was missing. An informational PR job should surface this as a warning. |
 
 Findings from successful analyzers remain in the reports if another analyzer
@@ -349,8 +353,9 @@ SARIF result; comments without a valid line remain SARIF results without a
 location.
 
 Cross-tool deduplication requires an unambiguous match for the same C# operation
-and issue. The supported rules cover load, save, resolve, query execution and
-orchestration calls inside loops, and direct CM entity construction. For a query,
+and issue. Supported matches include load, save, resolve, query execution and
+orchestration calls inside loops, direct CM entity construction, loads used only
+to read a foreign key, and excessive relation load depth. For a query,
 the analyzer can link the creation and execution of the same local in the same
 loop. The [versioned output contract](docs/analyzer-output-v1.md) also accepts
 that relationship from earlier scanners. A merged result uses
@@ -362,7 +367,9 @@ Current plugins:
 - `cmf-codereview`: CM Framework Roslyn/static analysis.
 - `ai-code-review`: the Python AI review CLI, using local Git changes or a pull request in dry-run mode.
 
-Plugins run out-of-process so each tool can keep its own runtime and release cycle. Future plugins should implement `IAnalyzerPlugin`; the SARIF writer and CI integration do not need to change.
+Plugins run out-of-process so each tool can keep its own runtime and release
+cycle. See the [architecture guide](docs/architecture.md#adding-a-plugin) for how
+to register another analyzer and report its coverage.
 
 ## Source and custom integrations
 
@@ -399,7 +406,10 @@ dotnet run --project src/cmf-pr-analyzer.csproj -- analyze \
   --output /tmp/results.sarif
 ```
 
-When `--roslyn-project` is omitted, the orchestrator invokes the installed `cmf-codereview` command. When it is provided, the project must already be built in Release mode; the orchestrator runs it through `dotnet run --no-build`, which is useful in a checkout containing both plugins and keeps the analyzer stdout as JSON.
+The npm installation uses the scanner bundled in its official dependency. A
+source-based run uses the `cmf-codereview` command on `PATH` by default. To use
+`--roslyn-project`, build the scanner project in Release mode first. The
+orchestrator calls it through `dotnet run --no-build` and reads its JSON output.
 
 The terminal shows analyzer coverage, severity totals and a short list of priorities.
 The Markdown summary uses the same priorities for PR comments and Azure build summaries.
@@ -462,8 +472,8 @@ A custom AI command can signal verified coverage in its structured report with t
 The publisher reconciles exact duplicates it encounters. Azure DevOps does not expose a conditional
 thread create, so overlapping runs can briefly create multiple threads before reconciliation. The token is read from `AZURE_DEVOPS_TOKEN` or from `--azure-devops-token-file`; it is never included in command arguments or output.
 
-For a local PR dry-run, set the Azure URL, project and repository through
-`AZURE_DEVOPS_*` and read the PAT from a file outside the checkout:
+For a local PR dry-run, set `AZURE_DEVOPS_URL`, `AZURE_DEVOPS_PROJECT` and
+`AZURE_DEVOPS_REPOSITORY`. Read the PAT from a file outside the checkout:
 
 ```sh
 cmf-pr-analyzer analyze --run-roslyn --run-ai --pr-id 42 \
@@ -504,6 +514,8 @@ to surface operational failures as warnings if it is an informational check.
 
 ## Build and test
 
+Run these commands from `cmf-pr-analyzer/` in this repository.
+
 ```sh
 dotnet restore src/cmf-pr-analyzer.csproj
 dotnet build src/cmf-pr-analyzer.csproj --configuration Release --no-restore
@@ -536,7 +548,10 @@ npm run build:bundle
 npm run pack
 ```
 
-The archive is written to `npm/packs/`. Install the archive with the official
-scanner dependency and check `cmf-pr-analyzer --version` before releasing it.
-Use a GitHub release tag of the form `cmf-pr-analyzer/<version>` on the merged
-source revision and attach the `.tgz` to the release.
+The archive is written to `npm/packs/`. It includes the repository's MIT license.
+Install the archive with the official scanner dependency and check
+`cmf-pr-analyzer --version` before releasing it. Use a GitHub release tag of the
+form `cmf-pr-analyzer/<version>` on the merged source revision and attach the
+`.tgz` to the release. The package manifest defines the CMF npm publishing
+registry. Use a new version when publishing a change to an already published
+archive.
