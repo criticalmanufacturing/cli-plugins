@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>CMF code review</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #10233d;
+      --muted: #4a5e75;
+      --line: #d7e2ed;
+      --paper: #fff;
+      --page: #f2f6fa;
+      --accent: #00678d;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--page); }
+    [hidden] { display: none !important; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    a:hover { text-decoration-thickness: .14em; }
+    :focus-visible { outline: 3px solid #007b9e; outline-offset: 3px; }
+    .wrap { width: min(1120px, calc(100% - 3rem)); margin: auto; }
+    header { color: #fff; background: linear-gradient(120deg, #0b1c34 36%, #10425d 100%); border-bottom: 4px solid #31c4db; }
+    header .wrap { padding: 2rem 0 2.4rem; }
+    .brand { display: flex; align-items: center; gap: .65rem; font-size: .9rem; font-weight: 650; }
+    .brand img { width: 2rem; height: 2rem; border-radius: .25rem; }
+    h1 { font-size: clamp(2.35rem, 7vw, 4rem); line-height: 1.05; letter-spacing: -.05em; margin: 1.35rem 0 .45rem; }
+    header p { margin: .35rem 0 0; color: #e2edf6; }
+    .scope { font: .9rem/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+    .policy { font-size: .88rem; overflow-wrap: anywhere; }
+    .browse { color: #b6f0fc; display: inline-block; font-weight: 650; margin-top: .75rem; }
+    main { padding: 1.5rem 0 4rem; }
+    section + section { margin-top: 2.15rem; }
+    h2 { font-size: 1.35rem; line-height: 1.2; margin: 0 0 .75rem; }
+    h3 { font-size: 1rem; line-height: 1.35; margin: 0; overflow-wrap: anywhere; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: 0 0 2rem; }
+    .metrics div, .coverage li, .priority, .finding, .filter-panel {
+      background: var(--paper); border: 1px solid var(--line); border-radius: .75rem;
+    }
+    .metrics div { padding: .8rem 1rem; display: flex; flex-direction: column-reverse; gap: .1rem; }
+    .metrics dt { color: var(--muted); font-size: .86rem; }
+    .metrics dd { margin: 0; font-size: 1.85rem; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+    .metrics div:first-child { border-top: 3px solid #0086a7; }
+    .coverage, .findings { list-style: none; margin: 0; padding: 0; }
+    .coverage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
+    .coverage li, .priority { padding: .9rem 1rem; }
+    .coverage-title, .priority-meta { display: flex; align-items: center; gap: .55rem; flex-wrap: wrap; }
+    .coverage p, .priority p, .finding p { margin: .45rem 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .coverage p, .priority p { color: var(--muted); font-size: .88rem; }
+    .status, .severity { font-size: .77rem; line-height: 1.3; border-radius: 2rem; font-weight: 700; padding: .21rem .56rem; width: max-content; }
+    .Complete { background: #e0f3e8; color: #155734; }
+    .Error, .Failed { background: #fbe8e9; color: #8d2536; }
+    .Warning, .Partial { background: #fff1d2; color: #755019; }
+    .Note { background: #e5effa; color: #234e7e; }
+    .priority-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15.5rem), 1fr)); gap: .75rem; }
+    .priority { display: flex; flex-direction: column; min-width: 0; }
+    .priority-meta { color: var(--muted); font-size: .78rem; margin-bottom: .6rem; }
+    .location { color: var(--muted); font: .8rem/1.5 ui-monospace, monospace; overflow-wrap: anywhere; }
+    .priority .location { margin-top: auto; padding-top: .75rem; }
+    .filter-panel { padding: .9rem 1rem; display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1.6fr) auto; gap: .75rem; align-items: end; }
+    label { display: grid; gap: .2rem; font-size: .86rem; font-weight: 650; min-width: 0; }
+    input, select, button { font: inherit; color: var(--ink); width: 100%; min-height: 2.4rem; border: 1px solid #9db0c3;
+      background: var(--paper); padding: .35rem .55rem; border-radius: .45rem; }
+    button { cursor: pointer; font-size: .86rem; font-weight: 650; }
+    button:hover { background: #eaf3f8; }
+    .count { color: var(--muted); font-size: .86rem; margin: .8rem 0 .55rem; font-variant-numeric: tabular-nums; }
+    .findings { display: grid; gap: .55rem; }
+    .finding { padding: .85rem 1rem; content-visibility: auto; contain-intrinsic-size: auto 135px; }
+    .finding-main { display: flex; gap: .75rem; align-items: flex-start; }
+    .finding-main > div { min-width: 0; }
+    .finding .suggestion { border-left: 3px solid #0086a7; padding-left: .65rem; }
+    details { margin-top: .5rem; color: var(--muted); font-size: .86rem; overflow-wrap: anywhere; }
+    summary { cursor: pointer; width: fit-content; }
+    details ul { padding-left: 1.25rem; }
+    details li + li { margin-top: .6rem; }
+    .roslyn-severity { color: var(--muted); font-size: .86rem; }
+    .roslyn-context dl { display: grid; grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr); gap: .25rem .75rem; margin: .6rem 0; }
+    .roslyn-context dt { color: var(--ink); font-weight: 650; }
+    .roslyn-context dd { margin: 0; }
+    .roslyn-context ol { margin: 0; padding-left: 1.25rem; }
+    .roslyn-context pre { overflow: auto; margin: .6rem 0 0; padding: .6rem; background: #eaf3f8; color: var(--ink); border-radius: .4rem; }
+    @media (max-width: 740px) { .filter-panel { grid-template-columns: 1fr 1fr; } .query { grid-column: 1/-1; } }
+    @media (max-width: 490px) { .wrap { width: calc(100% - 1.5rem); } .metrics { grid-template-columns: 1fr 1fr; }
+      .filter-panel { grid-template-columns: 1fr; } .roslyn-context dl { grid-template-columns: 1fr; } }
+    @media print { header { color: black; background: white; } header p { color: black; }
+      .filter-panel { display: none; } .finding { break-inside: avoid; content-visibility: visible; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="brand"><img src="data:image/png;base64,{{LOGO}}" width="32" height="32" alt="">Critical Manufacturing</div>
+      <h1>Code review</h1>
+      {{SCOPE}}
+      <p>{{OUTCOME}}</p>
+      <p class="policy">{{POLICY}}</p>
+      {{AIPOLICY}}
+      <a class="browse" href="#all-findings">Browse findings ↓</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <dl class="metrics" aria-label="Finding totals">
+      <div><dt>Total findings</dt><dd>{{TOTAL}}</dd></div>
+      <div><dt>Errors</dt><dd>{{ERRORS}}</dd></div>
+      <div><dt>Warnings</dt><dd>{{WARNINGS}}</dd></div>
+      <div><dt>Notes</dt><dd>{{NOTES}}</dd></div>
+    </dl>
+    {{RUNS}}
+    {{PRIORITIES}}
+    <section aria-labelledby="all-findings">
+      <h2 id="all-findings">All findings</h2>
+      <form class="filter-panel" id="filters" role="search" aria-label="Filter findings" hidden>
+        <label class="query">Search findings<input id="query" type="search" placeholder="File, rule or finding text"></label>
+        <label>Severity<select id="severity"><option value="">All severities</option><option>Error</option><option>Warning</option><option>Note</option></select></label>
+        <label>Source<select id="source"><option value="">All sources</option>{{SOURCES}}</select></label>
+        <label>Rule<select id="rule"><option value="">All rules</option>{{RULES}}</select></label>
+        <button type="reset">Clear filters</button>
+      </form>
+      <p class="count" id="result-count" role="status">{{COUNT}}</p>
+      <ul class="findings">{{FINDINGS}}</ul>
+    </section>
+  </main>
+  <script>
+    const filters = document.getElementById("filters");
+    const query = document.getElementById("query");
+    const severity = document.getElementById("severity");
+    const source = document.getElementById("source");
+    const rule = document.getElementById("rule");
+    const resultCount = document.getElementById("result-count");
+    const findings = Array.from(document.querySelectorAll(".finding"), row => ({
+      row,
+      text: row.textContent.toLowerCase(),
+      sources: JSON.parse(row.dataset.sources),
+      rules: JSON.parse(row.dataset.rules)
+    }));
+    if (findings.length) {
+      filters.hidden = false;
+    }
+    function applyFilters() {
+      const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const { row, text, sources, rules } of findings) {
+        const match = (!severity.value || severity.value === row.dataset.level)
+          && (!source.value || sources.includes(source.value))
+          && (!rule.value || rules.includes(rule.value))
+          && terms.every(term => text.includes(term));
+        row.hidden = !match;
+        visible += Number(match);
+      }
+      resultCount.textContent = visible
+        ? visible.toLocaleString() + " of " + findings.length.toLocaleString() + " findings"
+        : "No findings match these filters.";
+    }
+    query.addEventListener("input", applyFilters);
+    filters.addEventListener("change", applyFilters);
+    filters.addEventListener("submit", event => event.preventDefault());
+    filters.addEventListener("reset", () => requestAnimationFrame(applyFilters));
+  </script>
+</body>
+</html>
