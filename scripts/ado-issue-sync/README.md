@@ -96,25 +96,142 @@ node --test .\scripts\ado-issue-sync\sync-ado-issues.test.mjs
 
 ### The private JSON
 
-[release.example.json](release.example.json) shows the complete configuration with fictional data. Put the real values only in your private copy. Keep the project settings at the root and put the Epic ID, milestone overrides and issue mappings under the appropriate version in `releases`. Encrypted tokens can be shared at the root or overridden for an individual release.
+Use **one JSON per project**, for example `.private/codereview.json` and `.private/audit.json`. Each file has two parts:
 
-| Field | Meaning |
-| --- | --- |
-| `name`, `releases` | Project display name and release settings keyed by version in `X.Y.Z` format. |
-| `azureDevOps.organization`, `azureDevOps.project` | ADO organization name and exact project name. |
-| `azureDevOps.epicTitlePrefix`, `expectedEpicTitle` | The Epic title must equal the prefix or start with the prefix followed by a space; `{version}` is replaced by the release version. The comparison is exact and case-sensitive. To require an exact title instead, set `expectedEpicTitle` in the release. |
-| `adoEpicId` | Positive numeric ID of the Epic for this release. The Epic's project, type and title are checked during preview. |
-| `github.repository` | Destination repository in `owner/repo` format. |
-| `github.labels`, `github.project` | Existing labels and the Project's owner, number and title. The Project owner must be an organization; user-owned Projects are not supported. Use `[]` for no labels or `null` for no Project. |
-| `github.milestoneTitle`, `githubMilestoneTitle` | Milestone title or a format such as `Example {version}`. Optionally use `githubMilestoneTitle` in a release to override the title for that release; it also accepts `{version}`. |
-| `github.authenticatedPreview` | Set to `true` for a private destination so that the script reads the saved GitHub token or prompts for one before preview. |
-| `identityKey` | Private 64-character hexadecimal key used to recognise signed associations. Reuse the same key across release JSONs sharing a destination repository. |
-| `encryptedAdoPat` | ADO PAT encrypted with Windows DPAPI when entered at the masked prompt and saved by an interactive run. Keep it at the root to share it across releases, or set it in a release to override it there; a replacement is saved at the level where the PAT is defined. Do not put a plaintext PAT here. Optional when `ADO_WORK_ITEMS_PAT` is supplied or a PAT is entered at the prompt. |
-| `encryptedGitHubToken` | Optional GitHub PAT encrypted with Windows DPAPI. The script reads it after `APPLY`, or before preview when `github.authenticatedPreview` is enabled. `GH_TOKEN` takes precedence. |
-| `existingIssues` | Object mapping ADO work item IDs to GitHub issue **numbers**, for example `{ "12346": 42 }`. The ADO item must be in the current Epic hierarchy and the GitHub Issue must exist. Starts as `{}` when no mappings are preloaded. |
-| `githubOnlyIssues` | Array of GitHub issue **numbers** confirmed to have no counterpart in this Epic, for example `[43, 44]`. The Issues must exist. Starts as `[]`. |
-| `githubMilestoneNumber` | Optional positive GitHub milestone number. If found, it must have the expected title and be open; if absent or not found, the script looks up the expected title instead. |
-| `includeEpic` | Optional boolean. `true` creates an Issue for the Epic if it is not already associated with one; when omitted or `false`, the milestone is the release root unless the Epic is already associated with an Issue. |
+- **The root** holds the project settings shared by all its releases: display name, ADO source, GitHub destination, identity key and saved tokens.
+- **`releases`** holds one object per version, keyed by `X.Y.Z`: the Epic ID, optional overrides and the reconciliation decisions for that release.
+
+When you select a version, the script combines the root with that release. A top-level field set in the release replaces the root field with the same name. The merge is shallow: setting `github` or `azureDevOps` in a release replaces the whole root object. Keep those two objects at the root, and override only the release-level fields listed below.
+
+[release.example.json](release.example.json) is a fictional starting point with one release. Put real values only in your private copy.
+
+#### Example: one project with two releases
+
+The example below targets the CodeReview destination on GitHub. ADO values and IDs are fictional.
+
+```json
+{
+  "name": "CodeReview",
+  "azureDevOps": {
+    "organization": "example-org",
+    "project": "Example Project",
+    "epicTitlePrefix": "cmf-codereview v{version}"
+  },
+  "github": {
+    "repository": "criticalmanufacturing/cli-plugins",
+    "labels": ["cmf-codereview"],
+    "project": { "owner": "criticalmanufacturing", "number": 9, "title": "Code Reviewer" },
+    "milestoneTitle": "cmf-codereview {version}"
+  },
+  "identityKey": "<64-digit-hex-key>",
+  "encryptedAdoPat": "",
+  "encryptedGitHubToken": "",
+  "releases": {
+    "1.3.0": {
+      "adoEpicId": 12345,
+      "githubMilestoneNumber": 3,
+      "existingIssues": { "12346": 42 },
+      "githubOnlyIssues": [43]
+    },
+    "1.4.0": {
+      "adoEpicId": 22345,
+      "existingIssues": {},
+      "githubOnlyIssues": []
+    }
+  }
+}
+```
+
+For `-Version 1.4.0`, the script:
+
+- reads ADO Epic `22345`, whose title must be `cmf-codereview v1.4.0` or start with `cmf-codereview v1.4.0 `;
+- uses or creates the milestone `cmf-codereview 1.4.0`;
+- applies the `cmf-codereview` label and adds Issues to the Code Reviewer Project;
+- writes `This issue tracks work for CodeReview 1.4.0.` in new Issue bodies.
+
+Release `1.3.0` keeps its own mappings: Issue `#42` is linked to ADO `12346`, and `#43` is confirmed as GitHub-only.
+
+#### Example: a second project in the same repository
+
+A second project can target the same repository with its own Project, labels and milestone naming. The example uses no labels, a Project that requires authentication for preview, and an exact Epic title for one release.
+
+```json
+{
+  "name": "Audit",
+  "azureDevOps": {
+    "organization": "example-org",
+    "project": "Example Project",
+    "epicTitlePrefix": "Example Telemetry - {version}"
+  },
+  "github": {
+    "repository": "criticalmanufacturing/cli-plugins",
+    "labels": [],
+    "project": { "owner": "criticalmanufacturing", "number": 123, "title": "Example Board" },
+    "milestoneTitle": "cmf-audit v{version}",
+    "authenticatedPreview": true
+  },
+  "identityKey": "<same key as codereview.json>",
+  "encryptedAdoPat": "",
+  "encryptedGitHubToken": "",
+  "releases": {
+    "0.2.0": {
+      "adoEpicId": 32345,
+      "expectedEpicTitle": "Example Telemetry - Q3 scope",
+      "existingIssues": {},
+      "githubOnlyIssues": []
+    }
+  }
+}
+```
+
+Projects that share a repository must follow two rules:
+
+- **Same `identityKey`.** Every signed Issue in the repository is checked against the key. A different key stops the preview with `The sync markers use a different key` as soon as Issues from the other project exist.
+- **Different milestone titles.** Unclassified Issues in the release milestone appear as `RECONCILE`, so a shared milestone would mix the two projects' Issues.
+
+#### Field reference
+
+**Level** shows where the field normally belongs. Any release field can be set at the root to apply to all releases, and a release can override `encryptedAdoPat` and `encryptedGitHubToken`.
+
+| Field | Level | Meaning |
+| --- | --- | --- |
+| `name` | Root | Project display name, used in the body of new Issues. |
+| `azureDevOps.organization`, `azureDevOps.project` | Root | ADO organization name (not a URL) and exact project name. |
+| `azureDevOps.epicTitlePrefix` | Root | The Epic title must equal the prefix or start with the prefix followed by a space; `{version}` is replaced by the release version. The comparison is exact and case-sensitive. |
+| `expectedEpicTitle` | Release | Exact Epic title for releases that do not follow the prefix. Takes precedence over `epicTitlePrefix`. |
+| `github.repository` | Root | Destination repository in `owner/repo` format. |
+| `github.labels` | Root | Existing labels added to every synced Issue. Use `[]` for none. The script never creates labels. |
+| `github.project` | Root | Project owner, number and title, all checked during preview. The owner must be an organization; user-owned Projects are not supported. Use `null` for no Project. |
+| `github.milestoneTitle` | Root | Milestone title format, such as `Example {version}`. |
+| `github.authenticatedPreview` | Root | `true` reads the saved GitHub token, or prompts for one, before preview. Use it when the repository or Project is private. |
+| `identityKey` | Root | Private 64-digit hexadecimal key used to sign and recognise associations. Must be the same in every JSON targeting the same repository. |
+| `encryptedAdoPat` | Root or release | ADO PAT encrypted with Windows DPAPI, saved by an interactive run after a successful preview. A replacement is saved at the level where the PAT is already defined. Never put a plaintext PAT here. |
+| `encryptedGitHubToken` | Root or release | Optional GitHub PAT encrypted with Windows DPAPI, read after `APPLY` or before an authenticated preview. The script never writes this field. `GH_TOKEN` takes precedence. |
+| `adoEpicId` | Release | Positive ID of the release Epic. Its project, type and title are checked during preview. |
+| `githubMilestoneTitle` | Release | Overrides `github.milestoneTitle` for that release; also accepts `{version}`. |
+| `githubMilestoneNumber` | Release | Optional milestone number. If found, it must have the expected title and be open; otherwise the script looks up the title. |
+| `includeEpic` | Release | `true` creates an Issue for the Epic itself. When omitted or `false`, the milestone represents the Epic. |
+| `existingIssues` | Release | Object mapping ADO work item IDs to existing GitHub issue **numbers**, for example `{ "12346": 42 }`. Use `{}` for none. |
+| `githubOnlyIssues` | Release | Array of GitHub issue **numbers** confirmed to have no counterpart in this Epic, for example `[43]`. Use `[]` for none. |
+
+If a field is missing or invalid, the preview stops with `The config must specify ...` and names the field. A file without `releases`, with all fields at the root plus `"version": "X.Y.Z"`, is also accepted for a single release.
+
+#### What the script writes to the JSON
+
+- After each successful interactive preview, the script rewrites the file using PowerShell's JSON formatting. Indentation and spacing may change, and on PowerShell 7.2 so may the field order. The values are kept.
+- A newly entered ADO PAT is saved encrypted in `encryptedAdoPat`.
+- Reconciliation answers are added to the selected release's `existingIssues` or `githubOnlyIssues`, after a new preview accepts them.
+- No other field is changed. `-PreviewFile` exports never modify the JSON.
+- During a run, the script writes a temporary `<guid>.json` next to the config and deletes it at the end. If a run is killed, delete any leftover file manually; it may contain the encrypted PAT.
+
+#### Adding another project
+
+1. Copy [release.example.json](release.example.json) to `.private/<project>.json`.
+2. Fill in `name`, the `azureDevOps` source and the `github` destination. Create the labels and Project on GitHub first if needed.
+3. Set `identityKey`: copy it from the other project JSON if it targets the same repository, or generate a new key if not.
+4. Choose a `github.milestoneTitle` that no other project uses in that repository.
+5. Add the first release with its `adoEpicId`, `"existingIssues": {}` and `"githubOnlyIssues": []`.
+6. Run `pwsh -File $sync -ConfigFile .\scripts\ado-issue-sync\.private\<project>.json` and review the preview.
 
 Each GitHub issue number can occur only once across `existingIssues` and `githubOnlyIssues`. Reconciliation prompts update these collections after the answers pass a new preview. If editing the JSON manually, keep valid JSON syntax, preserve the key and encrypted fields, and run another preview before applying. Back up the private files securely before editing.
 

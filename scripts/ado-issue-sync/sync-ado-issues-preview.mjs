@@ -95,8 +95,8 @@ function renderIssue({ id, current, proposed, comments }) {
   const link =
     current &&
     '<p><a href="https://github.com/' +
-    escape(proposed.repository) +
-    '/issues/' +
+      escape(proposed.repository) +
+      "/issues/" +
       current.number +
       '">Open issue on GitHub</a></p>';
   const before =
