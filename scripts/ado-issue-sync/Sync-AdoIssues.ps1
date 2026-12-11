@@ -1,28 +1,28 @@
 <#
 .SYNOPSIS
-Plans and applies a manual Azure DevOps to GitHub issue sync for one CodeReview release.
+Plans and applies a manual Azure DevOps to GitHub issue sync for one release.
 
 .DESCRIPTION
 Reads the selected Azure DevOps Epic and previews GitHub issues, milestones, labels,
 Project membership and sub-issue links. Type APPLY at the final prompt to write to
 GitHub, or press Enter to exit. Azure DevOps is read-only. See the README in this
 directory for setup, credentials and examples. An encryptedGitHubToken in the private
-release JSON can be used after confirmation.
+release JSON can authenticate a private Project preview or an approved apply.
 
-.PARAMETER ConfigDirectory
-Directory for private settings, mappings and the shared identity key. Defaults to
-the Git-ignored .private directory next to the script. An external directory is also supported.
+.PARAMETER ConfigFile
+Path to the private JSON containing the ADO source, GitHub destination, credentials
+and releases. Store it under .private or outside the repository.
+
+.PARAMETER Version
+Selects the release in the JSON. Can be omitted when the file contains only one release.
 
 .PARAMETER RefreshAdoPat
 Prompts for a replacement Azure DevOps PAT. An interactive run saves it encrypted
 after a successful preview.
 
-.PARAMETER Version
-CodeReview release in X.Y.Z format. The script prompts if you omit it.
-
 .PARAMETER PreviewFile
 Exports an HTML report and exits without asking to apply changes. A relative filename
-is saved under the configuration directory. Use .private or a directory outside the repository.
+is saved next to the configuration file. Use .private or a directory outside the repository.
 
 .PARAMETER Help
 Shows command help and exits without loading credentials or contacting either service.
@@ -31,18 +31,18 @@ Shows command help and exits without loading credentials or contacting either se
 pwsh -File .\Sync-AdoIssues.ps1 -Help
 
 .EXAMPLE
-pwsh -File .\Sync-AdoIssues.ps1 -Version 1.4.0
+pwsh -File .\Sync-AdoIssues.ps1 -ConfigFile .\.private\codereview.json -Version 1.4.0
 
 .EXAMPLE
-pwsh -File .\Sync-AdoIssues.ps1 -Version 1.4.0 -PreviewFile 1.4.0-preview.html
+pwsh -File .\Sync-AdoIssues.ps1 -ConfigFile .\.private\audit.json -PreviewFile 0.2.0-preview.html
 #>
 
 #requires -Version 7.2
 [CmdletBinding()]
 param(
-    [string]$ConfigDirectory = (Join-Path $PSScriptRoot '.private'),
-    [switch]$RefreshAdoPat,
+    [string]$ConfigFile,
     [string]$Version,
+    [switch]$RefreshAdoPat,
     [string]$PreviewFile,
     [switch]$Help
 )
@@ -54,23 +54,6 @@ $PSNativeCommandUseErrorActionPreference = $false
 if ($Help) {
     Get-Help -Name $PSCommandPath -Detailed
     return
-}
-
-function Read-Value {
-    param([string]$Prompt)
-    do {
-        $value = (Read-Host $Prompt).Trim()
-    } until ($value)
-    return $value
-}
-
-function Read-Number {
-    param([string]$Prompt)
-    do {
-        $number = 0
-        $valid = [int]::TryParse((Read-Host $Prompt), [ref]$number) -and $number -gt 0
-    } until ($valid)
-    return $number
 }
 
 function Read-Secret {
@@ -107,9 +90,28 @@ function Get-AdoToken {
     }
 }
 
+function Get-GitHubToken {
+    param([System.Collections.IDictionary]$Config, [string]$Prompt)
+    if ($env:GH_TOKEN) { return $env:GH_TOKEN }
+    $secret = $null
+    if ($Config['encryptedGitHubToken']) {
+        try {
+            $secret = ConvertTo-SecureString -String $Config['encryptedGitHubToken']
+        } catch {
+            Write-Warning 'Windows could not decrypt the saved GitHub token. Enter a token for this run.'
+        }
+    }
+    if ($null -eq $secret) { $secret = Read-Secret $Prompt }
+    try {
+        return ConvertFrom-SecureString -SecureString $secret -AsPlainText
+    } finally {
+        $secret.Dispose()
+    }
+}
+
 function Show-Preview {
     param([string]$Path)
-    $arguments = @('preview', $Path, '--json')
+    $arguments = @('preview', $Path, '--json') + $versionArguments
     if ($PreviewFile) { $arguments += @('--report', $PreviewFile) }
     $output = & $node $engine @arguments
     if ($LASTEXITCODE -ne 0) { throw 'Preview failed.' }
@@ -120,12 +122,17 @@ function Show-Preview {
 }
 
 if (!$IsWindows) { throw 'This script requires Windows to encrypt the saved Azure DevOps PAT.' }
+if (!$ConfigFile) { throw 'Pass -ConfigFile with the path to your private release JSON, or use -Help.' }
 
 $node = (Get-Command node -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 $engine = Join-Path $PSScriptRoot 'sync-ado-issues.mjs'
 $repoRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
 $ignoredRoot = Join-Path $PSScriptRoot '.private'
-$privateRoot = [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetFullPath($ConfigDirectory))
+$configPath = [IO.Path]::GetFullPath($ConfigFile)
+if ([IO.Path]::GetExtension($configPath) -ne '.json' -or !(Test-Path -LiteralPath $configPath -PathType Leaf)) {
+    throw 'Choose an existing private .json configuration file.'
+}
+$privateRoot = Split-Path -Parent $configPath
 $comparison = [StringComparison]::OrdinalIgnoreCase
 $inRepo = $privateRoot.Equals($repoRoot, $comparison) -or
     $privateRoot.StartsWith($repoRoot + [IO.Path]::DirectorySeparatorChar, $comparison)
@@ -138,54 +145,41 @@ if ($PreviewFile -and ![IO.Path]::IsPathFullyQualified($PreviewFile)) {
     $PreviewFile = [IO.Path]::GetFullPath($PreviewFile, $privateRoot)
 }
 
-if (!$version) { $version = Read-Value 'CodeReview version (for example, 1.3.0)' }
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Enter the version in X.Y.Z format.' }
-
-$null = New-Item -ItemType Directory -Path $privateRoot -Force
-$configPath = Join-Path $privateRoot "$version.json"
-$keyPath = Join-Path $privateRoot 'identity-key.txt'
-$existingConfig = Test-Path -LiteralPath $configPath
-
-if ($existingConfig) {
-    $config = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json -AsHashtable
-    if ($config.version -ne $version) { throw 'The private configuration does not match the selected version.' }
-    Write-Host "Loaded the private configuration for version $version."
-} else {
-    $config = @{
-        version = $version
-        organization = Read-Value 'Azure DevOps organization (the segment after dev.azure.com/)'
-        project = Read-Value 'Azure DevOps project name'
-        encryptedGitHubToken = ''
-        existingIssues = @{}
-        githubOnlyIssues = @()
+$document = Get-Content -LiteralPath $configPath -Raw | ConvertFrom-Json -AsHashtable
+if ($document -isnot [System.Collections.IDictionary]) { throw 'The private JSON must contain a configuration object.' }
+$config = $document
+$releaseSettings = $document
+$versionArguments = @()
+if ($document.Contains('releases')) {
+    $releases = $document['releases']
+    if ($releases -isnot [System.Collections.IDictionary] -or !$releases.Count) {
+        throw 'Set releases to a non-empty object keyed by version.'
     }
-    # Seed the release with verified mappings for issues that were created manually.
-    $mappingPath = Join-Path $privateRoot "$version-mapping.json"
-    if (Test-Path -LiteralPath $mappingPath) {
-        $preset = Get-Content -LiteralPath $mappingPath -Raw | ConvertFrom-Json -AsHashtable
-        $config.adoEpicId = $preset.adoEpicId
-        $config.githubMilestoneNumber = $preset['githubMilestoneNumber']
-        $config.existingIssues = $preset.existingIssues
-        Write-Host "Loaded the existing issue mappings for version $version from the private file."
-    } else {
-        $config.adoEpicId = Read-Number 'Azure DevOps Epic ID'
+    if (!$Version -and $releases.Count -eq 1) { $Version = @($releases.Keys)[0] }
+    if (!$Version -or !$releases.Contains($Version)) {
+        throw "Select a release with -Version. Available versions: $($releases.Keys -join ', ')."
+    }
+    $releaseSettings = $releases[$Version]
+    if ($releaseSettings -isnot [System.Collections.IDictionary]) {
+        throw 'The selected release must contain a configuration object.'
+    }
+    $config = @{} + $document
+    foreach ($key in $releaseSettings.Keys) {
+        $config[$key] = $releaseSettings[$key]
     }
 }
-
-if (Test-Path -LiteralPath $keyPath) {
-    $identityKey = (Get-Content -LiteralPath $keyPath -Raw).Trim()
-    if ($existingConfig -and $config.identityKey -ne $identityKey) {
-        throw 'The release identity key differs from the shared key. Restore the original key.'
+if ($Version) {
+    if (!$document.Contains('releases') -and $Version -cne $document['version']) {
+        throw 'The requested version does not match the release in the configuration.'
     }
-} elseif ($existingConfig) {
-    $identityKey = $config.identityKey
-} else {
-    $identityKey = [Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant()
+    $versionArguments = @('--version', $Version)
 }
-if ($identityKey -notmatch '^[0-9a-f]{64}$') { throw 'The private identity key has an invalid format.' }
-$config.identityKey = $identityKey
-if (!(Test-Path -LiteralPath $keyPath)) {
-    $identityKey | Set-Content -LiteralPath $keyPath -Encoding utf8NoBOM -NoNewline
+if ($config['github'] -isnot [System.Collections.IDictionary] -or
+    !($config['githubMilestoneTitle'] ?? $config['github']['milestoneTitle'])) {
+    throw 'Set the destination milestone title in github.milestoneTitle or githubMilestoneTitle.'
+}
+if ($config['identityKey'] -notmatch '^[0-9a-f]{64}$') {
+    throw 'Set identityKey to a 64-digit hexadecimal key. Reuse the original key for releases sharing a GitHub repository.'
 }
 
 # Validate changes with a preview before replacing the saved configuration.
@@ -193,9 +187,19 @@ $stagedPath = Join-Path $privateRoot ([guid]::NewGuid().ToString() + '.json')
 $previousAdoToken = $env:ADO_WORK_ITEMS_PAT
 $previousGitHubToken = $env:GH_TOKEN
 try {
+    $savedAdoPat = $config['encryptedAdoPat']
     $env:ADO_WORK_ITEMS_PAT = Get-AdoToken -Config $config -Refresh:$RefreshAdoPat
+    if ($config['encryptedAdoPat'] -cne $savedAdoPat) {
+        # Replace the PAT where it is defined so a shared root PAT stays shared across releases.
+        $patOwner = if ($releaseSettings.Contains('encryptedAdoPat')) { $releaseSettings } else { $document }
+        $patOwner['encryptedAdoPat'] = $config['encryptedAdoPat']
+    }
+    if ($config['github'] -is [System.Collections.IDictionary] -and
+        $config['github']['authenticatedPreview'] -eq $true) {
+        $env:GH_TOKEN = Get-GitHubToken -Config $config -Prompt 'GitHub token with read access to Issues and the target Project'
+    }
 
-    $config | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $stagedPath -Encoding utf8NoBOM
+    $document | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $stagedPath -Encoding utf8NoBOM
     $plan = Show-Preview $stagedPath
     if ($PreviewFile) {
         Write-Host "Private preview saved to $([IO.Path]::GetFullPath($PreviewFile)). No GitHub issues were changed."
@@ -225,7 +229,8 @@ try {
             $updated = $true
         }
         if ($updated) {
-            $config | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $stagedPath -Encoding utf8NoBOM
+            $releaseSettings['githubOnlyIssues'] = $config.githubOnlyIssues
+            $document | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $stagedPath -Encoding utf8NoBOM
             $plan = Show-Preview $stagedPath
             Move-Item -LiteralPath $stagedPath -Destination $configPath -Force
         }
@@ -250,26 +255,8 @@ try {
         Write-Host 'Preview complete. No GitHub issues were changed.'
         return
     }
-    if (!$env:GH_TOKEN) {
-        $secret = $null
-        if ($config['encryptedGitHubToken']) {
-            try {
-                $secret = ConvertTo-SecureString -String $config['encryptedGitHubToken']
-            } catch {
-                Write-Warning 'Windows could not decrypt the saved GitHub token. Enter a token for this run.'
-            }
-        }
-        if ($null -eq $secret) {
-            $secret = Read-Secret 'GitHub token with write access to Issues and organization Projects'
-        }
-        try {
-            $env:GH_TOKEN = ConvertFrom-SecureString -SecureString $secret -AsPlainText
-        } finally {
-            $secret.Dispose()
-        }
-    }
-
-    & $node $engine apply $configPath $plan.planId
+    $env:GH_TOKEN = Get-GitHubToken -Config $config -Prompt 'GitHub token with write access to Issues and the target Project'
+    & $node $engine apply $configPath $plan.planId @versionArguments
     if ($LASTEXITCODE -ne 0) { throw 'Sync stopped. Run the script again to review the current state.' }
 } finally {
     $env:ADO_WORK_ITEMS_PAT = $previousAdoToken

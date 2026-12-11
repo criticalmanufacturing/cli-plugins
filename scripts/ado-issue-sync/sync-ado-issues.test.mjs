@@ -15,8 +15,18 @@ import { acquireApplyLock } from "./sync-ado-issues-lock.mjs";
 
 function fixture(version = "1.3.0", milestoneNumber = 3) {
   const config = {
-    organization: "private-example",
-    project: "Private Project",
+    name: "CodeReview",
+    azureDevOps: {
+      organization: "private-example",
+      project: "Private Project",
+      epicTitlePrefix: "cmf-codereview v{version}",
+    },
+    github: {
+      repository: "criticalmanufacturing/cli-plugins",
+      labels: ["cmf-codereview"],
+      project: { owner: "criticalmanufacturing", number: 9, title: "Code Reviewer" },
+      milestoneTitle: "cmf-codereview {version}",
+    },
     adoEpicId: 100001,
     version,
     githubMilestoneNumber: milestoneNumber,
@@ -32,7 +42,7 @@ function fixture(version = "1.3.0", milestoneNumber = 3) {
   const item = (id, type, title) => ({
     id,
     fields: {
-      "System.TeamProject": config.project,
+      "System.TeamProject": config.azureDevOps.project,
       "System.WorkItemType": type,
       "System.Title": title,
       "System.State": "New",
@@ -68,14 +78,21 @@ function fixture(version = "1.3.0", milestoneNumber = 3) {
   const parentByChild = new Map();
   const projectMembers = new Set([1042]);
   const placementWrites = [];
-  const remote = { milestoneExists: true };
-  const repositoryUrl =
-    "https://api.github.com/repos/criticalmanufacturing/cli-plugins";
+  const remote = {
+    milestoneExists: true,
+    repository: "criticalmanufacturing/cli-plugins",
+    project: { owner: "criticalmanufacturing", number: 9, title: "Code Reviewer" },
+    labels: ["cmf-codereview"],
+  };
   const reports = [];
 
   async function fetcher(url, options) {
     const { pathname, searchParams } = new URL(url);
     const body = options.body && JSON.parse(options.body);
+    const repositoryPath = `/repos/${remote.repository}`;
+    if (pathname.startsWith("/repos/")) {
+      assert.ok(pathname === repositoryPath || pathname.startsWith(repositoryPath + "/"));
+    }
     if (remote.failure && pathname.endsWith(remote.failure.path)) {
       return Response.json(remote.failure.payload, {
         status: remote.failure.status,
@@ -114,18 +131,19 @@ function fixture(version = "1.3.0", milestoneNumber = 3) {
       placementWrites.push("create milestone");
       return Response.json(milestone, { status: 201 });
     }
-    if (pathname.endsWith("/labels/cmf-codereview"))
-      return Response.json({ name: "cmf-codereview" });
-    if (pathname.endsWith("/projectsV2/9"))
+    const label = remote.labels.find((name) => pathname === `${repositoryPath}/labels/${encodeURIComponent(name)}`);
+    if (label) return Response.json({ name: label });
+    const projectPath = remote.project && `/orgs/${remote.project.owner}/projectsV2/${remote.project.number}`;
+    if (pathname === projectPath)
       return Response.json({
-        number: 9,
-        title: "Code Reviewer",
+        number: remote.project.number,
+        title: remote.project.title,
         state: "open",
       });
-    if (pathname.endsWith("/projectsV2/9/items")) {
+    if (projectPath && pathname === projectPath + "/items") {
       const membership = (id) => ({
         content_type: "Issue",
-        content: { id, repository_url: repositoryUrl },
+        content: { id, repository_url: `https://api.github.com${repositoryPath}` },
       });
       if (options.method === "GET")
         return Response.json([...projectMembers].map(membership));
@@ -143,7 +161,7 @@ function fixture(version = "1.3.0", milestoneNumber = 3) {
     if (pathname.endsWith("/issues") && options.method === "POST") {
       assert.equal(body.milestone, milestoneNumber);
       assert.ok(remote.milestoneExists);
-      assert.deepEqual(body.labels, ["cmf-codereview"]);
+      assert.deepEqual(body.labels, remote.labels);
       const issue = {
         ...body,
         number: 200 + created.length,
@@ -214,16 +232,17 @@ function fixture(version = "1.3.0", milestoneNumber = 3) {
       }
       return Response.json(issue);
     }
-    if (pathname === "/repos/criticalmanufacturing/cli-plugins") {
+    if (pathname === repositoryPath) {
       return Response.json({ permissions: { push: true } });
     }
     assert.fail("Unexpected request: " + options.method + " " + pathname);
   }
 
-  const run = (mode = "preview", expectedPlan, previewFile) =>
+  const run = (mode = "preview", expectedPlan, previewFile, configOverrides, version) =>
     sync({
       mode,
-      configJson: JSON.stringify(config),
+      configJson: JSON.stringify({ ...config, ...configOverrides }),
+      version,
       adoToken: "fixture-pat",
       githubToken: mode === "apply" ? "fixture-github-token" : undefined,
       expectedPlan,
@@ -371,6 +390,144 @@ test("a later release can start with empty reconciliation lists", async () => {
       ["Untagged new story", 7, "Task"],
     ],
   );
+});
+
+test("one JSON can select an independently named Epic and milestone with its own destination", async () => {
+  const { run, remote, config, milestone, items, created, attached, reports } = fixture("0.2.0", 4);
+  const settings = {
+    name: "Example Audit",
+    azureDevOps: { organization: "example-source", project: "Private Project", epicTitlePrefix: "Example Audit v{version}" },
+    github: {
+      repository: "example-company/example-repo",
+      labels: ["audit", "telemetry"],
+      project: { owner: "example-company", number: 10, title: "Audit Board" },
+      milestoneTitle: "Example Audit v{version}",
+    },
+  };
+  Object.assign(remote, { repository: settings.github.repository, labels: settings.github.labels, project: settings.github.project });
+  const expectedEpicTitle = "Telemetry Epic - 0.0.1";
+  milestone.title = "Example Audit v0.2.0";
+  items[0].fields["System.Title"] = expectedEpicTitle;
+  settings.releases = {
+    "0.2.0": {
+      adoEpicId: config.adoEpicId,
+      githubMilestoneNumber: config.githubMilestoneNumber,
+      existingIssues: config.existingIssues,
+      githubOnlyIssues: [],
+      expectedEpicTitle,
+    },
+  };
+  const plan = await run("preview", undefined, undefined, settings);
+  assert.equal(plan.toCreate, 1);
+  assert.equal(plan.toAttach, 1);
+  assert.ok(reports.some((line) => line.includes("ADO Epic #100001 | Telemetry Epic - 0.0.1")));
+  assert.ok(reports.some((line) => line.startsWith("Destination: example-company/example-repo")));
+  assert.ok(reports.some((line) => line.includes("ADD TO PROJECT new issue for ADO 100003 → Audit Board")));
+  assert.deepEqual(created, []);
+
+  await run("apply", plan.planId, undefined, settings);
+  assert.deepEqual(created[0].labels.map(({ name }) => name), ["audit", "telemetry"]);
+  assert.equal(created[0].type.name, "Task");
+  assert.deepEqual(attached, [[42, 200]]);
+});
+
+test("a missing destination cannot fall back to another project", async () => {
+  const { run, config } = fixture();
+  delete config.github;
+  await assert.rejects(run(), /config must specify.*GitHub repository/);
+});
+
+test("an invalid config names the field to fix", async () => {
+  const { run, config } = fixture();
+  delete config.azureDevOps;
+  await assert.rejects(run(), /azureDevOps\.organization/);
+  config.azureDevOps = { organization: "private-example", project: "Private Project", epicTitlePrefix: "x" };
+  config.identityKey = "not-a-key";
+  await assert.rejects(run(), /identityKey as a 64-digit hexadecimal key/);
+  config.identityKey = "ab".repeat(32);
+  delete config.existingIssues;
+  await assert.rejects(run(), /existingIssues as an object/);
+});
+
+test("a project JSON selects the matching release and leaves other mappings out of the plan", async () => {
+  const { run, config } = fixture();
+  const releases = {
+    "1.3.0": {
+      adoEpicId: config.adoEpicId,
+      githubMilestoneNumber: config.githubMilestoneNumber,
+      existingIssues: config.existingIssues,
+      githubOnlyIssues: [],
+    },
+    "1.4.0": {
+      adoEpicId: 999999,
+      githubMilestoneNumber: 7,
+      existingIssues: { 999998: 999 },
+      githubOnlyIssues: [],
+    },
+  };
+  const grouped = {
+    version: undefined,
+    adoEpicId: undefined,
+    githubMilestoneNumber: undefined,
+    existingIssues: undefined,
+    githubOnlyIssues: undefined,
+    releases,
+  };
+
+  await assert.rejects(run("preview", undefined, undefined, grouped), /Available versions: 1\.3\.0, 1\.4\.0/);
+  await assert.rejects(run("preview", undefined, undefined, grouped, "2.0.0"), /Available versions/);
+  const selected = await run("preview", undefined, undefined, grouped, "1.3.0");
+  assert.equal(selected.toLink, 1);
+  assert.equal(selected.toCreate, 1);
+  const single = { ...grouped, releases: { "1.3.0": releases["1.3.0"] } };
+  const automatic = await run("preview", undefined, undefined, single);
+  assert.equal(automatic.planId, selected.planId);
+});
+
+test("the plan covers a different repository even when there are no labels or Project", async () => {
+  const { run, remote, config, items, milestone, placementWrites, created } = fixture("1.2.3", 3);
+  const profile = {
+    name: "Example Plugin",
+    azureDevOps: { organization: "example-source", project: "Private Project", epicTitlePrefix: "Example Plugin {version}" },
+    github: { repository: "example-company/first", labels: [], project: null, milestoneTitle: "Example Plugin {version}" },
+  };
+  Object.assign(remote, { repository: profile.github.repository, labels: [], project: null });
+  items[0].fields["System.Title"] = "Example Plugin 1.2.3 - Release scope";
+  delete config.githubMilestoneNumber;
+  milestone.title = "Example Plugin 1.2.3";
+  const reviewed = await run("preview", undefined, undefined, profile);
+  assert.equal(reviewed.toPlace, 0);
+  remote.repository = profile.github.repository = "example-company/second";
+  await assert.rejects(run("apply", reviewed.planId, undefined, profile), /plan changed/);
+  assert.deepEqual([placementWrites, created], [[], []]);
+});
+
+test("a signed issue from another ADO organization does not claim the same numeric ID", async () => {
+  const first = fixture("1.3.0", 3);
+  await first.run("apply");
+
+  const second = fixture("1.4.0", 7);
+  const profile = {
+    name: "Example Audit",
+    azureDevOps: {
+      organization: "another-source",
+      project: "Private Project",
+      epicTitlePrefix: "Example Audit {version}",
+    },
+    github: {
+      repository: second.remote.repository,
+      labels: [],
+      project: null,
+      milestoneTitle: "Example Audit {version}",
+    },
+  };
+  second.remote.labels = [];
+  second.remote.project = null;
+  second.milestone.title = second.items[0].fields["System.Title"] = "Example Audit 1.4.0";
+  second.issues.push(first.created[0]);
+  const plan = await second.run("preview", undefined, undefined, profile);
+  assert.equal(plan.toCreate, 1);
+  assert.deepEqual(plan.unresolved, []);
 });
 
 test("skips Removed work items and creates a Closed ADO bug with the Bug type", async () => {

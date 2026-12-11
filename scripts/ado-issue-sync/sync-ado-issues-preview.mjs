@@ -12,7 +12,7 @@ import {
 import { fileURLToPath } from "node:url";
 
 const repo = realpathSync(fileURLToPath(new URL("../..", import.meta.url)));
-const ignored = join(repo, "cmf-codereview", "ado-issue-sync", ".private");
+const ignored = join(repo, "scripts", "ado-issue-sync", ".private");
 const entities = {
   "&": "&amp;",
   "<": "&lt;",
@@ -94,7 +94,9 @@ function renderIssue({ id, current, proposed, comments }) {
     .join("");
   const link =
     current &&
-    '<p><a href="https://github.com/criticalmanufacturing/cli-plugins/issues/' +
+    '<p><a href="https://github.com/' +
+    escape(proposed.repository) +
+    '/issues/' +
       current.number +
       '">Open issue on GitHub</a></p>';
   const before =

@@ -1,19 +1,20 @@
-# Manual CodeReview issue sync
+# Manual Azure DevOps issue sync
 
-Run this tool locally to mirror one CodeReview release from an Azure DevOps (ADO) Epic into the **public** repository `criticalmanufacturing/cli-plugins`. ADO is read-only. Each interactive run shows a preview before any GitHub writes and requires an explicit `APPLY`.
+Run this tool locally to mirror one release from an Azure DevOps (ADO) Epic into GitHub Issues. Keep one private JSON per project with shared settings and a `releases` object. Select the release with `-Version` when the file contains more than one. ADO is read-only. Each interactive run shows a preview before any GitHub writes and requires an explicit `APPLY`.
 
 **Review what will be public before applying:** new Issue titles come from ADO, and the Issue body includes the numeric ADO work item ID. ADO descriptions, acceptance criteria, private URLs and credentials are not copied. The tool does not keep titles or states synchronized after creation.
 
 ## Quick start
 
-If the setup below is already complete, run from the root of `cli-plugins`:
+If the setup below is already complete, run from the root of `cli-plugins`.
 
 ```powershell
-$sync = ".\cmf-codereview\ado-issue-sync\Sync-AdoIssues.ps1"
-pwsh -File $sync -Version 1.2.3
+$sync = ".\scripts\ado-issue-sync\Sync-AdoIssues.ps1"
+$config = ".\scripts\ado-issue-sync\.private\codereview.json"
+pwsh -File $sync -ConfigFile $config -Version 1.4.0
 ```
 
-1. Review the preview. On the first run for a version, answer the prompts for the ADO organization, project, Epic ID and PAT.
+1. Review the preview. Enter the ADO PAT at the masked prompt if needed.
 2. Answer any `RECONCILE` prompts and resolve any reported conflicts.
 3. Type `APPLY` to publish, or press Enter to stop without GitHub changes.
 4. Rerun the same command to confirm there is nothing left to apply.
@@ -30,30 +31,31 @@ pwsh -File $sync -Version 1.2.3
 
 1. On Windows, install **PowerShell 7.2 or later** and **Node.js 22 or later**. Open PowerShell and check `pwsh --version` and `node --version`. The tool uses built-in modules; there is no `npm install` step. The PowerShell script stops on other operating systems because it relies on Windows DPAPI to protect saved tokens, even if the tokens are supplied through environment variables.
 2. Obtain a local checkout of `cli-plugins` containing this tool and open a terminal at its root.
-3. Identify the ADO organization (only the segment after `dev.azure.com/`), the exact project name, the numeric Epic ID and the release version (`X.Y.Z`). The Epic title must start with `cmf-codereview`, followed by whitespace and the version, for example `cmf-codereview v1.2.3 - Release scope`. The `v` is optional and letter case is ignored. `cmf-codereview 1.2.3` also matches, but `cmf-codereview v1.2.30` and `cmf-codereview-1.2.3` do not.
+3. Copy [release.example.json](release.example.json) to `scripts/ado-issue-sync/.private/<project>.json` (or a folder outside the repository) and fill in the ADO organization (only the segment after `dev.azure.com/`), exact project name, Epic ID, release version and GitHub destination. Replace the `identityKey` placeholder: reuse the original key if the destination repository was synced before, otherwise generate one with the command in [The private JSON](#the-private-json). Leave `encryptedAdoPat` and `encryptedGitHubToken` empty; the script fills in the ADO PAT after the first successful preview.
 4. In Azure DevOps, open **User settings → Personal access tokens → New Token**. Select the organization that owns the Epic, set an expiry and grant only **Work Items (Read)**. Copy the PAT for the masked prompt. [Create an Azure DevOps PAT](https://learn.microsoft.com/en-us/azure/devops/organizations/accounts/use-personal-access-tokens-to-authenticate?view=azure-devops#create-a-pat)
-5. Confirm that the `cmf-codereview` label and the open organization Project **Code Reviewer** (#9) exist and are readable. The script never creates the label or the Project, and preview fails if either is missing. The script does plan to create the release milestone if it is missing. If a milestone with the expected title exists, it must be open, and there must be only one.
-6. Keep release JSON, mapping files, the identity key and exported reports in `cmf-codereview/ado-issue-sync/.private/`. Git ignores this directory, and the script creates it if needed. Alternatively, use an external directory with `-ConfigDirectory`. Do not commit or share these files, tokens or private ADO URLs.
+5. Confirm that any configured labels and the target Project exist and are readable. The script can propose creation of the release milestone. If the milestone with the expected title already exists, it must be open and unique.
+6. Keep the JSON and exported reports in the Git-ignored `scripts/ado-issue-sync/.private/` directory or in a folder outside the repository. Do not commit or share these files, tokens or private ADO URLs.
 
-For publishing, create a **fine-grained GitHub PAT** under **Settings → Developer settings → Personal access tokens → Fine-grained tokens**. Select `criticalmanufacturing` as the resource owner and `cli-plugins` as the repository. Grant **Issues: Read and write** under repository permissions and **Projects: Read and write** under organization permissions. Your account also needs permission to edit the relevant Issues and Project and push access to create or assign the milestone. If your organization requires token approval, complete it before applying. If the organization does not allow fine-grained tokens, a classic PAT with the `repo` and `project` scopes also works; use the shortest practical expiry. The GitHub issue types `Feature`, `Task` and `Bug` must be available in the organization so that new Issues can receive their type.
+For publishing, create a **fine-grained GitHub PAT** under **Settings → Developer settings → Personal access tokens → Fine-grained tokens**. Select the owner and repository configured in the JSON. Grant **Issues: Read and write** for the repository and, if using a Project, **Projects: Read and write** for its organization. Your account also needs permission to edit those resources and push access to create or assign the milestone. Obtain organization approval for the token if required. The GitHub issue types `Feature`, `Task` and `Bug` must be available in the organization.
 
 A GitHub token is optional for preview when the repository and Project are public. Without one, GitHub allows only 60 requests per hour, which a release with many Issues can use up quickly. Set `GH_TOKEN` for an authenticated preview. [Create a GitHub PAT](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) · [Project API permissions](https://docs.github.com/en/rest/projects/items)
 
 ## Step-by-step: preview and apply
 
-Run these examples from the root of `cli-plugins` in PowerShell. Replace `1.2.3` with the release to sync. The organization, project and Epic are prompted on the first interactive run for that version.
+Run these examples from the root of `cli-plugins` in PowerShell. Point `$config` at the JSON for the project you want to sync.
 
 ```powershell
-$sync = ".\cmf-codereview\ado-issue-sync\Sync-AdoIssues.ps1"
+$sync = ".\scripts\ado-issue-sync\Sync-AdoIssues.ps1"
+$config = ".\scripts\ado-issue-sync\.private\codereview.json"
 
 # Show help without loading credentials or contacting either service
 pwsh -File $sync -Help
 
 # Start the preview; no GitHub writes occur unless you later type APPLY
-pwsh -File $sync -Version 1.2.3
+pwsh -File $sync -ConfigFile $config -Version 1.4.0
 ```
 
-1. **Enter the source details and ADO PAT.** When prompted, supply the organization, project, Epic ID and read-only PAT. Input at the PAT prompt is masked. After a successful preview, an interactive run saves the version configuration and prompted PAT privately; subsequent runs load them.
+1. **Enter the ADO PAT if prompted.** Input is masked. After a successful preview, an interactive run saves the encrypted PAT in the selected JSON.
 2. **Review the plan.** Check the release, each public title and ID, issue type, milestone, Project and parent-child relationship. `CREATE`, `LINK`, `REUSE`, `SKIP` and conflict lines are explained below. The preview includes eligible Features, User Stories, Tasks, Bugs and Issues regardless of tags; `Removed` items are skipped and `Closed` items remain eligible.
 3. **Reconcile existing Issues if prompted.** For each `RECONCILE GitHub #...`, compare the Issue with the ADO work item, including scope and acceptance criteria. Enter its ADO ID to map it, `GITHUB` if it has no counterpart in this Epic, or press Enter to leave it unresolved. Verify the ID belongs to this Epic and is not already mapped. A validated set of answers is saved and the plan is shown again; unresolved Issues block apply.
    The tool flags unclassified Issues in the release milestone and unverified public ID claims. It does **not** find every possible manual duplicate outside the milestone, so check GitHub for existing Issues before creating new ones. Preload confirmed mappings as described below if needed.
@@ -63,50 +65,52 @@ pwsh -File $sync -Version 1.2.3
 
 ### Optional: export a private HTML preview
 
-After an interactive run has saved the configuration, export the current plan and review descriptions, metadata and existing comments in a browser:
+To review descriptions, metadata and existing comments in a browser, export the current plan.
 
 ```powershell
-pwsh -File $sync -Version 1.2.3 -PreviewFile 1.2.3-preview.html
+pwsh -File $sync -ConfigFile $config -Version 1.4.0 -PreviewFile 1.4.0-preview.html
 ```
 
-The report is saved under `.private/` by default, replacing an existing file with the same name. Export exits before reconciliation or the `APPLY` prompt and performs no GitHub writes. A first-ever export can prompt for source details and a PAT but does **not** save the release configuration or prompted PAT; it may create the private directory and identity key. Use an interactive run first to save the configuration or reconcile Issues. Reports can contain Issue text and ADO IDs: keep them private.
+The report is saved next to the selected JSON when given a relative filename. Export replaces a report with the same name and exits before reconciliation or `APPLY`. It performs no GitHub writes and leaves the JSON unchanged, even if a PAT was entered at the prompt. Keep reports private because they can contain Issue text and ADO IDs.
 
 ### Other commands and parameters
 
 ```powershell
 # Replace and save the ADO PAT during an interactive run
-pwsh -File $sync -Version 1.2.3 -RefreshAdoPat
+pwsh -File $sync -ConfigFile $config -Version 1.4.0 -RefreshAdoPat
 
 # Use an external directory for private files
-pwsh -File $sync -Version 1.2.3 -ConfigDirectory 'C:\secure\ado-sync'
+pwsh -File $sync -ConfigFile 'C:\secure\ado-sync\example-project.json'
 
 # Run local tests with simulated APIs; no real service writes
-node --test .\cmf-codereview\ado-issue-sync\sync-ado-issues.test.mjs
+node --test .\scripts\ado-issue-sync\sync-ado-issues.test.mjs
 ```
 
 | Parameter | What it does |
 | --- | --- |
 | `-Help` | Prints usage, parameters and examples. |
-| `-Version` | Selects a version in `X.Y.Z` format. Omit it to answer at the prompt. |
-| `-ConfigDirectory` | Sets the private settings folder. It must be `.private/` next to the script, a subdirectory of it, or a directory outside the repository. |
-| `-PreviewFile` | Saves an HTML report and exits. A relative filename is saved in the configuration directory. An absolute path must be under `.private/` or outside the repository, with an existing parent directory. |
+| `-ConfigFile` | **Required.** Selects the project JSON. It must be an existing `.json` file under `.private/` next to the script or outside the repository. |
+| `-Version` | Selects a release by key, such as `1.4.0`. Required when the JSON contains more than one release. |
+| `-PreviewFile` | Saves an HTML report and exits. A relative filename is saved next to the config. An absolute path must be under `.private/` or outside the repository, with an existing parent directory. |
 | `-RefreshAdoPat` | Prompts for a replacement ADO PAT, even if an existing PAT is available. Use an interactive run to save it. |
 
-### Private settings and preloaded mappings
+### The private JSON
 
-The script creates `<version>.json` in the private directory after the first successful interactive preview. It contains the release settings and reconciliation decisions; it is **not** a public artifact. The wrapper also maintains a shared `identity-key.txt` in the same directory.
-
-[release.example.json](./release.example.json) shows the shape of a release configuration using fictional values and no credentials. It is for reference only: its identity key is a placeholder, so do not copy it as an actual release configuration. Run the interactive command instead; the script prompts for source details, generates or reuses the private identity key, and saves the configuration. Optional encrypted token fields are omitted from the example. Never add real settings, keys or tokens to the example file.
+[release.example.json](release.example.json) shows the complete configuration with fictional data. Put the real values only in your private copy. Keep the project settings at the root and put the Epic ID, milestone overrides and issue mappings under the appropriate version in `releases`. Encrypted tokens can be shared at the root or overridden for an individual release.
 
 | Field | Meaning |
 | --- | --- |
-| `version` | Release in `X.Y.Z` format. It must match the selected version and determines the expected milestone title, `cmf-codereview X.Y.Z`. |
-| `organization` | ADO organization name, not a URL; entered on the first run. |
-| `project` | Exact ADO project name; entered on the first run. |
+| `name`, `releases` | Project display name and release settings keyed by version in `X.Y.Z` format. |
+| `azureDevOps.organization`, `azureDevOps.project` | ADO organization name and exact project name. |
+| `azureDevOps.epicTitlePrefix`, `expectedEpicTitle` | The Epic title must equal the prefix or start with the prefix followed by a space; `{version}` is replaced by the release version. The comparison is exact and case-sensitive. To require an exact title instead, set `expectedEpicTitle` in the release. |
 | `adoEpicId` | Positive numeric ID of the Epic for this release. The Epic's project, type and title are checked during preview. |
-| `identityKey` | Private 64-character hexadecimal key used to recognize signed associations. Generated automatically and shared across releases. Keep it consistent with `identity-key.txt`; do not replace it when moving or editing the configuration. |
-| `encryptedAdoPat` | ADO PAT encrypted with Windows DPAPI when entered at the masked prompt and saved by an interactive run. Do not put a plaintext PAT here. Optional when `ADO_WORK_ITEMS_PAT` is supplied or a PAT is entered at the prompt. |
-| `encryptedGitHubToken` | Optional GitHub PAT encrypted with Windows DPAPI. The script reads it after `APPLY` if `GH_TOKEN` is not set; otherwise it prompts for a token. Do not put a plaintext PAT here. |
+| `github.repository` | Destination repository in `owner/repo` format. |
+| `github.labels`, `github.project` | Existing labels and the Project's owner, number and title. The Project owner must be an organization; user-owned Projects are not supported. Use `[]` for no labels or `null` for no Project. |
+| `github.milestoneTitle`, `githubMilestoneTitle` | Milestone title or a format such as `Example {version}`. Optionally use `githubMilestoneTitle` in a release to override the title for that release; it also accepts `{version}`. |
+| `github.authenticatedPreview` | Set to `true` for a private destination so that the script reads the saved GitHub token or prompts for one before preview. |
+| `identityKey` | Private 64-character hexadecimal key used to recognise signed associations. Reuse the same key across release JSONs sharing a destination repository. |
+| `encryptedAdoPat` | ADO PAT encrypted with Windows DPAPI when entered at the masked prompt and saved by an interactive run. Keep it at the root to share it across releases, or set it in a release to override it there; a replacement is saved at the level where the PAT is defined. Do not put a plaintext PAT here. Optional when `ADO_WORK_ITEMS_PAT` is supplied or a PAT is entered at the prompt. |
+| `encryptedGitHubToken` | Optional GitHub PAT encrypted with Windows DPAPI. The script reads it after `APPLY`, or before preview when `github.authenticatedPreview` is enabled. `GH_TOKEN` takes precedence. |
 | `existingIssues` | Object mapping ADO work item IDs to GitHub issue **numbers**, for example `{ "12346": 42 }`. The ADO item must be in the current Epic hierarchy and the GitHub Issue must exist. Starts as `{}` when no mappings are preloaded. |
 | `githubOnlyIssues` | Array of GitHub issue **numbers** confirmed to have no counterpart in this Epic, for example `[43, 44]`. The Issues must exist. Starts as `[]`. |
 | `githubMilestoneNumber` | Optional positive GitHub milestone number. If found, it must have the expected title and be open; if absent or not found, the script looks up the expected title instead. |
@@ -114,20 +118,15 @@ The script creates `<version>.json` in the private directory after the first suc
 
 Each GitHub issue number can occur only once across `existingIssues` and `githubOnlyIssues`. Reconciliation prompts update these collections after the answers pass a new preview. If editing the JSON manually, keep valid JSON syntax, preserve the key and encrypted fields, and run another preview before applying. Back up the private files securely before editing.
 
-To preload known mappings before the first interactive run, create the private directory if needed, then create `<version>-mapping.json` in it (for example, `1.2.3-mapping.json`). The example below associates ADO work item `12346` with GitHub Issue `#42`.
+Keep an encrypted backup of the private JSON. The identity key lets later runs recognise existing associations. If this repository has already been synced, reuse its original key. For a repository with no existing associations, generate a key locally and paste it into `identityKey`.
 
-```json
-{
-  "adoEpicId": 12345,
-  "existingIssues": { "12346": 42 }
-}
+```powershell
+[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant() | Set-Clipboard
 ```
 
-For an existing version configuration, add verified mappings to `existingIssues` in `<version>.json` instead; the preload file is only read when that configuration does not yet exist. Run preview again after editing.
+Windows DPAPI encrypts saved credentials for the Windows account and computer that saved them. Re-enter the tokens on another account or machine. Use `-RefreshAdoPat` if the ADO token expires. `ADO_WORK_ITEMS_PAT`, when already set, supplies a PAT for that run without saving it. `GH_TOKEN`, when already set, is used for preview and apply. [PowerShell credential encryption](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/convertfrom-securestring?view=powershell-7.5)
 
-Keep the original `identity-key.txt` and an encrypted backup of the private configuration. The key is shared across releases and is needed to recognize existing signed associations; do not generate a replacement when moving to another machine. Windows DPAPI encrypts saved credentials for the Windows account and computer that saved them: re-enter the tokens on another account or machine. Use `-RefreshAdoPat` if the ADO token expires. `ADO_WORK_ITEMS_PAT`, when already set, supplies a PAT for that run without saving it. `GH_TOKEN`, when already set, is used for preview and apply and takes precedence over the JSON. [PowerShell credential encryption](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/convertfrom-securestring?view=powershell-7.5)
-
-To supply the GitHub token in the private release JSON, run the following command and paste the encrypted result between the quotes of `"encryptedGitHubToken": ""`. The script reads this field after `APPLY`. Leave it blank if you prefer the masked token prompt.
+To supply the GitHub token in the private release JSON, run the following command and paste the encrypted result between the quotes of `"encryptedGitHubToken": ""`. Leave it blank if you prefer the masked prompt.
 
 ```powershell
 Read-Host 'GitHub token' -AsSecureString |
@@ -137,14 +136,7 @@ Read-Host 'GitHub token' -AsSecureString |
 
 ## Starting a new release
 
-Each release has its own `<version>.json`, and all releases share `identity-key.txt`. To sync the next release:
-
-1. Create the ADO Epic for the new version with a matching title (see [Before the first run](#before-the-first-run)).
-2. If some Issues were already created manually for the release, optionally preload their mappings in `<version>-mapping.json`.
-3. Run `pwsh -File $sync -Version <new version>` and enter the source details when prompted. The script reuses the existing identity key and creates a new configuration after the first successful preview. The ADO PAT is saved per release, so enter it again or set `ADO_WORK_ITEMS_PAT`.
-4. Continue with the normal [step-by-step](#step-by-step-preview-and-apply) flow.
-
-Do not reuse or rename another release's JSON; its Epic, version and mappings belong to that release.
+Add a version under `releases` in the existing project JSON. Set its Epic ID and any milestone override. Start its reconciliation collections with `{}` and `[]`, then add confirmed mappings for the new release. Pass the same file with `-ConfigFile` and select the new version with `-Version`. The root `identityKey` and a root `encryptedAdoPat` are reused, so the new release needs no new key or PAT.
 
 ## What the plan shows
 
@@ -153,9 +145,10 @@ Do not reuse or rename another release's JSON; its Epic, version and mappings be
 Illustrative output for a new release, using fictional IDs and titles:
 
 ```text
-Loaded the private configuration for version 1.2.3.
 PREVIEW | cmf-codereview 1.2.3 (new milestone)
 
+Source: ADO Epic #12345 | cmf-codereview v1.2.3 - Release scope
+Destination: criticalmanufacturing/cli-plugins | Project: Code Reviewer | Labels: cmf-codereview
 CREATE MILESTONE cmf-codereview 1.2.3
 SKIP ADO 12350 | State: Removed
 CREATE ADO 12346 → Example feature | Type: Feature | Milestone: cmf-codereview 1.2.3 | Label: cmf-codereview
@@ -174,7 +167,7 @@ Type APPLY to perform the GitHub changes shown above, or press Enter to stop aft
 Every new Issue has the following public description, with no other ADO content:
 
 ```markdown
-This issue tracks a CodeReview 1.2.3 work item.
+This issue tracks work for CodeReview 1.2.3.
 
 Azure DevOps Work Item: 12346
 
@@ -193,8 +186,8 @@ The last line is an HTML comment. GitHub hides it in the rendered Issue, but it 
 | `CREATE ADO … → <title>` | A new Issue will be created with the shown title, type, milestone and label. |
 | `SKIP ADO … \| State: Removed` | The work item is `Removed` in ADO and is ignored. |
 | `ASSIGN MILESTONE` | An existing Issue without a milestone will be assigned to the release milestone. |
-| `ADD LABEL` | `cmf-codereview` will be added to an existing Issue. Other labels are kept. |
-| `ADD TO PROJECT` | The Issue will be added to the Code Reviewer Project. |
+| `ADD LABEL` | The configured label will be added to an existing Issue. Other labels are kept. |
+| `ADD TO PROJECT` | The Issue will be added to the configured Project. |
 | `ADD SUB-ISSUE parent → child` | The direct ADO parent–child relationship will be created on GitHub. |
 | `KEEP SUB-ISSUE parent → child` | The relationship already exists on GitHub. |
 | `MILESTONE CONFLICT` | An associated Issue belongs to a different milestone. Blocks apply. |
@@ -240,21 +233,26 @@ The writes run in this order: milestone, description links, new Issues, placemen
 
 | Message | Cause and fix |
 | --- | --- |
+| `Pass -ConfigFile ...` / `Choose an existing private .json configuration file.` | Pass the path to an existing project JSON with `-ConfigFile`. |
+| `Choose the Git-ignored .private directory or a directory outside the repository.` | Move the JSON to `.private/` or outside the repository. |
+| `Select a release with -Version. Available versions: ...` | The JSON has several releases, or the requested version is not one of them. Pass one of the listed versions. |
+| `The config must specify ...` | The named field is missing or invalid. Compare it with [release.example.json](release.example.json) and the field table above. |
+| `Set identityKey to a 64-digit hexadecimal key ...` | Replace the placeholder with the original key for the repository, or generate a new one if the repository has never been synced. |
 | `... failed (HTTP 401/403/404)` | Token expired, not approved by the organization, or missing access to the ADO project, repository or Project. Refresh the ADO PAT with `-RefreshAdoPat`; supply a valid GitHub PAT when prompted or through `GH_TOKEN`. |
-| `... failed (HTTP 429)` or `Rate limit reached` | Wait for the interval shown, then start with a new preview. Set `GH_TOKEN` for authenticated previews. |
-| `Expected the existing cmf-codereview label.` | The label is missing from the repository. Ask a maintainer to create it; the script does not create labels. |
-| `Expected the open GitHub Project "Code Reviewer" (#9).` | The Project is missing, closed or not visible to the token. |
+| `... failed (HTTP 429)` or `Rate limit reached` | Wait for the interval shown, then start with a new preview. Set `GH_TOKEN` or `github.authenticatedPreview` for authenticated previews. |
+| `Expected the existing <label> label.` | A label in `github.labels` is missing from the repository. Create it on GitHub or remove it from the JSON; the script does not create labels. |
+| `Expected the open GitHub Project "<title>" (#n).` | The Project is missing, closed, owned by a user, not visible to the token, or its title or number differs from `github.project`. |
 | `Expected one open GitHub milestone titled ...` | A milestone with the expected title is closed, or more than one exists. Reopen or rename the extra milestone on GitHub. |
-| `The configured Azure DevOps Epic does not match the CodeReview release.` | The Epic ID is wrong, the item is not an Epic, or its title does not start with `cmf-codereview [v]X.Y.Z`. Fix the Epic title or `adoEpicId`. |
+| `The configured Azure DevOps Epic does not match the expected release title.` | Check the Epic ID, title prefix and exact title override in the JSON. |
 | `Work item N has an invalid GitHub issue title.` | The ADO title is empty, longer than 256 characters, or contains control or invisible formatting characters (some emojis include these). Fix the title in ADO; the whole preview stops until then. |
 | `An existing mapping points outside the current Epic or to a missing GitHub issue.` | An entry in `existingIssues` has a wrong ADO ID or Issue number. Correct the private JSON. |
 | `A GitHub-only entry points to a missing issue.` | A number in `githubOnlyIssues` does not exist. Correct the private JSON. |
 | `GitHub #N has a conflicting Azure DevOps work item ID.` | The Issue description already declares a different `Azure DevOps Work Item:` ID than its mapping. Check which is correct and fix the description or the mapping. |
-| `The sync markers use a different key.` / `The release identity key differs from the shared key.` | `identity-key.txt` was replaced or lost. Restore the original key from your backup; do not generate a new one. |
+| `The sync markers use a different key.` | Restore the original `identityKey` used for that repository. |
 | `A GitHub issue has a conflicting Azure DevOps sync identifier.` | An Issue's signed identifier contradicts the private mapping or `githubOnlyIssues`. Review that Issue and the mapping. |
 | `The plan changed since preview.` / `GitHub #N changed since planning.` | ADO or GitHub changed after the preview. Rerun and review the new plan. |
 | `GitHub created #N without the requested ... type/label/milestone.` | The Issue exists, but GitHub ignored part of the request, usually because of missing permissions or unavailable issue types. Fix the cause, then rerun; the new Issue is recognised by its signed identifier and any missing Project placement is planned again. Later runs do not change the type of an existing Issue, so set a missing type manually on GitHub. |
-| `Another apply owns the lock at ...` | Another apply is running on this machine. Wait for it to finish. |
+| `Another apply owns the lock at ...` | Another apply is running on this machine. The lock is shared by all project JSONs, so wait for it to finish even if it syncs a different project. |
 | `Cannot verify the owner of the old apply lock at ...` | A lock from an older version without an owner remains in `%TEMP%\cmf-codereview-ado-sync.lock`. Remove it manually only after confirming that no sync is running. The script reclaims locks whose recorded process has exited. |
 | `This script requires Windows ...` | The PowerShell script only runs on Windows. See [For maintainers](#for-maintainers) to run the engine directly. |
 
@@ -271,21 +269,21 @@ The writes run in this order: milestone, description links, new Issues, placemen
 | `sync-ado-issues-preview.mjs` | Writes the private HTML report and validates its path. |
 | `sync-ado-issues-lock.mjs` | Local apply lock with owner process recovery. |
 | `sync-ado-issues.test.mjs` | Tests with simulated ADO and GitHub APIs. |
-| `release.example.json` | Fictional example of the release configuration. |
+| `release.example.json` | Fictional example of a project JSON with one release. |
 
 The engine can run without the wrapper, for example for debugging. It reads the tokens from `ADO_WORK_ITEMS_PAT` and `GH_TOKEN`, and expects a complete configuration that includes `identityKey`:
 
 ```powershell
-$engine = ".\cmf-codereview\ado-issue-sync\sync-ado-issues.mjs"
+$engine = ".\scripts\ado-issue-sync\sync-ado-issues.mjs"
 
 # Print the plan and its plan ID
-node $engine preview <private-config.json>
+node $engine preview <private-config.json> --version 1.2.3
 
 # Machine-readable plan, optionally with an HTML report
-node $engine preview <private-config.json> --json --report <private-report.html>
+node $engine preview <private-config.json> --version 1.2.3 --json --report <private-report.html>
 
 # Apply exactly the reviewed plan; stops if the plan changed
-node $engine apply <private-config.json> <plan-id>
+node $engine apply <private-config.json> <plan-id> --version 1.2.3
 ```
 
-Direct use skips the wrapper's prompts and confirmation, so review the preview before passing its plan ID to `apply`. Keep the configuration and report paths private. The tests run with `node --test .\cmf-codereview\ado-issue-sync\sync-ado-issues.test.mjs` and make no real service calls.
+Direct use skips the wrapper's prompts and confirmation, so review the preview before passing its plan ID to `apply`. Keep the configuration and report paths private. The tests run with `node --test .\scripts\ado-issue-sync\sync-ado-issues.test.mjs` and make no real service calls.

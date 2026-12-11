@@ -3,17 +3,13 @@ import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
 import {
   privateReportPath,
   writePreviewReport,
 } from "./sync-ado-issues-preview.mjs";
 import { acquireApplyLock } from "./sync-ado-issues-lock.mjs";
 
-const githubRepository = "criticalmanufacturing/cli-plugins";
-const githubProject =
-  "https://api.github.com/orgs/criticalmanufacturing/projectsV2/9";
-const projectTitle = "Code Reviewer";
-const pluginLabel = "cmf-codereview";
 const githubIssueTypes = new Map([
   ["Feature", "Feature"],
   ["User Story", "Task"],
@@ -37,35 +33,92 @@ function requireCondition(condition, message) {
   if (!condition) throw new SyncError(message);
 }
 
-function readConfig(value) {
-  let config;
+const isText = (value) =>
+  typeof value === "string" && value.trim().length > 0 && terminalText(value) === value;
+const isOwner = (value) =>
+  typeof value === "string" && /^[a-z0-9-]+$/i.test(value);
+
+function readConfig(value, requestedVersion) {
+  let document;
   try {
-    config = JSON.parse(value);
+    document = JSON.parse(value);
   } catch {
     throw new SyncError("The private config file must contain valid JSON.");
   }
-  requireCondition(
-    config &&
-      typeof config === "object" &&
-      typeof config.organization === "string" &&
-      /^[a-z0-9-]+$/i.test(config.organization) &&
-      typeof config.project === "string" &&
-      config.project.trim() &&
-      positiveId(config.adoEpicId) &&
-      typeof config.version === "string" &&
-      /^\d+\.\d+\.\d+$/.test(config.version) &&
-      (config.githubMilestoneNumber == null ||
-        positiveId(config.githubMilestoneNumber)) &&
-      (config.includeEpic === undefined ||
-        typeof config.includeEpic === "boolean") &&
-      typeof config.identityKey === "string" &&
-      /^[0-9a-f]{64}$/i.test(config.identityKey) &&
-      config.existingIssues &&
-      typeof config.existingIssues === "object" &&
-      !Array.isArray(config.existingIssues) &&
-      Array.isArray(config.githubOnlyIssues),
-    "The sync configuration is incomplete or invalid.",
-  );
+  const release = selectRelease(document, requestedVersion);
+  const source = release.azureDevOps;
+  const target = release.github;
+  const project = target?.project;
+  const milestoneTitle = release.githubMilestoneTitle ?? target?.milestoneTitle;
+  // Name the first invalid field so a hand-edited JSON can be fixed directly.
+  const fields = [
+    [isText(release.name), "a display name in name"],
+    [
+      typeof target?.repository === "string" &&
+        /^[a-z0-9-]+\/[a-z0-9._-]+$/i.test(target.repository) &&
+        !/\/(?:\.|\.\.)$/.test(target.repository),
+      "a GitHub repository in github.repository (owner/repo)",
+    ],
+    [
+      Array.isArray(target?.labels) && target.labels.every(isText) &&
+        new Set(target.labels).size === target.labels.length,
+      "github.labels as an array of unique label names ([] for none)",
+    ],
+    [
+      project === null ||
+        (isOwner(project?.owner) && positiveId(project.number) && isText(project.title)),
+      "github.project with an organization owner, number and title, or null",
+    ],
+    [
+      target?.authenticatedPreview === undefined || typeof target.authenticatedPreview === "boolean",
+      "github.authenticatedPreview as true or false",
+    ],
+    [isText(milestoneTitle), "a milestone title in github.milestoneTitle or githubMilestoneTitle"],
+    [isOwner(source?.organization), "the Azure DevOps organization name in azureDevOps.organization"],
+    [isText(source?.project), "the Azure DevOps project name in azureDevOps.project"],
+    [
+      (source?.epicTitlePrefix === undefined || isText(source.epicTitlePrefix)) &&
+        (release.expectedEpicTitle === undefined || isText(release.expectedEpicTitle)) &&
+        (isText(source?.epicTitlePrefix) || isText(release.expectedEpicTitle)),
+      "azureDevOps.epicTitlePrefix or expectedEpicTitle",
+    ],
+    [positiveId(release.adoEpicId), "a positive adoEpicId for the release"],
+    [
+      typeof release.version === "string" && /^\d+\.\d+\.\d+$/.test(release.version),
+      "the release version in X.Y.Z format",
+    ],
+    [
+      release.githubMilestoneNumber == null || positiveId(release.githubMilestoneNumber),
+      "githubMilestoneNumber as a positive number or null",
+    ],
+    [
+      release.includeEpic === undefined || typeof release.includeEpic === "boolean",
+      "includeEpic as true or false",
+    ],
+    [
+      typeof release.identityKey === "string" && /^[0-9a-f]{64}$/i.test(release.identityKey),
+      "identityKey as a 64-digit hexadecimal key",
+    ],
+    [
+      release.existingIssues !== null && typeof release.existingIssues === "object" &&
+        !Array.isArray(release.existingIssues),
+      "existingIssues as an object ({} for none)",
+    ],
+    [Array.isArray(release.githubOnlyIssues), "githubOnlyIssues as an array ([] for none)"],
+  ];
+  for (const [valid, description] of fields) {
+    requireCondition(valid, `The config must specify ${description}.`);
+  }
+  const config = {
+    ...release,
+    organization: source.organization,
+    project: source.project,
+    githubRepository: target.repository.toLowerCase(),
+    githubLabels: target.labels,
+    githubProject: project,
+    epicTitlePrefix: source.epicTitlePrefix,
+    milestoneTitle,
+  };
 
   const entries = Object.entries(config.existingIssues);
   requireCondition(
@@ -83,7 +136,34 @@ function readConfig(value) {
     new Set(issueNumbers).size === issueNumbers.length,
     "A GitHub issue is listed more than once in the reconciliation configuration.",
   );
+  config.milestoneTitle = config.milestoneTitle.replaceAll("{version}", config.version);
   return config;
+}
+
+function selectRelease(document, requestedVersion) {
+  const isObject = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
+  requireCondition(isObject(document), "The private JSON must contain a configuration object.");
+  const { releases, ...shared } = document;
+  if (releases === undefined) {
+    requireCondition(
+      requestedVersion === undefined || requestedVersion === shared.version,
+      "The requested version does not match the release in the configuration.",
+    );
+    return shared;
+  }
+
+  requireCondition(isObject(releases), "Set releases to an object keyed by version.");
+  const versions = Object.keys(releases);
+  requireCondition(
+    versions.length && versions.every((version) => /^\d+\.\d+\.\d+$/.test(version) && isObject(releases[version])),
+    "Set at least one release object with a version in X.Y.Z format.",
+  );
+  const version = requestedVersion ?? (versions.length === 1 ? versions[0] : undefined);
+  requireCondition(
+    Object.hasOwn(releases, version),
+    `Select a release with --version. Available versions: ${versions.join(", ")}.`,
+  );
+  return { ...shared, ...releases[version], version };
 }
 
 async function request(
@@ -225,28 +305,31 @@ async function findMilestone(fetcher, base, headers, title, number) {
   return milestone;
 }
 
-async function readPlacement(fetcher, base, headers, projectHeaders) {
-  const [label, project] = await Promise.all([
-    request(fetcher, "GitHub", `${base}/labels/${pluginLabel}`, headers),
-    request(fetcher, "GitHub Projects", githubProject, projectHeaders),
+async function readPlacement(fetcher, base, headers, projectHeaders, config, projectUrl) {
+  const [labels, project] = await Promise.all([
+    Promise.all(config.githubLabels.map((label) =>
+      request(fetcher, "GitHub", `${base}/labels/${encodeURIComponent(label)}`, headers))),
+    projectUrl ? request(fetcher, "GitHub Projects", projectUrl, projectHeaders) : null,
   ]);
+  for (const [index, label] of labels.entries()) {
+    requireCondition(label?.name === config.githubLabels[index],
+      `Expected the existing ${config.githubLabels[index]} label.`);
+  }
+  const members = new Set();
+  if (!projectUrl) return members;
+  const expected = config.githubProject;
   requireCondition(
-    label?.name === pluginLabel,
-    `Expected the existing ${pluginLabel} label.`,
-  );
-  requireCondition(
-    project?.number === 9 &&
-      project.title === projectTitle &&
+    project?.number === expected.number &&
+      project.title === expected.title &&
       project.state === "open",
-    `Expected the open GitHub Project "${projectTitle}" (#9).`,
+    `Expected the open GitHub Project "${expected.title}" (#${expected.number}).`,
   );
 
-  const members = new Set();
   const cursors = new Set();
   let after;
   do {
     const query = new URLSearchParams({
-      q: `repo:${githubRepository}`,
+      q: `repo:${config.githubRepository}`,
       per_page: "100",
     });
     if (after) query.set("after", after);
@@ -254,7 +337,7 @@ async function readPlacement(fetcher, base, headers, projectHeaders) {
     const batch = await request(
       fetcher,
       "GitHub Projects",
-      `${githubProject}/items?${query}`,
+      `${projectUrl}/items?${query}`,
       projectHeaders,
       undefined,
       {
@@ -375,12 +458,17 @@ async function readEpic(fetcher, config, pat) {
     }
   }
   const epic = items.get(config.adoEpicId);
-  const version = config.version.replaceAll(".", "\\.");
-  const epicTitle = new RegExp(`^cmf-codereview\\s+v?${version}(?:\\s|$)`, "i");
+  const title = epic?.["System.Title"];
+  const prefix = config.epicTitlePrefix?.replaceAll("{version}", config.version);
+  const matchesTitle = typeof title === "string" && (
+    config.expectedEpicTitle
+      ? title === config.expectedEpicTitle
+      : title === prefix || title.startsWith(prefix + " ")
+  );
   requireCondition(
     epic?.["System.WorkItemType"] === "Epic" &&
-      epicTitle.test(epic["System.Title"]),
-    "The configured Azure DevOps Epic does not match the CodeReview release.",
+      matchesTitle,
+    "The configured Azure DevOps Epic does not match the expected release title.",
   );
   // Keep the traversal order so a new parent is created before its descendants.
   return { items: new Map(allIds.map((id) => [id, items.get(id)])), parents };
@@ -519,6 +607,7 @@ async function planHierarchy({
 export async function sync({
   mode,
   configJson,
+  version,
   adoToken,
   githubToken,
   expectedPlan,
@@ -530,7 +619,7 @@ export async function sync({
     mode === "preview" || mode === "apply",
     "Choose either preview or apply.",
   );
-  const config = readConfig(configJson);
+  const config = readConfig(configJson, version);
   const apply = mode === "apply";
   requireCondition(
     !apply || !previewFile,
@@ -546,7 +635,10 @@ export async function sync({
     "Set ADO_WORK_ITEMS_PAT to an Azure DevOps token with Work Items (Read).",
   );
   requireCondition(!apply || githubToken, "Set GH_TOKEN before running apply.");
-  const milestoneTitle = `cmf-codereview ${config.version}`;
+  const { milestoneTitle, githubRepository, githubLabels, githubProject } = config;
+  const projectUrl = githubProject &&
+    `https://api.github.com/orgs/${githubProject.owner}/projectsV2/${githubProject.number}`;
+  const projectTitle = githubProject?.title;
   const base = `https://api.github.com/repos/${githubRepository}`;
   const headers = {
     Accept: "application/vnd.github+json",
@@ -564,7 +656,7 @@ export async function sync({
       ),
       readEpic(fetcher, config, adoToken),
       listIssues(fetcher, base, headers),
-      readPlacement(fetcher, base, headers, projectHeaders),
+      readPlacement(fetcher, base, headers, projectHeaders, config, projectUrl),
     ]);
   let milestoneNumber = milestone?.number;
 
@@ -578,6 +670,7 @@ export async function sync({
     .update("codereview-ado-sync-key")
     .digest("hex")
     .slice(0, 16);
+  const epicMarkers = new Set([...items.keys()].map((id) => identity(config, id)));
   for (const [id, number] of Object.entries(config.existingIssues)) {
     requireCondition(
       items.has(Number(id)) && issues.has(number),
@@ -603,18 +696,19 @@ export async function sync({
     );
     if (!markers.length) continue;
     const [, markerKey, marker] = markers[0];
+    const inEpic = epicMarkers.has(marker);
     requireCondition(
       markerKey === keyId,
       "The sync markers use a different key. Restore the original sync identity key.",
     );
     requireCondition(
-      !githubOnly.has(issue.number) &&
+      (!inEpic || !githubOnly.has(issue.number)) &&
         (!mappedByIssue.has(issue.number) ||
           mappedByIssue.get(issue.number) === marker) &&
         (!known.has(marker) || known.get(marker) === issue.number),
       "A GitHub issue has a conflicting Azure DevOps sync identifier.",
     );
-    classified.add(issue.number);
+    if (inEpic) classified.add(issue.number);
     known.set(marker, issue.number);
     signedIssues.add(issue.number);
   }
@@ -636,7 +730,7 @@ export async function sync({
   const targets = new Map();
   const claimsById = new Map();
   for (const [number, ids] of publicIds) {
-    if (githubOnly.has(number)) continue;
+    if (githubOnly.has(number) || signedIssues.has(number)) continue;
     for (const id of ids) {
       const claims = claimsById.get(id) ?? new Set();
       claims.add(number);
@@ -701,8 +795,8 @@ export async function sync({
     }
     const issue = {
       title,
-      labels: [pluginLabel],
-      body: `This issue tracks a CodeReview ${config.version} work item.\n\n${visibleId}\n\n${signedMarker}`,
+      labels: githubLabels,
+      body: `This issue tracks work for ${config.name} ${config.version}.\n\n${visibleId}\n\n${signedMarker}`,
     };
     const type = githubIssueTypes.get(fields["System.WorkItemType"]);
     if (type) issue.type = type;
@@ -727,22 +821,22 @@ export async function sync({
       );
       continue;
     }
-    if (issue)
+    if (issue && projectUrl)
       requireCondition(
         positiveId(issue.id),
         `GitHub #${issue.number} is missing its Project item ID.`,
       );
     const assignMilestone = Boolean(issue && !issue.milestone);
-    const addLabel = Boolean(
-      issue && !issue.labels?.some(({ name }) => name === pluginLabel),
-    );
-    const addToProject = !issue || !projectMembers.has(issue.id);
-    if (assignMilestone || addLabel || addToProject) {
+    const addLabels = issue
+      ? githubLabels.filter((label) => !issue.labels?.some(({ name }) => name === label))
+      : [];
+    const addToProject = Boolean(projectUrl && (!issue || !projectMembers.has(issue.id)));
+    if (assignMilestone || addLabels.length || addToProject) {
       placement.push({
         id,
         number: issue?.number ?? null,
         assignMilestone,
-        addLabel,
+        addLabels,
         addToProject,
       });
     }
@@ -753,6 +847,8 @@ export async function sync({
   report(
     `${mode.toUpperCase()} | ${milestoneTitle} (${milestoneNumber ? "#" + milestoneNumber : "new milestone"})\n`,
   );
+  report(`Source: ADO Epic #${config.adoEpicId} | ${terminalText(items.get(config.adoEpicId)["System.Title"])}`);
+  report(`Destination: ${githubRepository} | Project: ${projectTitle ?? "None"} | Labels: ${githubLabels.join(", ") || "None"}`);
   if (!milestoneNumber) report(`CREATE MILESTONE ${milestoneTitle}`);
   for (const { id, number } of linked)
     report(
@@ -765,7 +861,7 @@ export async function sync({
     );
   for (const { id, issue } of pending) {
     report(
-      `CREATE ADO ${id} → ${terminalText(issue.title)} | Type: ${issue.type ?? "No type"} | Milestone: ${milestoneTitle} | Label: ${pluginLabel}`,
+      `CREATE ADO ${id} → ${terminalText(issue.title)} | Type: ${issue.type ?? "No type"} | Milestone: ${milestoneTitle} | Label: ${githubLabels.join(", ") || "None"}`,
     );
   }
   for (const change of placement) {
@@ -774,7 +870,7 @@ export async function sync({
       : `new issue for ADO ${change.id}`;
     if (change.assignMilestone)
       report(`ASSIGN MILESTONE ${target} → ${milestoneTitle}`);
-    if (change.addLabel) report(`ADD LABEL ${target} → ${pluginLabel}`);
+    if (change.addLabels.length) report(`ADD LABEL ${target} → ${change.addLabels.join(", ")}`);
     if (change.addToProject)
       report(`ADD TO PROJECT ${target} → ${projectTitle}`);
   }
@@ -808,6 +904,8 @@ export async function sync({
   const planId = createHash("sha256")
     .update(
       JSON.stringify({
+        source: [config.organization.toLowerCase(), config.project.toLowerCase(), config.adoEpicId, config.version],
+        destination: { repository: githubRepository, project: githubProject, labels: githubLabels },
         creates: pending.slice().sort((a, b) => a.id - b.id),
         updates: updates.slice().sort((a, b) => a.number - b.number),
         subIssues: hierarchy.changes
@@ -835,8 +933,9 @@ export async function sync({
           parentLabel = `ADO ${parentId} (unresolved)`;
         return {
           milestone: milestoneTitle,
-          label: pluginLabel,
+          label: githubLabels.join(", "),
           project: projectTitle,
+          repository: githubRepository,
           parentLabel,
         };
       };
@@ -970,7 +1069,7 @@ export async function sync({
       `GitHub created #${created.number} without the requested milestone. Assign the milestone before continuing.`,
     );
     requireCondition(
-      created.labels?.some(({ name }) => name === pluginLabel),
+      githubLabels.every((label) => created.labels?.some(({ name }) => name === label)),
       `GitHub created #${created.number} without the requested label. Check repository permissions before continuing.`,
     );
     requireCondition(
@@ -979,7 +1078,7 @@ export async function sync({
     );
     targets.set(id, created);
   }
-  for (const { id, assignMilestone, addLabel, addToProject } of placement) {
+  for (const { id, assignMilestone, addLabels, addToProject } of placement) {
     const issue = targets.get(id);
     const url = `${base}/issues/${issue.number}`;
     if (assignMilestone) {
@@ -1007,20 +1106,20 @@ export async function sync({
         report(`ASSIGNED MILESTONE #${issue.number} → ${milestoneTitle}`);
       }
     }
-    if (addLabel) {
+    if (addLabels.length) {
       const labels = await request(
         fetcher,
         "GitHub",
         `${url}/labels`,
         headers,
-        { labels: [pluginLabel] },
+        { labels: addLabels },
       );
       requireCondition(
         Array.isArray(labels) &&
-          labels.some(({ name }) => name === pluginLabel),
+          addLabels.every((label) => labels.some(({ name }) => name === label)),
         `GitHub did not add the label to #${issue.number}.`,
       );
-      report(`ADDED LABEL #${issue.number} → ${pluginLabel}`);
+      report(`ADDED LABEL #${issue.number} → ${addLabels.join(", ")}`);
     }
     if (addToProject) {
       requireCondition(
@@ -1030,7 +1129,7 @@ export async function sync({
       const added = await request(
         fetcher,
         "GitHub Projects",
-        `${githubProject}/items`,
+        `${projectUrl}/items`,
         projectHeaders,
         { type: "Issue", id: issue.id },
         { allowNotModified: true },
@@ -1079,19 +1178,28 @@ export async function sync({
 }
 
 async function runCli() {
-  const [mode, configPath, option, ...extra] = process.argv.slice(2);
-  const jsonOutput = mode === "preview" && option === "--json";
-  const previewFile =
-    jsonOutput && extra.length === 2 && extra[0] === "--report"
-      ? extra[1]
-      : undefined;
-  const expectedPlan = mode === "apply" ? option : undefined;
+  const usage = "Usage: sync-ado-issues.mjs preview <private-config.json> [--version <X.Y.Z>] [--json [--report <private-report.html>]] | apply <private-config.json> <plan-id> [--version <X.Y.Z>]";
+  let args;
+  try {
+    args = parseArgs({
+      allowPositionals: true,
+      options: {
+        json: { type: "boolean" },
+        report: { type: "string" },
+        version: { type: "string" },
+      },
+    });
+  } catch {
+    throw new SyncError(usage);
+  }
+  const [mode, configPath, expectedPlan, ...extra] = args.positionals;
+  const { json: jsonOutput, report: previewFile, version } = args.values;
   requireCondition(
     configPath &&
-      (!extra.length || previewFile) &&
-      ((mode === "preview" && (!option || jsonOutput)) ||
-        (mode === "apply" && /^[a-f0-9]{64}$/.test(expectedPlan ?? ""))),
-    "Usage: sync-ado-issues.mjs preview <private-config.json> [--json [--report <private-report.html>]] | apply <private-config.json> <plan-id>",
+      !extra.length &&
+      ((mode === "preview" && !expectedPlan && (!previewFile || jsonOutput)) ||
+        (mode === "apply" && !jsonOutput && !previewFile && /^[a-f0-9]{64}$/.test(expectedPlan ?? ""))),
+    usage,
   );
   let configJson;
   try {
@@ -1104,6 +1212,7 @@ async function runCli() {
   const options = {
     mode,
     configJson,
+    version,
     adoToken: process.env.ADO_WORK_ITEMS_PAT,
     githubToken: process.env.GH_TOKEN,
     expectedPlan,
