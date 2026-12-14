@@ -52,7 +52,7 @@ jobs:
             *) echo '::error::Unknown plugin.'; exit 1 ;;
           esac
           if [[ ! "$NPM_REGISTRY" =~ ^https://[^[:space:]@]+$ ]]; then
-            echo '::error::Configure an HTTPS npm registry URL for this plugin. For Audit, set AUDIT_NPM_REGISTRY.'
+            echo '::error::Configure an HTTPS npm registry URL for this plugin.'
             exit 1
           fi
           if [[ ! "$RUN_ID" =~ ^[0-9]+$ ]]; then

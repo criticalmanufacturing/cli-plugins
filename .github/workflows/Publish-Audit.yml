@@ -24,6 +24,6 @@ jobs:
       plugin: audit
       run_id: ${{ inputs.run_id }}
       dry_run: ${{ inputs.dry_run }}
-      registry: ${{ vars.AUDIT_NPM_REGISTRY }}
+      registry: https://cm-collaborationhub.io/api/npm/2305290000030000002/dev/
     secrets:
       npm_token: ${{ !inputs.dry_run && secrets.AUDIT_NPM_TOKEN || '' }}

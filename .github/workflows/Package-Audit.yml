@@ -126,4 +126,4 @@ jobs:
       plugin: audit
       run_id: ${{ format('{0}', github.run_id) }}
       dry_run: true
-      registry: ${{ vars.AUDIT_NPM_REGISTRY }}
+      registry: https://cm-collaborationhub.io/api/npm/2305290000030000002/dev/
