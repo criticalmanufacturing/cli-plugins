@@ -125,6 +125,23 @@
           "usePost": true,
           "oDataQueryString": "ADOTelemetry.ADOAgentJobsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pool ne '')/groupby((Pool))&$select=Pool&$orderby=Pool"
         }
+      },
+      {
+        "current": {
+          "text": "5",
+          "value": "5"
+        },
+        "label": "Queue starts at (busy agents)",
+        "name": "QueueAt",
+        "options": [
+          {
+            "selected": true,
+            "text": "5",
+            "value": "5"
+          }
+        ],
+        "query": "5",
+        "type": "textbox"
       }
     ]
   },
@@ -1511,6 +1528,2391 @@
               }
             ]
           }
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "Pool capacity",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "description": "Daily peak busy agents (distinct agents) and the worst and 90th-percentile queue waits of jobs queued that day (the median is almost always 0 s and hides the tail). Symmetric-log scaling preserves zero-second medians; immediate assignments are included. PoolMaintenance is excluded. Observed load does not establish pool capacity. Dashed red line = busy agents at which jobs start to queue; set it with the \"Queue starts at\" box at the top (default 5 = pool size minus one for a 6-agent pool; use the pool size minus one for other pools). Busy-agent counts include shared pool activity across projects. The Pipeline filter does not apply to this view.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 6,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "showPoints": "never",
+                "spanNulls": true,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "none"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Peak busy agents"
+                },
+                "properties": [
+                  {
+                    "id": "custom.drawStyle",
+                    "value": "bars"
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 35
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.showPoints",
+                    "value": "never"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "left"
+                  },
+                  {
+                    "id": "custom.scaleDistribution",
+                    "value": {
+                      "type": "linear"
+                    }
+                  },
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 45
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "#4f8ff7",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Worst queue wait"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "red",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.scaleDistribution",
+                    "value": {
+                      "linearThreshold": 1,
+                      "log": 10,
+                      "type": "symlog"
+                    }
+                  },
+                  {
+                    "id": "custom.pointSize",
+                    "value": 5
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "P90 queue wait"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "yellow",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  },
+                  {
+                    "id": "custom.scaleDistribution",
+                    "value": {
+                      "linearThreshold": 1,
+                      "log": 10,
+                      "type": "symlog"
+                    }
+                  },
+                  {
+                    "id": "custom.pointSize",
+                    "value": 5
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        8,
+                        5
+                      ],
+                      "fill": "dash"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/Queue starts at/"
+                },
+                "properties": [
+                  {
+                    "id": "custom.drawStyle",
+                    "value": "line"
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [
+                        10,
+                        10
+                      ],
+                      "fill": "dash"
+                    }
+                  },
+                  {
+                    "id": "custom.lineWidth",
+                    "value": 2
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.showPoints",
+                    "value": "never"
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "#e5484d",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "left"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "displayName",
+                    "value": "Queue starts at (busy agents)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/Zero/"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hideFrom",
+                    "value": {
+                      "legend": true,
+                      "tooltip": true,
+                      "viz": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 19,
+            "w": 12,
+            "h": 10
+          },
+          "id": 22,
+          "options": {
+            "legend": {
+              "calcs": [
+                "max",
+                "lastNotNull"
+              ],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "12.0.4",
+          "targets": [
+            {
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadTyped",
+                "name": "ADOTelemetry.ADOAgentLoadTyped"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadTyped",
+              "oDataQueryString": "ADOTelemetry.ADOAgentLoadTyped?$apply=filter(Organization in (${Organization:singlequote}) and ('__all' in (${Pool:singlequote}) or Pool in (${Pool:singlequote})) and Minute ge ${__from:date:iso} and Minute lt ${__to:date:iso})/groupby((Minute),aggregate(BusyAgents with sum as BusyAgents))&$top=100000",
+              "refId": "A",
+              "usePost": true
+            },
+            {
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+                "name": "ADOTelemetry.ADOAgentJobsTyped"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+              "oDataQueryString": "ADOTelemetry.ADOAgentJobsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pool:singlequote}) or Pool in (${Pool:singlequote})) and QueuedAt ge ${__from:date:iso} and QueuedAt lt ${__to:date:iso} and Pipeline ne 'PoolMaintenance')/groupby((RequestId,QueuedAt,WaitSeconds))&$top=20000",
+              "refId": "B",
+              "usePost": true
+            }
+          ],
+          "title": "Peak agents vs queue wait per day",
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Minute",
+                    "BusyAgents",
+                    "QueuedAt",
+                    "WaitSeconds"
+                  ]
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_0",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Minute"
+                    }
+                  },
+                  "operator": "-",
+                  "right": {
+                    "fixed": "0"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_1",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_0"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "86400000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_2",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "Slot_1",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_3",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_2"
+                    }
+                  },
+                  "operator": "*",
+                  "right": {
+                    "fixed": "86400000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_3"
+                    }
+                  },
+                  "operator": "+",
+                  "right": {
+                    "fixed": "0"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "BusyAgents": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "Slot": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  }
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Zero",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "BusyAgents (max)"
+                    }
+                  },
+                  "operator": "*",
+                  "right": {
+                    "fixed": "0"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Queue starts at",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Zero"
+                    }
+                  },
+                  "operator": "+",
+                  "right": {
+                    "fixed": "${QueueAt}"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_0",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "QueuedAt"
+                    }
+                  },
+                  "operator": "-",
+                  "right": {
+                    "fixed": "0"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_1",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_0"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "86400000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_2",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "Slot_1",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_3",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_2"
+                    }
+                  },
+                  "operator": "*",
+                  "right": {
+                    "fixed": "86400000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_3"
+                    }
+                  },
+                  "operator": "+",
+                  "right": {
+                    "fixed": "0"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "Slot": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "WaitSeconds": {
+                    "aggregations": [
+                      "max",
+                      "p90"
+                    ],
+                    "operation": "aggregate"
+                  }
+                }
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "destinationType": "time",
+                    "targetField": "Slot"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": false,
+                    "field": "Slot"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {},
+                "renameByName": {
+                  "BusyAgents (max)": "Peak busy agents",
+                  "WaitSeconds (max)": "Worst queue wait",
+                  "WaitSeconds (p90)": "P90 queue wait"
+                }
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "description": "The correlation itself: every hour of the range is grouped by how many agents were busy at its peak (x). Bars are the average hourly 90th-percentile wait (the median is almost always 0 s) and the worst queue wait of jobs queued in those hours (log). Waits that only climb at the right end = not enough agents; waits already high on the left = something other than capacity. Busy-agent counts include shared pool activity across projects. The Pipeline filter does not apply to this view.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "fillOpacity": 85,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "lineWidth": 0,
+                "scaleDistribution": {
+                  "log": 10,
+                  "type": "log"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "mappings": [],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "P90 wait (average hour)"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "#f2a33a",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Worst wait"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "#e5534b",
+                      "mode": "fixed"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Busy agents"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 19,
+            "w": 12,
+            "h": 10
+          },
+          "id": 23,
+          "options": {
+            "barRadius": 0,
+            "barWidth": 0.85,
+            "fullHighlight": false,
+            "groupWidth": 0.75,
+            "legend": {
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "orientation": "vertical",
+            "showValue": "never",
+            "stacking": "none",
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            },
+            "xField": "Busy agents",
+            "xTickLabelRotation": 0,
+            "xTickLabelSpacing": 0
+          },
+          "pluginVersion": "12.0.4",
+          "targets": [
+            {
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadTyped",
+                "name": "ADOTelemetry.ADOAgentLoadTyped"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadTyped",
+              "oDataQueryString": "ADOTelemetry.ADOAgentLoadTyped?$apply=filter(Organization in (${Organization:singlequote}) and ('__all' in (${Pool:singlequote}) or Pool in (${Pool:singlequote})) and Minute ge ${__from:date:iso} and Minute lt ${__to:date:iso})/groupby((Minute),aggregate(BusyAgents with sum as BusyAgents))&$top=100000",
+              "refId": "A",
+              "usePost": true
+            },
+            {
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+                "name": "ADOTelemetry.ADOAgentJobsTyped"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+              "oDataQueryString": "ADOTelemetry.ADOAgentJobsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pool:singlequote}) or Pool in (${Pool:singlequote})) and QueuedAt ge ${__from:date:iso} and QueuedAt lt ${__to:date:iso} and Pipeline ne 'PoolMaintenance')/groupby((RequestId,QueuedAt,WaitSeconds))&$top=20000",
+              "refId": "B",
+              "usePost": true
+            }
+          ],
+          "title": "Queue wait by pool load",
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Minute",
+                    "BusyAgents",
+                    "QueuedAt",
+                    "WaitSeconds"
+                  ]
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_0",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Minute"
+                    }
+                  },
+                  "operator": "-",
+                  "right": {
+                    "fixed": "0"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_1",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_0"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "3600000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_2",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "Slot_1",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_3",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_2"
+                    }
+                  },
+                  "operator": "*",
+                  "right": {
+                    "fixed": "3600000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_3"
+                    }
+                  },
+                  "operator": "+",
+                  "right": {
+                    "fixed": "0"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "A"
+              },
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "BusyAgents": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "Slot": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  }
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_0",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "QueuedAt"
+                    }
+                  },
+                  "operator": "-",
+                  "right": {
+                    "fixed": "0"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_1",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_0"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "3600000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_2",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "Slot_1",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot_3",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_2"
+                    }
+                  },
+                  "operator": "*",
+                  "right": {
+                    "fixed": "3600000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "calculateField",
+              "options": {
+                "alias": "Slot",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Slot_3"
+                    }
+                  },
+                  "operator": "+",
+                  "right": {
+                    "fixed": "0"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "B"
+              },
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "Slot": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "WaitSeconds": {
+                    "aggregations": [
+                      "max",
+                      "p90"
+                    ],
+                    "operation": "aggregate"
+                  }
+                }
+              }
+            },
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "BusyAgents (max)": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "WaitSeconds (max)": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "WaitSeconds (p90)": {
+                    "aggregations": [
+                      "mean"
+                    ],
+                    "operation": "aggregate"
+                  }
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": false,
+                    "field": "BusyAgents (max)"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "destinationType": "string",
+                    "targetField": "BusyAgents (max)"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {},
+                "renameByName": {
+                  "BusyAgents (max)": "Busy agents",
+                  "WaitSeconds (max) (max)": "Worst wait",
+                  "WaitSeconds (p90) (mean)": "P90 wait (average hour)"
+                }
+              }
+            }
+          ],
+          "type": "barchart"
+        },
+        {
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "description": "Where agent shortage hurts: total and worst queue wait per pipeline (PoolMaintenance excluded). Median waits are almost always 0 s, so look at the share of jobs that waited more than 60 s. The Pipeline filter does not apply to this view.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "align": "auto",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "filterable": true,
+                "inspect": true
+              },
+              "decimals": 1,
+              "mappings": [],
+              "noValue": "No data",
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "red",
+                    "value": 80
+                  }
+                ]
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Total wait"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "mode": "basic",
+                      "type": "gauge",
+                      "valueDisplayMode": "text"
+                    }
+                  },
+                  {
+                    "id": "color",
+                    "value": {
+                      "fixedColor": "#e5534b",
+                      "mode": "fixed"
+                    }
+                  },
+                  {
+                    "id": "min",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/^Worst wait$/"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Jobs"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Share waited over 60 s"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "percentunit"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Jobs waited over 60 s"
+                },
+                "properties": [
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 29,
+            "w": 24,
+            "h": 8
+          },
+          "id": 24,
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "countRows": false,
+              "fields": "",
+              "reducer": [
+                "sum"
+              ],
+              "show": false
+            },
+            "showHeader": true
+          },
+          "pluginVersion": "12.0.4",
+          "targets": [
+            {
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+                "name": "ADOTelemetry.ADOAgentJobsTyped"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+              "oDataQueryString": "ADOTelemetry.ADOAgentJobsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pool:singlequote}) or Pool in (${Pool:singlequote})) and QueuedAt ge ${__from:date:iso} and QueuedAt lt ${__to:date:iso} and Pipeline ne 'PoolMaintenance')/groupby((Pipeline),aggregate(WaitSeconds with sum as Total,WaitSeconds with max as Worst,RequestId with countdistinct as Jobs))&$top=20000",
+              "refId": "A",
+              "usePost": true
+            },
+            {
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+                "name": "ADOTelemetry.ADOAgentJobsTyped"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+              "oDataQueryString": "ADOTelemetry.ADOAgentJobsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pool:singlequote}) or Pool in (${Pool:singlequote})) and QueuedAt ge ${__from:date:iso} and QueuedAt lt ${__to:date:iso} and Pipeline ne 'PoolMaintenance' and WaitSeconds gt 60)/groupby((Pipeline),aggregate(RequestId with countdistinct as Over60))&$top=20000",
+              "refId": "B",
+              "usePost": true
+            }
+          ],
+          "title": "Pipelines by queue wait",
+          "transformations": [
+            {
+              "id": "joinByField",
+              "options": {
+                "byField": "Pipeline",
+                "mode": "outer"
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Pipeline",
+                    "Total A",
+                    "Worst A",
+                    "Jobs A",
+                    "Over60 B"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Share",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Over60 B"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Jobs A"
+                    }
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Total A"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "Jobs A": 1,
+                  "Over60 B": 2,
+                  "Pipeline": 0,
+                  "Share": 3,
+                  "Total A": 4,
+                  "Worst A": 5
+                },
+                "renameByName": {
+                  "Jobs A": "Jobs",
+                  "Over60 B": "Jobs waited over 60 s",
+                  "Share": "Share waited over 60 s",
+                  "Total A": "Total wait",
+                  "Worst A": "Worst wait"
+                }
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "description": "Peak busy agents per UTC weekday/hour across the selected range. Hours 0-23 use seven weekday rows and narrow hourly columns. The shared zero-based green/yellow/red scale shows relative observed load, not assumed capacity or failure thresholds. Busy-agent counts include shared pool activity across projects. The Pipeline filter does not apply to this view.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "continuous-GrYlRd"
+              },
+              "custom": {
+                "align": "center",
+                "cellOptions": {
+                  "type": "auto"
+                },
+                "minWidth": 20
+              },
+              "decimals": 0,
+              "fieldMinMax": false,
+              "min": 0
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Day"
+                },
+                "properties": [
+                  {
+                    "id": "custom.width",
+                    "value": 58
+                  },
+                  {
+                    "id": "custom.minWidth",
+                    "value": 40
+                  },
+                  {
+                    "id": "mappings",
+                    "value": [
+                      {
+                        "options": {
+                          "0": {
+                            "text": "Mon"
+                          },
+                          "1": {
+                            "text": "Tue"
+                          },
+                          "2": {
+                            "text": "Wed"
+                          },
+                          "3": {
+                            "text": "Thu"
+                          },
+                          "4": {
+                            "text": "Fri"
+                          },
+                          "5": {
+                            "text": "Sat"
+                          },
+                          "6": {
+                            "text": "Sun"
+                          }
+                        },
+                        "type": "value"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/^(?:[0-9]|1[0-9]|2[0-3])$/"
+                },
+                "properties": [
+                  {
+                    "id": "custom.cellOptions",
+                    "value": {
+                      "mode": "basic",
+                      "type": "color-background"
+                    }
+                  },
+                  {
+                    "id": "custom.width",
+                    "value": 26
+                  },
+                  {
+                    "id": "custom.minWidth",
+                    "value": 20
+                  }
+                ]
+              }
+            ]
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 37,
+            "w": 24,
+            "h": 9
+          },
+          "id": 33,
+          "options": {
+            "cellHeight": "sm",
+            "footer": {
+              "show": false
+            },
+            "showHeader": true
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadTyped",
+                "name": "ADOTelemetry.ADOAgentLoadTyped"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadTyped",
+              "oDataQueryString": "ADOTelemetry.ADOAgentLoadTyped?$apply=filter(Organization in (${Organization:singlequote}) and ('__all' in (${Pool:singlequote}) or Pool in (${Pool:singlequote})) and Minute ge ${__from:date:iso} and Minute lt ${__to:date:iso})/groupby((Minute),aggregate(BusyAgents with sum as BusyAgents))&$top=100000",
+              "refId": "A",
+              "usePost": true
+            }
+          ],
+          "title": "Peak busy agents by weekday/hour (UTC)",
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Minute",
+                    "BusyAgents"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "destinationType": "number",
+                    "targetField": "Minute"
+                  }
+                ],
+                "fields": {}
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "H0",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Minute"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "3600000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "H1",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "H0",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "ha",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "H1"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "24"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "hb",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "ha",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "hc",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "hb"
+                    }
+                  },
+                  "operator": "*",
+                  "right": {
+                    "fixed": "24"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Hour",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "H1"
+                    }
+                  },
+                  "operator": "-",
+                  "right": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "hc"
+                    }
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "D0",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Minute"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "86400000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "D1",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "D0",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "da",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "D1"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "7"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "db",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "da",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "dc",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "db"
+                    }
+                  },
+                  "operator": "*",
+                  "right": {
+                    "fixed": "7"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Weekday",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "D1"
+                    }
+                  },
+                  "operator": "-",
+                  "right": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "dc"
+                    }
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "BusyAgents": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "Hour": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Weekday": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  }
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "MondayOffset",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Weekday"
+                    }
+                  },
+                  "operator": "+",
+                  "right": {
+                    "fixed": "3"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "WeekFraction",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MondayOffset"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "7"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "WholeWeeks",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "WeekFraction",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "WeekOffset",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "WholeWeeks"
+                    }
+                  },
+                  "operator": "*",
+                  "right": {
+                    "fixed": "7"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "WeekdayMonday",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "MondayOffset"
+                    }
+                  },
+                  "operator": "-",
+                  "right": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "WeekOffset"
+                    }
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "groupingToMatrix",
+              "options": {
+                "columnField": "Hour",
+                "emptyValue": "zero",
+                "rowField": "WeekdayMonday",
+                "valueField": "BusyAgents (max)"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "desc": false,
+                    "field": "WeekdayMonday\\Hour"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "0": 1,
+                  "1": 2,
+                  "10": 11,
+                  "11": 12,
+                  "12": 13,
+                  "13": 14,
+                  "14": 15,
+                  "15": 16,
+                  "16": 17,
+                  "17": 18,
+                  "18": 19,
+                  "19": 20,
+                  "2": 3,
+                  "20": 21,
+                  "21": 22,
+                  "22": 23,
+                  "23": 24,
+                  "3": 4,
+                  "4": 5,
+                  "5": 6,
+                  "6": 7,
+                  "7": 8,
+                  "8": 9,
+                  "9": 10,
+                  "WeekdayMonday\\Hour": 0
+                },
+                "renameByName": {
+                  "WeekdayMonday\\Hour": "Day"
+                }
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "destinationType": "string",
+                    "targetField": "Day"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "table"
+        },
+        {
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "description": "Busy agent hours per week, stacked by line. Weeks start on Monday (UTC). Agent hours = minutes in which an agent was busy on a job of that line, divided by 60 (a job counts from assignment to finish). The line is the one of the run the job belongs to: PR runs by target branch, CI runs by source branch. 'CD / Publish' are CD and Publish runs, which belong to environments, not lines. 'No run' are jobs without a run in the data (for example pool maintenance). Agents are shared by all lines. Note: most agent time sits in builds already purged from Azure DevOps; it is labelled by pipeline type (PR/CI/CD run no longer in Azure DevOps) instead of by line. Replaces the run-time-per-week chart: it comes from agent-job events, which outlive the builds, so it covers the whole period. Jobs of builds already purged from Azure DevOps are labelled by pipeline type. Agent-hour totals cover the selected organization across projects and pools.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisSoftMin": 0,
+                "drawStyle": "bars",
+                "fillOpacity": 80,
+                "lineWidth": 1,
+                "showPoints": "never",
+                "stacking": {
+                  "group": "A",
+                  "mode": "normal"
+                }
+              },
+              "decimals": 1,
+              "noValue": "No data",
+              "unit": "h"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 46,
+            "w": 16,
+            "h": 10
+          },
+          "id": 35,
+          "options": {
+            "legend": {
+              "calcs": [
+                "sum"
+              ],
+              "displayMode": "table",
+              "placement": "right",
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadByLineTyped",
+                "name": "ADOTelemetry.ADOAgentLoadByLineTyped"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadByLineTyped",
+              "oDataQueryString": "ADOTelemetry.ADOAgentLoadByLineTyped?$apply=filter(Organization in (${Organization:singlequote}) and Minute ge ${__from} and Minute lt ${__to})/groupby((Minute,Line),aggregate(BusyAgents with sum as Busy))&$top=100000",
+              "refId": "A",
+              "usePost": true
+            }
+          ],
+          "title": "Agent hours per week by line (full history)",
+          "transformations": [
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Week0",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Minute"
+                    }
+                  },
+                  "operator": "-",
+                  "right": {
+                    "fixed": "345600000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Week1",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Week0"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "604800000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Week2",
+                "mode": "unary",
+                "replaceFields": false,
+                "unary": {
+                  "fieldName": "Week1",
+                  "operator": "floor"
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Week3",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Week2"
+                    }
+                  },
+                  "operator": "*",
+                  "right": {
+                    "fixed": "604800000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Week",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Week3"
+                    }
+                  },
+                  "operator": "+",
+                  "right": {
+                    "fixed": "345600000"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "Busy": {
+                    "aggregations": [
+                      "sum"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "Line": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Week": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  }
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Agent hours",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Busy (sum)"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "60"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "field": "Week"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "destinationType": "time",
+                    "targetField": "Week"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Week",
+                    "Line",
+                    "Agent hours"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "partitionByValues",
+              "options": {
+                "fields": [
+                  "Line"
+                ],
+                "keepFields": false,
+                "naming": {
+                  "asLabels": false
+                }
+              }
+            }
+          ],
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "description": "Busy agent time used by each line in the selected range. Agent hours = minutes in which an agent was busy on a job of that line, divided by 60 (a job counts from assignment to finish). The line is the one of the run the job belongs to: PR runs by target branch, CI runs by source branch. 'CD / Publish' are CD and Publish runs, which belong to environments, not lines. 'No run' are jobs without a run in the data (for example pool maintenance). Agents are shared by all lines. Note: most agent time sits in builds already purged from Azure DevOps; it is labelled by pipeline type (PR/CI/CD run no longer in Azure DevOps) instead of by line. Agent-hour totals cover the selected organization across projects and pools.",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "decimals": 1,
+              "min": 0,
+              "noValue": "No data",
+              "unit": "h"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "x": 16,
+            "y": 46,
+            "w": 8,
+            "h": 10
+          },
+          "id": 37,
+          "options": {
+            "displayMode": "gradient",
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "auto",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": "/^Agent hours$/",
+              "values": true
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "valueMode": "color"
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadByLineTyped",
+                "name": "ADOTelemetry.ADOAgentLoadByLineTyped"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentLoadByLineTyped",
+              "oDataQueryString": "ADOTelemetry.ADOAgentLoadByLineTyped?$apply=filter(Organization in (${Organization:singlequote}) and Minute ge ${__from} and Minute lt ${__to})/groupby((Line),aggregate(BusyAgents with sum as AgentMinutes))&$top=100",
+              "refId": "A",
+              "usePost": true
+            }
+          ],
+          "title": "Agent hours by line",
+          "transformations": [
+            {
+              "id": "calculateField",
+              "options": {
+                "alias": "Agent hours",
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "AgentMinutes"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "60"
+                  }
+                },
+                "mode": "binary",
+                "replaceFields": false
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Line",
+                    "Agent hours"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "fields": {},
+                "sort": [
+                  {
+                    "desc": true,
+                    "field": "Agent hours"
+                  }
+                ]
+              }
+            }
+          ],
+          "type": "bargauge"
         }
       ]
     }
