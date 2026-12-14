@@ -1,392 +1,268 @@
 {
+  "id": null,
+  "uid": "cmf-ado-sprint-handoff",
+  "title": "Sprint handoff",
+  "description": "Uses packaged ADO Telemetry datasets.",
+  "schemaVersion": 41,
+  "version": 0,
+  "editable": true,
+  "tags": [
+    "ado-telemetry"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "refresh": "",
   "annotations": {
+    "list": []
+  },
+  "templating": {
     "list": [
       {
-        "builtIn": 1,
+        "name": "Organization",
+        "label": "Organization (select to load)",
+        "type": "query",
         "datasource": {
-          "type": "grafana",
-          "uid": "-- Grafana --"
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
         },
-        "enable": true,
-        "hide": true,
-        "iconColor": "rgba(0, 211, 255, 1)",
-        "name": "Annotations & Alerts",
-        "type": "dashboard"
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization ne '')/groupby((Organization))&$select=Organization&$orderby=Organization"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Project",
+        "label": "Project (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}))/groupby((Project))&$select=Project&$orderby=Project"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Team",
+        "label": "Team (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team ne '')/groupby((Team))&$select=Team&$orderby=Team"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Sprint",
+        "label": "Sprint",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint ne '')/groupby((Sprint))&$select=Sprint&$orderby=Sprint"
+        },
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [],
+        "includeAll": false,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": ""
+      },
+      {
+        "name": "IterationPath",
+        "label": "Iteration path",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint in (${Sprint:singlequote}) and IterationPath ne '')/groupby((IterationPath))&$select=IterationPath&$orderby=IterationPath"
+        },
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [],
+        "includeAll": false,
+        "multi": false,
+        "hide": 2,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false
       }
     ]
   },
-  "description": "Sprint handoff by team and ending sprint. General activity and reconciliation use unqualified created/merged populations in each handoff window, not whole-sprint totals. The WI package selector applies only to dedicated qualified follow-up panels. Qualified follow-ups require matching linked-WI sprint and latest target-package evidence; historical package values and causation are not established. Shared CD/test signals are deduplicated per sprint, not attributed to a team or package. Calendar dates are exposed in the evidence section.",
-  "editable": true,
-  "fiscalYearStartMonth": 0,
-  "graphTooltip": 1,
-  "id": null,
   "links": [
     {
-      "includeVars": true,
-      "keepTime": true,
-      "title": "Package release flow",
       "type": "link",
-      "url": "/Grafana/d/cmf-ado-release-flow"
-    },
-    {
-      "asDropdown": true,
-      "includeVars": true,
-      "keepTime": true,
-      "tags": [
-        "ado"
-      ],
-      "title": "ADO dashboards",
-      "type": "dashboards"
+      "title": "Back to Team progress",
+      "url": "/Grafana/d/cmf-ado-team-progress/team-progress?orgId=${__org}&from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Team=${Team:percentencode}&var-Sprint=${Sprint:percentencode}&var-IterationPath=${IterationPath:percentencode}",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false
     }
   ],
   "panels": [
     {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 0
-      },
-      "id": 1,
-      "panels": [],
-      "title": "Sprints that ended in the selected time range",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "criticalmanufacturing-odata-datasource",
-        "uid": "PD36424FC765F148A"
-      },
-      "description": "Distinct PRs merged on the last two working days of their sprint (days −2 and −1 before the sprint finish).",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "#4f8ff7",
-            "mode": "fixed"
-          },
-          "decimals": 0,
-          "mappings": [],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 0,
-        "y": 1
-      },
-      "id": 2,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "count"
-          ],
-          "fields": "/^RecordId$/",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "value",
-        "wideLayout": true
-      },
-      "pluginVersion": "12.0.4",
-      "targets": [
-        {
-          "datasource": {
-            "type": "criticalmanufacturing-odata-datasource",
-            "uid": "PD36424FC765F148A"
-          },
-          "entitySet": {
-            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-            "name": "ADOTelemetry.ADOSprintHandoffTyped"
-          },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and Kind eq 'MergedPR' and DaysFromSprintEnd ge -2 and DaysFromSprintEnd lt 0)/groupby((RecordId))&$top=20000",
-          "refId": "A",
-          "usePost": true
-        }
-      ],
-      "title": "PRs merged in the last 2 days",
-      "transformations": [
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "RecordId"
-              ]
-            }
-          }
-        }
-      ],
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "criticalmanufacturing-odata-datasource",
-        "uid": "PD36424FC765F148A"
-      },
-      "description": "Distinct PRs created in the first three days of the next team sprint, with at least one linked WI assigned to the ending sprint in its current or recorded initial iteration. The same WI must have a usable target package matching the package filter. All packages includes any recorded target version. Package values are latest WI snapshots, not historical assignments. Unverified links are excluded. Temporal proximity does not prove a test fix.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "#f2a33a",
-            "mode": "fixed"
-          },
-          "decimals": 0,
-          "mappings": [],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 6,
-        "y": 1
-      },
-      "id": 3,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "/^QualifiedPRs$/",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "value",
-        "wideLayout": true
-      },
-      "pluginVersion": "12.0.4",
-      "targets": [
-        {
-          "datasource": {
-            "type": "criticalmanufacturing-odata-datasource",
-            "uid": "PD36424FC765F148A"
-          },
-          "entitySet": {
-            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-            "name": "ADOTelemetry.ADOSprintHandoffTyped"
-          },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and Kind eq 'CreatedPR' and EarlyNextSprint eq 1 and (Kind ne 'CreatedPR' or EarlyNextSprint ne 1 or (('__all' in (${PackageVersion:singlequote}) or PackageVersion in (${PackageVersion:singlequote})) and SprintLinkEvidence in ('CurrentAssignment','RecordedInitialAssignment') and PackageVersion ne null and PackageVersion ne '' and PackageVersion ne 'N/A')))/aggregate(RecordId with countdistinct as QualifiedPRs)",
-          "refId": "A",
-          "usePost": true
-        }
-      ],
-      "title": "Qualified follow-up PRs, first 3 days of next sprint",
-      "transformations": [
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "QualifiedPRs"
-              ]
-            }
-          }
-        }
-      ],
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "criticalmanufacturing-odata-datasource",
-        "uid": "PD36424FC765F148A"
-      },
-      "description": "Distinct failed test executions on shared CD in the first three days of the next sprint (shared signal, not team-owned).",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "fixedColor": "#e5534b",
-            "mode": "fixed"
-          },
-          "decimals": 0,
-          "mappings": [],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 12,
-        "y": 1
-      },
       "id": 4,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "count"
-          ],
-          "fields": "/^RecordId$/",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "value",
-        "wideLayout": true
+      "title": "Work items with recorded moves",
+      "description": "Distinct records in the returned evidence for the selected sprint. Empty evidence is shown as unavailable.",
+      "type": "stat",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
       },
-      "pluginVersion": "12.0.4",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
       "targets": [
         {
+          "refId": "RecordedMoves",
           "datasource": {
             "type": "criticalmanufacturing-odata-datasource",
             "uid": "PD36424FC765F148A"
           },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
           "entitySet": {
-            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-            "name": "ADOTelemetry.ADOSprintHandoffTyped"
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
           },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and Kind eq 'TestFailure' and EarlyNextSprint eq 1)/groupby((RecordId))&$top=20000",
-          "refId": "A",
-          "usePost": true
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and InitialIterationPath in (${IterationPath:singlequote}) and HistoryAvailable eq 1 and InitialIterationPath ne '' and CarriedOver eq 1 and WorkItemId ne '')/groupby((WorkItemId,State,InitialIterationPath,IterationPath))&$orderby=WorkItemId&$top=500&$select=WorkItemId,State,InitialIterationPath,IterationPath"
         }
       ],
-      "title": "Test failures, first 3 days of next sprint",
       "transformations": [
         {
           "id": "filterFieldsByName",
           "options": {
             "include": {
               "names": [
-                "RecordId"
+                "WorkItemId"
               ]
             }
           }
         }
       ],
-      "type": "stat"
-    },
-    {
-      "datasource": {
-        "type": "criticalmanufacturing-odata-datasource",
-        "uid": "PD36424FC765F148A"
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "distinctCount"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
       },
-      "description": "CD runs/retentions in the handoff window whose package version could not be read from the run parameters.",
       "fieldConfig": {
         "defaults": {
-          "color": {
-            "fixedColor": "#9d7cd8",
-            "mode": "fixed"
-          },
+          "noValue": "Unavailable",
           "decimals": 0,
-          "mappings": [],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
           "unit": "none"
         },
         "overrides": []
+      }
+    },
+    {
+      "id": 5,
+      "title": "Boundary pull requests",
+      "description": "Distinct records in the returned evidence for the selected sprint. Empty evidence is shown as unavailable.",
+      "type": "stat",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
       },
       "gridPos": {
-        "h": 4,
-        "w": 6,
-        "x": 18,
-        "y": 1
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 4
       },
-      "id": 5,
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "justifyMode": "center",
-        "orientation": "auto",
-        "percentChangeColorMode": "standard",
-        "reduceOptions": {
-          "calcs": [
-            "count"
-          ],
-          "fields": "/^RecordId$/",
-          "values": false
-        },
-        "showPercentChange": false,
-        "textMode": "value",
-        "wideLayout": true
-      },
-      "pluginVersion": "12.0.4",
       "targets": [
         {
+          "refId": "PRHandoffEvidence",
           "datasource": {
             "type": "criticalmanufacturing-odata-datasource",
             "uid": "PD36424FC765F148A"
           },
+          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
           "entitySet": {
             "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
             "name": "ADOTelemetry.ADOSprintHandoffTyped"
           },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and CDVersionMissing eq 1)/groupby((RecordId))&$top=20000",
-          "refId": "A",
-          "usePost": true
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint in (${Sprint:singlequote}) and IterationPath in (${IterationPath:singlequote}) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and ((Kind eq 'MergedPR' and DaysFromSprintEnd ge -2 and DaysFromSprintEnd le 0) or (Kind eq 'CreatedPR' and EarlyNextSprint eq 1)))/groupby((Kind,RecordId,WorkItemId,SprintLinkEvidence,WorkItemIterationPath,InitialIterationPath,EventTime))&$orderby=EventTime asc&$top=500&$select=RecordId,WorkItemId,Kind,SprintLinkEvidence,EventTime,WorkItemIterationPath,InitialIterationPath"
         }
       ],
-      "title": "CD runs without a package version",
       "transformations": [
         {
           "id": "filterFieldsByName",
@@ -399,27 +275,152 @@
           }
         }
       ],
-      "type": "stat"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 5
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "distinctCount"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
       },
-      "id": 6,
-      "panels": [],
-      "title": "The handoff curve: activity around sprint end",
-      "type": "row"
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "decimals": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      }
     },
     {
+      "id": 6,
+      "title": "Shared CD and test records",
+      "description": "Distinct records in the returned evidence for the selected sprint. Empty evidence is shown as unavailable.",
+      "type": "stat",
       "datasource": {
         "type": "criticalmanufacturing-odata-datasource",
         "uid": "PD36424FC765F148A"
       },
-      "description": "Unqualified distinct records in each ending sprint's handoff window (DaysFromSprintEnd -7 through +7), not full-sprint totals. Created and merged PRs use the same eligibility rules; their cohorts need not be equal. WI package selection applies only to qualified follow-up panels. Team calendars can have different dates; see the calendar details.",
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "SharedPipelineEvidence",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
+            "name": "ADOTelemetry.ADOSprintHandoffTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint in (${Sprint:singlequote}) and IterationPath in (${IterationPath:singlequote}) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and DaysFromSprintEnd ge -2 and (DaysFromSprintEnd le 0 or EarlyNextSprint eq 1) and Kind in ('CDRun','TestFailure'))/groupby((Kind,RecordId,Environment,PackageVersion,State,EventTime))&$orderby=EventTime asc&$top=250&$select=Kind,RecordId,EventTime,Environment,State,PackageVersion"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Kind": {
+                "operation": "groupby"
+              },
+              "RecordId": {
+                "operation": "groupby"
+              }
+            }
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "RecordId"
+              ]
+            }
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "count"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "decimals": 0,
+          "unit": "none"
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 7,
+      "title": "PR activity at the sprint boundary",
+      "description": "Observed late merges and early follow-up PRs by UTC day for the selected sprint.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "PRHandoffEvidence",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
+            "name": "ADOTelemetry.ADOSprintHandoffTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint in (${Sprint:singlequote}) and IterationPath in (${IterationPath:singlequote}) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and ((Kind eq 'MergedPR' and DaysFromSprintEnd ge -2 and DaysFromSprintEnd le 0) or (Kind eq 'CreatedPR' and EarlyNextSprint eq 1)))/groupby((Kind,RecordId,WorkItemId,SprintLinkEvidence,WorkItemIterationPath,InitialIterationPath,EventTime))&$orderby=EventTime asc&$top=500&$select=RecordId,WorkItemId,Kind,SprintLinkEvidence,EventTime,WorkItemIterationPath,InitialIterationPath"
+        }
+      ],
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -429,23 +430,36 @@
             "axisBorderShow": false,
             "axisCenteredZero": false,
             "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "fillOpacity": 85,
+            "axisLabel": "Pull requests",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.72,
+            "drawStyle": "bars",
+            "fillOpacity": 70,
             "gradientMode": "none",
             "hideFrom": {
               "legend": false,
               "tooltip": false,
               "viz": false
             },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
             "lineWidth": 0,
+            "pointSize": 6,
             "scaleDistribution": {
               "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "events"
             },
             "thresholdsStyle": {
               "mode": "off"
             }
           },
+          "decimals": 0,
           "mappings": [],
           "noValue": "No data",
           "thresholds": {
@@ -460,637 +474,62 @@
               }
             ]
           },
-          "unit": "short"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "PRs created"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#8e8e8e",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "PRs merged"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#4f8ff7",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "CD runs"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#9d7cd8",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "CD approved & retained"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#3fb68b",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Test failures"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#e5534b",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 16,
-        "x": 0,
-        "y": 6
-      },
-      "id": 7,
-      "options": {
-        "barRadius": 0,
-        "barWidth": 0.85,
-        "fullHighlight": false,
-        "groupWidth": 0.75,
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "orientation": "vertical",
-        "showValue": "never",
-        "stacking": "none",
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "xField": "Day",
-        "xTickLabelRotation": 0,
-        "xTickLabelSpacing": 0
-      },
-      "pluginVersion": "12.0.4",
-      "targets": [
-        {
-          "datasource": {
-            "type": "criticalmanufacturing-odata-datasource",
-            "uid": "PD36424FC765F148A"
-          },
-          "entitySet": {
-            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-            "name": "ADOTelemetry.ADOSprintHandoffTyped"
-          },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and DaysFromSprintEnd ge -7 and DaysFromSprintEnd le 7 and Kind ne 'TestFailure')/groupby((DaysFromSprintEnd,Kind),aggregate(RecordId with countdistinct as N))&$top=20000",
-          "refId": "A",
-          "usePost": true
-        }
-      ],
-      "title": "PR/CD activity in handoff window",
-      "transformations": [
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "DaysFromSprintEnd",
-                "Kind",
-                "N"
-              ]
-            }
-          }
-        },
-        {
-          "id": "groupingToMatrix",
-          "options": {
-            "columnField": "Kind",
-            "emptyValue": "zero",
-            "rowField": "DaysFromSprintEnd",
-            "valueField": "N"
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "indexByName": {},
-            "renameByName": {
-              "CDRetained": "CD approved & retained",
-              "CDRun": "CD runs",
-              "CreatedPR": "PRs created",
-              "DaysFromSprintEnd\\Kind": "Day",
-              "MergedPR": "PRs merged",
-              "TestFailure": "Test failures"
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "desc": false,
-                "field": "Day"
-              }
-            ]
-          }
-        },
-        {
-          "id": "convertFieldType",
-          "options": {
-            "conversions": [
-              {
-                "destinationType": "string",
-                "targetField": "Day"
-              }
-            ]
-          }
-        }
-      ],
-      "type": "barchart"
-    },
-    {
-      "datasource": {
-        "type": "criticalmanufacturing-odata-datasource",
-        "uid": "PD36424FC765F148A"
-      },
-      "description": "Unqualified distinct records in each ending sprint's handoff window (DaysFromSprintEnd -7 through +7), not full-sprint totals. Created and merged PRs use the same eligibility rules; their cohorts need not be equal. WI package selection applies only to qualified follow-up panels. Team calendars can have different dates; see the calendar details.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": true,
-            "inspect": true
-          },
-          "decimals": 1,
-          "fieldMinMax": true,
-          "mappings": [],
+          "unit": "short",
           "min": 0,
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          }
+          "displayName": "${__field.labels.Kind}"
         },
         "overrides": [
           {
             "matcher": {
-              "id": "byName",
-              "options": "PRs merged"
+              "id": "byRegexp",
+              "options": "/MergedPR/"
             },
             "properties": [
               {
-                "id": "unit",
-                "value": "none"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "mode": "basic",
-                  "type": "gauge",
-                  "valueDisplayMode": "text"
-                }
+                "id": "displayName",
+                "value": "Late merges"
               },
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "#4f8ff7",
-                  "mode": "fixed"
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
                 }
-              },
-              {
-                "id": "min",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "PRs created"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "mode": "basic",
-                  "type": "gauge",
-                  "valueDisplayMode": "text"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#8e8e8e",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "min",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "CD runs"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "mode": "basic",
-                  "type": "gauge",
-                  "valueDisplayMode": "text"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#9d7cd8",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "min",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "CD approved & retained"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "mode": "basic",
-                  "type": "gauge",
-                  "valueDisplayMode": "text"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#3fb68b",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "min",
-                "value": 0
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Test failures"
-            },
-            "properties": [
-              {
-                "id": "unit",
-                "value": "none"
-              },
-              {
-                "id": "custom.cellOptions",
-                "value": {
-                  "mode": "basic",
-                  "type": "gauge",
-                  "valueDisplayMode": "text"
-                }
-              },
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#e5534b",
-                  "mode": "fixed"
-                }
-              },
-              {
-                "id": "min",
-                "value": 0
               }
             ]
           },
           {
             "matcher": {
               "id": "byRegexp",
-              "options": "/.*/"
+              "options": "/CreatedPR/"
             },
             "properties": [
               {
-                "id": "decimals",
-                "value": 0
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 12,
-        "w": 8,
-        "x": 16,
-        "y": 6
-      },
-      "id": 9,
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
-        "showHeader": true
-      },
-      "pluginVersion": "12.0.4",
-      "targets": [
-        {
-          "datasource": {
-            "type": "criticalmanufacturing-odata-datasource",
-            "uid": "PD36424FC765F148A"
-          },
-          "entitySet": {
-            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-            "name": "ADOTelemetry.ADOSprintHandoffTyped"
-          },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and DaysFromSprintEnd ge -7 and DaysFromSprintEnd le 7)/groupby((Sprint,Kind),aggregate(RecordId with countdistinct as N))&$top=20000",
-          "refId": "A",
-          "usePost": true
-        }
-      ],
-      "title": "Handoff-window activity",
-      "transformations": [
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "Sprint",
-                "Kind",
-                "N"
-              ]
-            }
-          }
-        },
-        {
-          "id": "groupingToMatrix",
-          "options": {
-            "columnField": "Kind",
-            "emptyValue": "zero",
-            "rowField": "Sprint",
-            "valueField": "N"
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "indexByName": {},
-            "renameByName": {
-              "CDRetained": "CD approved & retained",
-              "CDRun": "CD runs",
-              "CreatedPR": "PRs created",
-              "MergedPR": "PRs merged",
-              "Sprint\\Kind": "Sprint",
-              "TestFailure": "Test failures"
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "desc": true,
-                "field": "Sprint"
-              }
-            ]
-          }
-        }
-      ],
-      "type": "table"
-    },
-    {
-      "datasource": {
-        "type": "criticalmanufacturing-odata-datasource",
-        "uid": "PD36424FC765F148A"
-      },
-      "description": "Distinct failed test executions per day relative to the sprint finish. Shared CD signal: the same failure can sit in several teams' windows, so do not add sprints up.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "fillOpacity": 85,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "lineWidth": 0,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "mappings": [],
-          "noValue": "No data",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
+                "id": "displayName",
+                "value": "Early follow-up PRs"
               },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "short"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Test failures"
-            },
-            "properties": [
               {
                 "id": "color",
                 "value": {
-                  "fixedColor": "#e5534b",
-                  "mode": "fixed"
+                  "mode": "fixed",
+                  "fixedColor": "#5794f2"
                 }
               }
             ]
           }
         ]
       },
-      "gridPos": {
-        "h": 5,
-        "w": 16,
-        "x": 0,
-        "y": 13
-      },
-      "id": 8,
-      "options": {
-        "barRadius": 0,
-        "barWidth": 0.85,
-        "fullHighlight": false,
-        "groupWidth": 0.75,
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "orientation": "vertical",
-        "showValue": "never",
-        "stacking": "none",
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "xField": "Day",
-        "xTickLabelRotation": 0,
-        "xTickLabelSpacing": 0
-      },
-      "pluginVersion": "12.0.4",
-      "targets": [
-        {
-          "datasource": {
-            "type": "criticalmanufacturing-odata-datasource",
-            "uid": "PD36424FC765F148A"
-          },
-          "entitySet": {
-            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-            "name": "ADOTelemetry.ADOSprintHandoffTyped"
-          },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and DaysFromSprintEnd ge -7 and DaysFromSprintEnd le 7 and Kind eq 'TestFailure')/groupby((DaysFromSprintEnd),aggregate(RecordId with countdistinct as Failures))&$top=20000",
-          "refId": "A",
-          "usePost": true
-        }
-      ],
-      "title": "Test failures around sprint end (shared CD)",
       "transformations": [
         {
-          "id": "filterFieldsByName",
+          "id": "convertFieldType",
           "options": {
-            "include": {
-              "names": [
-                "DaysFromSprintEnd",
-                "Failures"
-              ]
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
+            "conversions": [
               {
-                "desc": false,
-                "field": "DaysFromSprintEnd"
+                "targetField": "EventTime",
+                "destinationType": "time",
+                "dateFormat": "X"
               }
             ]
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "indexByName": {},
-            "renameByName": {
-              "DaysFromSprintEnd": "Day",
-              "Failures": "Test failures"
-            }
           }
         },
         {
@@ -1098,205 +537,60 @@
           "options": {
             "conversions": [
               {
-                "destinationType": "string",
-                "targetField": "Day"
+                "targetField": "EventTime",
+                "destinationType": "number"
               }
             ]
           }
-        }
-      ],
-      "type": "barchart"
-    },
-    {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 18
-      },
-      "id": 14,
-      "panels": [],
-      "title": "Reconcile handoff-window PR activity",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "criticalmanufacturing-odata-datasource",
-        "uid": "PD36424FC765F148A"
-      },
-      "description": "PR identities are deduplicated by organization, project, repository and sprint. Created = both + created without a merge event in the selected window; merged = both + merged without a creation event in that window. The latter is not automatically prior-sprint carryover: verify lifecycle dates and team calendars. This is not a complete open-backlog balance. Package qualification is excluded. Each query is capped at 20,000 PR/sprint identities.",
-      "fieldConfig": {
-        "defaults": {
-          "custom": {
-            "align": "auto",
-            "cellOptions": {
-              "type": "auto"
-            },
-            "filterable": true,
-            "inspect": false
-          },
-          "decimals": 0,
-          "mappings": [],
-          "min": 0,
-          "noValue": "0",
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green"
-              },
-              {
-                "color": "red",
-                "value": 80
-              }
-            ]
-          },
-          "unit": "none"
-        },
-        "overrides": []
-      },
-      "gridPos": {
-        "h": 10,
-        "w": 24,
-        "x": 0,
-        "y": 19
-      },
-      "id": 15,
-      "options": {
-        "cellHeight": "sm",
-        "footer": {
-          "countRows": false,
-          "fields": "",
-          "reducer": [
-            "sum"
-          ],
-          "show": false
-        },
-        "showHeader": true
-      },
-      "pluginVersion": "12.0.4",
-      "targets": [
-        {
-          "datasource": {
-            "type": "criticalmanufacturing-odata-datasource",
-            "uid": "PD36424FC765F148A"
-          },
-          "entitySet": {
-            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-            "name": "ADOTelemetry.ADOSprintHandoffTyped"
-          },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and DaysFromSprintEnd ge -7 and DaysFromSprintEnd le 7 and Kind eq 'CreatedPR')/groupby((Organization,Project,Repository,Sprint,RecordId),aggregate(RecordId with countdistinct as Created))&$top=20000",
-          "refId": "A",
-          "usePost": true
         },
         {
-          "datasource": {
-            "type": "criticalmanufacturing-odata-datasource",
-            "uid": "PD36424FC765F148A"
-          },
-          "entitySet": {
-            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-            "name": "ADOTelemetry.ADOSprintHandoffTyped"
-          },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and DaysFromSprintEnd ge -7 and DaysFromSprintEnd le 7 and Kind eq 'MergedPR')/groupby((Organization,Project,Repository,Sprint,RecordId),aggregate(RecordId with countdistinct as Merged))&$top=20000",
-          "refId": "B",
-          "usePost": true
-        }
-      ],
-      "title": "PR cohort reconciliation",
-      "transformations": [
-        {
-          "id": "filterFieldsByName",
+          "id": "calculateField",
           "options": {
-            "include": {
-              "names": [
-                "Organization",
-                "Project",
-                "Repository",
-                "Sprint",
-                "RecordId",
-                "Created",
-                "Merged"
-              ]
+            "alias": "DayIndex",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "EventTime"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "fixed": "86400000"
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "UtcDayIndex",
+            "mode": "unary",
+            "replaceFields": false,
+            "unary": {
+              "fieldName": "DayIndex",
+              "operator": "floor"
             }
           }
         },
         {
-          "id": "merge",
-          "options": {}
-        },
-        {
           "id": "calculateField",
           "options": {
-            "alias": "Both",
+            "alias": "Day",
+            "mode": "binary",
             "binary": {
               "left": {
                 "matcher": {
                   "id": "byName",
-                  "options": "Created"
+                  "options": "UtcDayIndex"
                 }
               },
               "operator": "*",
               "right": {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Merged"
-                }
+                "fixed": "86400"
               }
-            },
-            "mode": "binary",
-            "replaceFields": false
-          }
-        },
-        {
-          "id": "calculateField",
-          "options": {
-            "alias": "NegativeBoth",
-            "binary": {
-              "left": {
-                "matcher": {
-                  "id": "byName",
-                  "options": "Both"
-                }
-              },
-              "operator": "*",
-              "right": {
-                "fixed": "-1"
-              }
-            },
-            "mode": "binary",
-            "replaceFields": false
-          }
-        },
-        {
-          "id": "calculateField",
-          "options": {
-            "alias": "EarlierCreatedMerges",
-            "mode": "reduceRow",
-            "reduce": {
-              "include": [
-                "Merged",
-                "NegativeBoth"
-              ],
-              "reducer": "sum"
-            },
-            "replaceFields": false
-          }
-        },
-        {
-          "id": "calculateField",
-          "options": {
-            "alias": "CreatedNotMerged",
-            "mode": "reduceRow",
-            "reduce": {
-              "include": [
-                "Created",
-                "NegativeBoth"
-              ],
-              "reducer": "sum"
             },
             "replaceFields": false
           }
@@ -1305,50 +599,30 @@
           "id": "groupBy",
           "options": {
             "fields": {
-              "Both": {
-                "aggregations": [
-                  "sum"
-                ],
-                "operation": "aggregate"
-              },
-              "Created": {
-                "aggregations": [
-                  "sum"
-                ],
-                "operation": "aggregate"
-              },
-              "CreatedNotMerged": {
-                "aggregations": [
-                  "sum"
-                ],
-                "operation": "aggregate"
-              },
-              "EarlierCreatedMerges": {
-                "aggregations": [
-                  "sum"
-                ],
-                "operation": "aggregate"
-              },
-              "Merged": {
-                "aggregations": [
-                  "sum"
-                ],
-                "operation": "aggregate"
-              },
-              "Sprint": {
-                "aggregations": [],
+              "Day": {
                 "operation": "groupby"
+              },
+              "Kind": {
+                "operation": "groupby"
+              },
+              "RecordId": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "distinctCount"
+                ]
               }
             }
           }
         },
         {
-          "id": "extractFields",
+          "id": "sortBy",
           "options": {
-            "format": "regexp",
-            "regExp": "/(?<SprintNumber>\\d+)$/",
-            "replace": false,
-            "source": "Sprint"
+            "sort": [
+              {
+                "field": "Day",
+                "desc": false
+              }
+            ]
           }
         },
         {
@@ -1356,239 +630,240 @@
           "options": {
             "conversions": [
               {
-                "destinationType": "number",
-                "targetField": "SprintNumber"
+                "targetField": "Day",
+                "destinationType": "time",
+                "dateFormat": "X"
               }
             ]
           }
         },
         {
-          "id": "sortBy",
+          "id": "partitionByValues",
           "options": {
-            "sort": [
-              {
-                "desc": false,
-                "field": "SprintNumber"
-              }
-            ]
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {
-              "SprintNumber": true
-            },
-            "indexByName": {
-              "Both (sum)": 3,
-              "Created (sum)": 1,
-              "CreatedNotMerged (sum)": 5,
-              "EarlierCreatedMerges (sum)": 4,
-              "Merged (sum)": 2,
-              "Sprint": 0
-            },
-            "renameByName": {
-              "Both (sum)": "Created and merged",
-              "Created (sum)": "Created in window",
-              "CreatedNotMerged (sum)": "Created; not merged in window",
-              "EarlierCreatedMerges (sum)": "Merged; creation outside window",
-              "Merged (sum)": "Merged in window"
+            "fields": [
+              "Kind"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true,
+              "asFrameName": false
             }
           }
         }
-      ],
-      "type": "table"
+      ]
     },
     {
-      "collapsed": false,
-      "gridPos": {
-        "h": 1,
-        "w": 24,
-        "x": 0,
-        "y": 29
-      },
-      "id": 10,
-      "panels": [],
-      "title": "By team",
-      "type": "row"
-    },
-    {
-      "datasource": {
-        "type": "criticalmanufacturing-odata-datasource",
-        "uid": "PD36424FC765F148A"
-      },
-      "description": "Distinct PRs created in the first three days of the next team sprint, with at least one linked WI assigned to the ending sprint in its current or recorded initial iteration. The same WI must have a usable target package matching the package filter. All packages includes any recorded target version. Package values are latest WI snapshots, not historical assignments. Unverified links are excluded. Temporal proximity does not prove a test fix. Team counts are memberships, not an additive global PR total.",
-      "fieldConfig": {
-        "defaults": {
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisPlacement": "auto",
-            "fillOpacity": 85,
-            "gradientMode": "none",
-            "lineWidth": 0
-          },
-          "noValue": "No data",
-          "unit": "short"
-        },
-        "overrides": [
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Merged in last 2 days"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#4f8ff7",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
-              "options": "Follow-up PRs next sprint"
-            },
-            "properties": [
-              {
-                "id": "color",
-                "value": {
-                  "fixedColor": "#f2a33a",
-                  "mode": "fixed"
-                }
-              }
-            ]
-          }
-        ]
-      },
-      "gridPos": {
-        "h": 8,
-        "w": 24,
-        "x": 0,
-        "y": 30
-      },
-      "id": 11,
-      "options": {
-        "barWidth": 0.85,
-        "groupWidth": 0.75,
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "orientation": "vertical",
-        "showValue": "auto",
-        "stacking": "none",
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        },
-        "xField": "Team",
-        "xTickLabelRotation": 0,
-        "xTickLabelSpacing": 0
-      },
-      "targets": [
-        {
-          "datasource": {
-            "type": "criticalmanufacturing-odata-datasource",
-            "uid": "PD36424FC765F148A"
-          },
-          "entitySet": {
-            "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-            "name": "ADOTelemetry.ADOSprintHandoffTyped"
-          },
-          "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and ((Kind eq 'MergedPR' and DaysFromSprintEnd ge -2 and DaysFromSprintEnd lt 0) or (Kind eq 'CreatedPR' and EarlyNextSprint eq 1)) and (Kind ne 'CreatedPR' or EarlyNextSprint ne 1 or (('__all' in (${PackageVersion:singlequote}) or PackageVersion in (${PackageVersion:singlequote})) and SprintLinkEvidence in ('CurrentAssignment','RecordedInitialAssignment') and PackageVersion ne null and PackageVersion ne '' and PackageVersion ne 'N/A')))/groupby((Team,Kind),aggregate(RecordId with countdistinct as N))&$top=20000",
-          "refId": "A",
-          "usePost": true
-        }
-      ],
-      "title": "Last-2-days merges vs qualified follow-ups, by team",
-      "transformations": [
-        {
-          "id": "filterFieldsByName",
-          "options": {
-            "include": {
-              "names": [
-                "Team",
-                "Kind",
-                "N"
-              ]
-            }
-          }
-        },
-        {
-          "id": "groupingToMatrix",
-          "options": {
-            "columnField": "Kind",
-            "emptyValue": "zero",
-            "rowField": "Team",
-            "valueField": "N"
-          }
-        },
-        {
-          "id": "organize",
-          "options": {
-            "excludeByName": {},
-            "indexByName": {},
-            "renameByName": {
-              "CreatedPR": "Follow-up PRs next sprint",
-              "MergedPR": "Merged in last 2 days",
-              "Team\\Kind": "Team"
-            }
-          }
-        },
-        {
-          "id": "sortBy",
-          "options": {
-            "sort": [
-              {
-                "desc": true,
-                "field": "Merged in last 2 days"
-              }
-            ]
-          }
-        }
-      ],
-      "type": "barchart"
-    },
-    {
+      "id": 8,
+      "title": "Carryover work items",
+      "type": "row",
       "collapsed": true,
       "gridPos": {
-        "h": 1,
-        "w": 24,
         "x": 0,
-        "y": 38
+        "y": 12,
+        "w": 24,
+        "h": 1
       },
-      "id": 13,
       "panels": [
         {
+          "id": 1,
+          "type": "table",
+          "title": "Work items with a recorded iteration move",
+          "description": "Observed PR-linked work with recorded initial assignment to the selected sprint and at least one recorded move. Current iteration and state are latest recorded values. A move alone does not establish unfinished sprint commitment. Up to 500 work-item and iteration records.",
           "datasource": {
             "type": "criticalmanufacturing-odata-datasource",
             "uid": "PD36424FC765F148A"
           },
-          "description": "Includes qualifying and unverified links across all packages so missing attribution remains inspectable. Follow-up counters exclude unverified links. One row per record/WI link, not one row per PR. Target package values are latest snapshots; historical package assignment is unavailable.",
+          "gridPos": {
+            "x": 0,
+            "y": 13,
+            "w": 24,
+            "h": 8
+          },
+          "targets": [
+            {
+              "refId": "RecordedMoves",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+                "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and InitialIterationPath in (${IterationPath:singlequote}) and HistoryAvailable eq 1 and InitialIterationPath ne '' and CarriedOver eq 1 and WorkItemId ne '')/groupby((WorkItemId,State,InitialIterationPath,IterationPath))&$orderby=WorkItemId&$top=500&$select=WorkItemId,State,InitialIterationPath,IterationPath"
+            }
+          ],
           "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "align": "auto",
-                "cellOptions": {
-                  "type": "auto"
-                },
-                "filterable": true,
-                "inspect": true
-              },
-              "decimals": 1,
-              "noValue": "No data"
-            },
+            "defaults": {},
             "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "WorkItemId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Work item"
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Open work item in Azure DevOps",
+                        "url": "https://dev.azure.com/${Organization:percentencode}/${Project:percentencode}/_workitems/edit/${__value.raw}",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "InitialIterationPath"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Recorded initial iteration"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "IterationPath"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Latest recorded iteration"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "State"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Latest recorded state"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {},
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "WorkItemId",
+                    "State",
+                    "InitialIterationPath",
+                    "IterationPath"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "WorkItemId": 0,
+                  "State": 1,
+                  "InitialIterationPath": 2,
+                  "IterationPath": 3
+                },
+                "renameByName": {}
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Late merges and follow-up PRs",
+      "type": "row",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 2,
+          "type": "table",
+          "title": "Late merges and early follow-up PRs",
+          "description": "Candidate PR/WI links near the handoff. Current or recorded initial assignment supplies attribution evidence. Unverified links are shown for inspection. One row per observed PR/work-item association. Up to 500 rows.",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 14,
+            "w": 24,
+            "h": 10
+          },
+          "targets": [
+            {
+              "refId": "PRHandoffEvidence",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
+                "name": "ADOTelemetry.ADOSprintHandoffTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint in (${Sprint:singlequote}) and IterationPath in (${IterationPath:singlequote}) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and ((Kind eq 'MergedPR' and DaysFromSprintEnd ge -2 and DaysFromSprintEnd le 0) or (Kind eq 'CreatedPR' and EarlyNextSprint eq 1)))/groupby((Kind,RecordId,WorkItemId,SprintLinkEvidence,WorkItemIterationPath,InitialIterationPath,EventTime))&$orderby=EventTime asc&$top=500&$select=RecordId,WorkItemId,Kind,SprintLinkEvidence,EventTime,WorkItemIterationPath,InitialIterationPath"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "EventTime"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Observed at"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "RecordId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "PR"
+                  }
+                ]
+              },
               {
                 "matcher": {
                   "id": "byName",
@@ -1596,162 +871,75 @@
                 },
                 "properties": [
                   {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "type": "color-text"
-                    }
-                  },
-                  {
-                    "id": "mappings",
-                    "value": [
-                      {
-                        "options": {
-                          "CDRetained": {
-                            "color": "#3fb68b",
-                            "text": "CD retained"
-                          },
-                          "CDRun": {
-                            "color": "#9d7cd8",
-                            "text": "CD run"
-                          },
-                          "CreatedPR": {
-                            "color": "#8e8e8e",
-                            "text": "PR created"
-                          },
-                          "MergedPR": {
-                            "color": "#4f8ff7",
-                            "text": "PR merged"
-                          },
-                          "TestFailure": {
-                            "color": "#e5534b",
-                            "text": "Test failure"
-                          }
-                        },
-                        "type": "value"
-                      }
-                    ]
+                    "id": "displayName",
+                    "value": "Evidence type"
                   }
                 ]
               },
               {
                 "matcher": {
-                  "id": "byRegexp",
-                  "options": "/^(SprintLinkEvidence|Link evidence)$/"
+                  "id": "byName",
+                  "options": "WorkItemId"
                 },
                 "properties": [
                   {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "type": "color-text"
-                    }
-                  },
-                  {
-                    "id": "mappings",
-                    "value": [
-                      {
-                        "options": {
-                          "CurrentAssignment": {
-                            "color": "green",
-                            "text": "Current sprint assignment"
-                          },
-                          "RecordedInitialAssignment": {
-                            "color": "green",
-                            "text": "Recorded initial assignment"
-                          },
-                          "Unverified": {
-                            "color": "yellow",
-                            "text": "Unverified: excluded"
-                          }
-                        },
-                        "type": "value"
-                      }
-                    ]
+                    "id": "displayName",
+                    "value": "Work item"
                   }
                 ]
               },
               {
                 "matcher": {
-                  "id": "byRegexp",
-                  "options": "/^(SprintLinkEvidence|Link evidence)$/"
+                  "id": "byName",
+                  "options": "SprintLinkEvidence"
                 },
                 "properties": [
                   {
-                    "id": "custom.cellOptions",
-                    "value": {
-                      "type": "color-text"
-                    }
-                  },
+                    "id": "displayName",
+                    "value": "Assignment evidence"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "WorkItemIterationPath"
+                },
+                "properties": [
                   {
-                    "id": "mappings",
-                    "value": [
-                      {
-                        "options": {
-                          "CurrentAssignment": {
-                            "color": "green",
-                            "text": "Current sprint assignment"
-                          },
-                          "RecordedInitialAssignment": {
-                            "color": "green",
-                            "text": "Recorded initial assignment"
-                          },
-                          "Unverified": {
-                            "color": "yellow",
-                            "text": "Unverified: excluded"
-                          }
-                        },
-                        "type": "value"
-                      }
-                    ]
+                    "id": "displayName",
+                    "value": "Latest recorded iteration"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "InitialIterationPath"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Recorded initial iteration"
                   }
                 ]
               }
             ]
           },
-          "gridPos": {
-            "h": 12,
-            "w": 24,
-            "x": 0,
-            "y": 39
-          },
-          "id": 12,
-          "options": {
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            },
-            "showHeader": true
-          },
-          "targets": [
-            {
-              "datasource": {
-                "type": "criticalmanufacturing-odata-datasource",
-                "uid": "PD36424FC765F148A"
-              },
-              "entitySet": {
-                "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-                "name": "ADOTelemetry.ADOSprintHandoffTyped"
-              },
-              "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
-              "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and EarlyNextSprint eq 1)/groupby((Team,Sprint,Kind,RecordId,WorkItemId,PackageVersion,SprintLinkEvidence,EventTime))&$top=20000",
-              "refId": "A",
-              "usePost": true
-            }
-          ],
-          "title": "Early-next-sprint records and WI attribution evidence",
+          "options": {},
           "transformations": [
             {
               "id": "filterFieldsByName",
               "options": {
                 "include": {
                   "names": [
-                    "Team",
-                    "Sprint",
-                    "Kind",
                     "RecordId",
                     "WorkItemId",
-                    "PackageVersion",
+                    "Kind",
                     "SprintLinkEvidence",
-                    "EventTime"
+                    "EventTime",
+                    "WorkItemIterationPath",
+                    "InitialIterationPath"
                   ]
                 }
               }
@@ -1761,286 +949,192 @@
               "options": {
                 "conversions": [
                   {
-                    "dateFormat": "X",
+                    "targetField": "EventTime",
                     "destinationType": "time",
-                    "targetField": "EventTime"
+                    "dateFormat": "X"
                   }
                 ]
-              }
-            },
-            {
-              "id": "sortBy",
-              "options": {
-                "sort": [
-                  {
-                    "desc": true,
-                    "field": "EventTime"
-                  }
-                ]
-              }
-            },
-            {
-              "id": "limit",
-              "options": {
-                "limitField": 500
               }
             },
             {
               "id": "organize",
               "options": {
                 "excludeByName": {},
-                "indexByName": {},
-                "renameByName": {
-                  "EventTime": "When",
-                  "PackageVersion": "Package version",
-                  "RecordId": "Record",
-                  "SprintLinkEvidence": "Link evidence",
-                  "WorkItemId": "Work item"
-                }
+                "indexByName": {
+                  "RecordId": 0,
+                  "WorkItemId": 1,
+                  "Kind": 2,
+                  "SprintLinkEvidence": 3,
+                  "EventTime": 4,
+                  "WorkItemIterationPath": 5,
+                  "InitialIterationPath": 6
+                },
+                "renameByName": {}
               }
             }
-          ],
-          "type": "table"
-        },
+          ]
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Shared CD and test evidence",
+      "type": "row",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
         {
+          "id": 3,
+          "type": "table",
+          "title": "Shared CD and test activity around sprint end",
+          "description": "These events are matched to the sprint by the calendar window. The sprint association does not establish that the selected team owns them. Test source records include build, test run and test name. Up to 250 rows.",
           "datasource": {
             "type": "criticalmanufacturing-odata-datasource",
             "uid": "PD36424FC765F148A"
           },
-          "description": "Sprint dates originate in UTC and display in the dashboard timezone. Finish is exclusive. The same sprint number can end on different dates for different teams. These dates anchor handoff windows; the activity panels are not whole-sprint totals. At most 500 calendar rows are shown.",
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "filterable": true
-              },
-              "noValue": "Unknown"
-            },
-            "overrides": []
-          },
           "gridPos": {
-            "h": 8,
-            "w": 24,
             "x": 0,
-            "y": 51
-          },
-          "id": 16,
-          "options": {
-            "cellHeight": "sm",
-            "footer": {
-              "show": false
-            },
-            "showHeader": true
+            "y": 15,
+            "w": 24,
+            "h": 9
           },
           "targets": [
             {
+              "refId": "SharedPipelineEvidence",
               "datasource": {
                 "type": "criticalmanufacturing-odata-datasource",
                 "uid": "PD36424FC765F148A"
               },
+              "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
               "entitySet": {
-                "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
-                "name": "ADOTelemetry.ADOSprintsTyped"
+                "entityType": "UserDefined.ADOTelemetry.ADOSprintHandoffTyped",
+                "name": "ADOTelemetry.ADOSprintHandoffTyped"
               },
-              "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
-              "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$filter=('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and ('__all' in (${Sprint:singlequote}) or Sprint in (${Sprint:singlequote})) and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso}&$select=Team,Sprint,IterationPath,Start,Finish&$orderby=Finish desc,Team asc&$top=500",
-              "refId": "A",
-              "usePost": true
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint in (${Sprint:singlequote}) and IterationPath in (${IterationPath:singlequote}) and ExpectedFinish ge ${__from:date:seconds} and ExpectedFinish lt ${__to:date:seconds} and DaysFromSprintEnd ge -2 and (DaysFromSprintEnd le 0 or EarlyNextSprint eq 1) and Kind in ('CDRun','TestFailure'))/groupby((Kind,RecordId,Environment,PackageVersion,State,EventTime))&$orderby=EventTime asc&$top=250&$select=Kind,RecordId,EventTime,Environment,State,PackageVersion"
             }
           ],
-          "title": "Team sprint calendar dates",
-          "type": "table"
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "EventTime"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Observed at"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "RecordId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Source record"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Kind"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Evidence type"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PackageVersion"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Recorded package"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "State"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Outcome"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {},
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Kind",
+                    "RecordId",
+                    "EventTime",
+                    "Environment",
+                    "State",
+                    "PackageVersion"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "EventTime",
+                    "destinationType": "time",
+                    "dateFormat": "X"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "Kind": 0,
+                  "RecordId": 1,
+                  "EventTime": 2,
+                  "Environment": 3,
+                  "State": 4,
+                  "PackageVersion": 5
+                },
+                "renameByName": {}
+              }
+            }
+          ]
         }
-      ],
-      "title": "Detail: early-next-sprint evidence",
-      "type": "row"
+      ]
     }
-  ],
-  "preload": false,
-  "refresh": "",
-  "schemaVersion": 41,
-  "tags": [
-    "ado",
-    "cmf-audit"
-  ],
-  "templating": {
-    "list": [
-      {
-        "allValue": "'__all'",
-        "current": {
-          "text": "All",
-          "value": [
-            "$__all"
-          ]
-        },
-        "datasource": {
-          "type": "criticalmanufacturing-odata-datasource",
-          "uid": "PD36424FC765F148A"
-        },
-        "includeAll": true,
-        "label": "Organization",
-        "multi": true,
-        "name": "Organization",
-        "options": [],
-        "query": {
-          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=groupby((Organization))&$select=Organization&$orderby=Organization",
-          "usePost": true
-        },
-        "refresh": 1,
-        "regex": "",
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "allValue": "'__all'",
-        "current": {
-          "text": "All",
-          "value": [
-            "$__all"
-          ]
-        },
-        "datasource": {
-          "type": "criticalmanufacturing-odata-datasource",
-          "uid": "PD36424FC765F148A"
-        },
-        "includeAll": true,
-        "label": "Project",
-        "multi": true,
-        "name": "Project",
-        "options": [],
-        "query": {
-          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})))/groupby((Project))&$select=Project&$orderby=Project",
-          "usePost": true
-        },
-        "refresh": 1,
-        "regex": "",
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "allValue": "'__all'",
-        "current": {
-          "text": "All",
-          "value": [
-            "$__all"
-          ]
-        },
-        "datasource": {
-          "type": "criticalmanufacturing-odata-datasource",
-          "uid": "PD36424FC765F148A"
-        },
-        "includeAll": true,
-        "label": "Team",
-        "multi": true,
-        "name": "Team",
-        "options": [],
-        "query": {
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})))/groupby((Team))&$select=Team&$orderby=Team",
-          "usePost": true
-        },
-        "refresh": 1,
-        "regex": "",
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "allValue": "'__all'",
-        "current": {
-          "text": "All",
-          "value": [
-            "$__all"
-          ]
-        },
-        "datasource": {
-          "type": "criticalmanufacturing-odata-datasource",
-          "uid": "PD36424FC765F148A"
-        },
-        "includeAll": true,
-        "label": "Sprint",
-        "multi": true,
-        "name": "Sprint",
-        "options": [],
-        "query": {
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})))/groupby((Sprint))&$select=Sprint&$orderby=Sprint",
-          "usePost": true
-        },
-        "refresh": 1,
-        "regex": "",
-        "sort": 1,
-        "type": "query"
-      },
-      {
-        "allValue": "'__all'",
-        "allowCustomValue": false,
-        "current": {
-          "text": "All",
-          "value": [
-            "$__all"
-          ]
-        },
-        "datasource": {
-          "type": "criticalmanufacturing-odata-datasource",
-          "uid": "PD36424FC765F148A"
-        },
-        "includeAll": true,
-        "label": "WI package (follow-ups only)",
-        "multi": true,
-        "name": "PackageVersion",
-        "options": [],
-        "query": {
-          "oDataQueryString": "ADOTelemetry.ADOSprintHandoffTyped?$apply=filter(Kind eq 'CreatedPR' and PackageVersion ne null and PackageVersion ne '' and PackageVersion ne 'N/A')/groupby((PackageVersion))&$select=PackageVersion&$orderby=PackageVersion",
-          "usePost": true
-        },
-        "refresh": 1,
-        "sort": 1,
-        "type": "query"
-      }
-    ]
-  },
-  "time": {
-    "from": "now-120d",
-    "to": "now"
-  },
-  "timepicker": {
-    "quick_ranges": [
-      {
-        "display": "Last 7 days",
-        "from": "now-7d",
-        "to": "now"
-      },
-      {
-        "display": "Last 14 days",
-        "from": "now-14d",
-        "to": "now"
-      },
-      {
-        "display": "Last 30 days",
-        "from": "now-30d",
-        "to": "now"
-      },
-      {
-        "display": "Last 60 days",
-        "from": "now-60d",
-        "to": "now"
-      },
-      {
-        "display": "Last 90 days",
-        "from": "now-90d",
-        "to": "now"
-      },
-      {
-        "display": "Last 120 days",
-        "from": "now-120d",
-        "to": "now"
-      },
-      {
-        "display": "Last 180 days",
-        "from": "now-180d",
-        "to": "now"
-      }
-    ]
-  },
-  "timezone": "browser",
-  "title": "Sprint handoff",
-  "uid": "cmf-ado-sprint-handoff",
-  "version": 9
+  ]
 }

@@ -1,0 +1,1168 @@
+{
+  "id": null,
+  "uid": "cmf-ado-team-delivery-diagnostics",
+  "title": "Team delivery diagnostics",
+  "description": "Inspect work items with multiple pull requests. Counts use distinct repository and PR ID pairs from the selected team and merge date range.",
+  "schemaVersion": 41,
+  "version": 0,
+  "editable": true,
+  "tags": [
+    "ado-telemetry"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "refresh": "",
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "Organization",
+        "label": "Organization (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization ne '')/groupby((Organization))&$select=Organization&$orderby=Organization"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Project",
+        "label": "Project (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}))/groupby((Project))&$select=Project&$orderby=Project"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Team",
+        "label": "Team (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team ne '')/groupby((Team))&$select=Team&$orderby=Team"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "MixSprint",
+        "label": "PR mix sprint",
+        "description": "Select one sprint, or All to see sprints with recorded PRs in the date range. This controls the PR mix and its evidence.",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and IterationPath ne '' and Finish ge ${__from:date:iso} and Start lt ${__to:date:iso})/groupby((IterationPath))&$select=IterationPath&$orderby=IterationPath"
+        },
+        "definition": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and IterationPath ne '' and Finish ge ${__from:date:iso} and Start lt ${__to:date:iso})/groupby((IterationPath))&$select=IterationPath&$orderby=IterationPath",
+        "regex": "/^(?<value>.*\\\\(?<text>[^\\\\]+))$/",
+        "refresh": 2,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "'__all'",
+        "options": [],
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "skipUrlSync": false
+      },
+      {
+        "name": "WorkItem",
+        "label": "Selected work item",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "name": "CohortSprint",
+        "label": "Initial sprint detail",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": []
+      },
+      {
+        "name": "CohortStart",
+        "label": "Cohort start",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "text": "0",
+            "value": "0",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "CohortEnd",
+        "label": "Cohort end",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "text": "0",
+            "value": "0",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "MixWIType",
+        "type": "textbox",
+        "hide": 2,
+        "query": "",
+        "current": {
+          "text": "",
+          "value": "",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false
+      },
+      {
+        "name": "MixLate",
+        "type": "textbox",
+        "hide": 2,
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Clear PR mix evidence filters",
+      "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Team=${Team:percentencode}&${MixSprint:queryparam}&var-MixWIType=&var-MixLate=0",
+      "includeVars": false,
+      "keepTime": false,
+      "targetBlank": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "gapit-htmlgraphics-panel",
+      "title": "Sprint trend and diagnostics context",
+      "description": "Review the distribution and timing of distinct linked PRs for the selected team, then drill into the work-item evidence. Counts cover PRs merged in the selected date range.",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 13
+      },
+      "targets": [
+        {
+          "refId": "MergedPRLinks",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds}&$select=Organization,Project,Team,WorkItemId,WorkItemType,Repository,PullRequestId,Merged,HistoryAvailable,InitialIterationPath&$orderby=Merged desc&$top=20000"
+        },
+        {
+          "refId": "CohortCalendar",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+            "name": "ADOTelemetry.ADOSprintsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Finish ge ${__from:date:iso}&$select=Organization,Project,Team,Sprint,IterationPath,Start,Finish&$orderby=Start asc&$top=500"
+        },
+        {
+          "refId": "CohortPRLinks",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and HistoryAvailable eq 1 and InitialIterationPath ne '' and Merged ne null&$select=Organization,Project,Team,WorkItemId,WorkItemType,Repository,PullRequestId,Merged,HistoryAvailable,InitialIterationPath&$orderby=Merged desc&$top=20000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "codeData": "{}",
+        "css": "[data-diagnostics]{padding:6px 12px}[data-diagnostics] h3{margin:12px 0 5px;font-size:16px}[data-diagnostics] p{margin:5px 0}.diag-nav{display:flex;gap:8px 20px;flex-wrap:wrap;margin-bottom:8px}.diag-note{opacity:.82}.diag-kpis{display:flex;flex-wrap:wrap;gap:8px 30px;margin:10px 0}.diag-kpis dt{font-size:12px;opacity:.82}.diag-kpis dd{font-size:21px;font-weight:650;margin:2px 0}.diag-table{overflow:auto;max-height:23rem}.diag-table table{border-collapse:collapse;width:100%;text-align:left}.diag-table th,.diag-table td{padding:5px 10px;border-bottom:1px solid rgba(127,127,127,.3);white-space:nowrap}a{color:inherit;text-decoration:underline}.diag-signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.diag-card{border:1px solid rgba(127,127,127,.32);border-radius:8px;padding:8px 12px;min-width:0}.diag-card h3{margin:0 0 8px!important}.diag-card p{font-size:12px;opacity:.86}.diag-distribution,.diag-weekly{margin:0;padding:0;list-style:none}.diag-distribution li{display:grid;grid-template-columns:3rem 1fr 2rem;align-items:center;gap:8px;margin:6px 0}.diag-track{height:8px;background:rgba(127,127,127,.17);border-radius:6px;overflow:hidden}.diag-track span{display:block;height:100%;background:#5794f2}.diag-weekly{display:flex;align-items:end;gap:5px;overflow:auto;min-height:110px}.diag-weekly li{min-width:30px;flex:1;display:grid;justify-items:center;align-content:end;font-size:10px}.diag-week-bar{min-height:1px;width:min(78%,28px);display:flex;flex-direction:column;justify-content:end;overflow:hidden;border-radius:3px 3px 0 0}.diag-first{background:#386894}.diag-repeat{background:#ff9830}.diag-weekly strong{font-size:11px}@media(max-width:850px){.diag-signals{grid-template-columns:1fr}} .diag-trend-legend{display:flex;gap:4px 14px;flex-wrap:wrap;list-style:none;padding:0;margin:3px 0 6px;font-size:12px}.diag-trend-legend li{display:flex;gap:6px;align-items:center}.diag-swatch{display:inline-block;width:11px;height:11px;border-radius:2px;flex:none} .diag-weekly-drilldown{min-width:0;border:1px solid rgba(127,127,127,.32);border-radius:8px;align-self:start}.diag-weekly-drilldown summary{font-weight:650;cursor:pointer;padding:9px 12px}.diag-weekly-drilldown summary:focus-visible{outline:2px solid currentColor;outline-offset:2px}.diag-weekly-drilldown .diag-card{border:0;border-top:1px solid rgba(127,127,127,.26);border-radius:0} .diag-sprint{margin-top:14px}.diag-sprint-table{max-height:20rem}.diag-sprint-table td .diag-track{display:inline-block;width:4rem;margin-right:6px;vertical-align:middle}.diag-sprint-table th[scope=\"row\"]{font-weight:600}.diag-sprint p{font-size:13px;opacity:.85} .diag-trend-bars{padding:0;list-style:none}.diag-trend-bars li{display:grid;grid-template-columns:8rem minmax(4rem,1fr) minmax(10rem,16rem);gap:10px;align-items:center;margin:4px 0}",
+        "html": "<div data-diagnostics></div>",
+        "onInit": "",
+        "onRender": "function diagnosticSignals(items){\n const buckets=[0,0,0,0], weeks=new Map();\n let multi=0, extras=0, largest=null;\n for(const item of items){\n  const n=item.prs.size;\n  if(!n)continue;\n  buckets[Math.min(n,4)-1]++;\n  if(n>1){multi++;extras+=n-1;}\n  if(!largest||n>largest.prs.size)largest=item;\n  const dated=[...item.prs.values()].filter(p=>Number.isFinite(p.merged)&&p.merged>0).sort((a,b)=>a.merged-b.merged);\n  for(const [i,p] of dated.entries()){\n   const d=new Date(p.merged*1000);if(!Number.isFinite(d.getTime()))continue;\n   d.setUTCHours(0,0,0,0);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);\n   const k=d.toISOString().slice(0,10),w=weeks.get(k)??{week:k,total:0,repeat:0};\n   w.total++;if(i>0)w.repeat++;weeks.set(k,w);\n  }\n }\n return {buckets,weeks:[...weeks.values()].sort((a,b)=>a.week.localeCompare(b.week)),multi,extras,largest};\n}\nfunction drawSignals(root,items,el,href,self){\n const signal=diagnosticSignals(items),n=signal.buckets.reduce((a,b)=>a+b,0);\n if(!n)return;\n const lane=el(\"div\");lane.className=\"diag-signals\";\n const dist=el(\"section\");dist.className=\"diag-card\";dist.append(el(\"h3\",\"How many PRs did each item have?\"));\n const bl=el(\"ul\");bl.className=\"diag-distribution\";\n for(const [i,v] of signal.buckets.entries()){\n  const li=el(\"li\"),label=el(\"span\",[\"1 PR\",\"2 PRs\",\"3 PRs\",\"4+ PRs\"][i]),track=el(\"span\"),fill=el(\"span\");\n  track.className=\"diag-track\";fill.style.width=(100*v/n)+\"%\";track.setAttribute(\"aria-hidden\",\"true\");track.append(fill);\n  li.append(label,track,el(\"strong\",String(v)));bl.append(li);\n }\n dist.append(bl,el(\"p\",`${signal.multi} of ${n} observed work items had multiple PRs (${Math.round(100*signal.multi/n)}%).`));\n if(signal.largest&&signal.largest.prs.size>1){const note=el(\"p\");note.append(document.createTextNode(\"Most linked PRs: \"),href(\"work item \"+signal.largest.id,self(signal.largest.id)),document.createTextNode(\" · \"+signal.largest.prs.size+\" PRs.\"));dist.append(note);}\n const trend=el(\"section\");trend.className=\"diag-card\";trend.append(el(\"h3\",\"When did additional PRs merge?\"));\n const observed=signal.weeks.slice(-12),max=Math.max(1,...observed.map(w=>w.total));\n if(observed.length){\n  const weeks=el(\"ul\");weeks.className=\"diag-weekly\";\n  for(const w of observed){\n   const li=el(\"li\"),col=el(\"div\"),segment=el(\"span\"),rest=el(\"span\"),label=el(\"span\",w.week.slice(5));\n   col.className=\"diag-week-bar\";col.style.height=(84*w.total/max)+\"px\";col.setAttribute(\"aria-hidden\",\"true\");\n   segment.className=\"diag-repeat\";segment.style.flex=String(w.repeat);rest.className=\"diag-first\";rest.style.flex=String(w.total-w.repeat);col.append(rest,segment);\n   li.title=`Week of ${w.week}: ${w.repeat} additional of ${w.total} observed PR links`;li.append(el(\"strong\",String(w.repeat)),col,label);weeks.append(li);\n  }\n  const legend=el(\"ul\");legend.className=\"diag-trend-legend\";legend.setAttribute(\"aria-label\",\"Bar colors\");\n  for(const [color,label] of [[\"diag-first\",\"First observed PR\"],[\"diag-repeat\",\"Additional observed PRs\"]]){\n   const entry=el(\"li\"),swatch=el(\"span\");swatch.className=\"diag-swatch \"+color;swatch.setAttribute(\"aria-hidden\",\"true\");entry.append(swatch,el(\"span\",label));legend.append(entry);\n  }\n  trend.append(legend,weeks,el(\"p\",\"The number above each bar counts only additional PRs merged that week (UTC). The full bar includes both first and additional PRs. Up to 12 observed weeks.\"));\n }else trend.append(el(\"p\",\"No dated PR merges were returned.\"));\n trend.append(el(\"p\",\"The first observed PR is scoped to the selected date range. Earlier PRs may be outside it.\"));\n const weekly=el(\"details\");weekly.className=\"diag-weekly-drilldown\";\n const summary=el(\"summary\",\"Weekly PR activity\");weekly.append(summary,trend);\n lane.append(dist,weekly);root.append(lane);\n}\nfunction cohortModel(calendar, links, opts){\n const toMs=v=>{\n  if(v==null||v===\"\")return NaN;\n  if(typeof v===\"number\"||/^\\d+(?:\\.\\d+)?$/.test(String(v))){\n   const n=Number(v);return Math.abs(n)<1e11?n*1000:n;\n  }\n  return Date.parse(v);\n };\n const key=(a,path)=>JSON.stringify([a.Organization,a.Project,a.Team,path]);\n const seen=new Set(),cal=[];\n for(const a of calendar){\n  const k=key(a,a.IterationPath),start=toMs(a.Start),finish=toMs(a.Finish);\n  if(!a.IterationPath||seen.has(k)||!Number.isFinite(start)||!Number.isFinite(finish)||finish<start)continue;\n  seen.add(k);cal.push({...a,key:k,start,finish});\n }\n cal.sort((a,b)=>a.start-b.start||a.finish-b.finish);\n const next=new Map(), latest=new Map();\n for(const a of cal){\n  const scope=key(a,\"\");\n  const prior=latest.get(scope);\n  if(prior&&a.start>prior.start)next.set(prior.key,a);\n  latest.set(scope,a);\n }\n const per=new Map();\n for(const r of links){\n  if(Number(r.HistoryAvailable)!==1||!r.InitialIterationPath)continue;\n  const k=key(r,r.InitialIterationPath);\n  if(!per.has(k))per.set(k,[]);\n  per.get(k).push(r);\n }\n const views=[];\n for(const a of cal){\n  if((Number.isFinite(opts.from)&&a.finish<opts.from)||(Number.isFinite(opts.to)&&a.finish>=opts.to))continue;\n  const successor=next.get(a.key);\n  const close=successor?.finish;\n  const state=!successor?\"Calendar missing\":close>opts.now?\"Still collecting\":\"Complete\";\n  const evidence=successor?(per.get(a.key)??[]).filter(r=>{const t=toMs(r.Merged);return t>=a.start&&t<=Math.min(close,opts.now);}):[];\n  const items=buildDiagnostics(evidence).items;\n  const observed=items.filter(w=>w.prs.size>0);\n  views.push({...a,successor,close,state,n:observed.length,multi:observed.filter(w=>w.prs.size>1).length,evidence});\n }\n return views.sort((a,b)=>b.finish-a.finish);\n}\nfunction cohortUI(root,cohorts,capped,calendarCapped,unassigned,href,self,el){\n const section=el(\"section\");section.append(el(\"h3\",\"Multiple PRs by recorded initial sprint\"));\n section.append(el(\"p\",\"Share of observed work items with multiple PRs through the end of the following sprint. Compare completed follow-up windows.\"));\n if(unassigned)section.append(el(\"p\",unassigned+\" observed items lack a recorded initial sprint.\"));\n if(capped||calendarCapped){section.append(el(\"p\",\"Result limit reached. Sprint rates are withheld.\"));root.append(section);return;}\n const list=el(\"ul\");list.className=\"diag-trend-bars\";\n for(const sprint of cohorts.slice(0,12)){\n  const li=el(\"li\"),label=sprint.Sprint||sprint.IterationPath,percent=sprint.n?100*sprint.multi/sprint.n:null;\n  li.append(sprint.successor?href(label,self(\"\",sprint.IterationPath,sprint.start,sprint.close)):el(\"strong\",label));\n  const track=el(\"span\");track.className=\"diag-track\";const fill=el(\"span\");fill.style.width=(percent??0)+\"%\";track.setAttribute(\"aria-hidden\",\"true\");track.append(fill);\n  li.append(track,el(\"span\",(percent===null?\"Unavailable\":sprint.multi+\" of \"+sprint.n+\" (\"+Math.round(percent)+\"%)\")+\" · \"+sprint.state));list.append(li);\n }\n if(!cohorts.length)section.append(el(\"p\",\"No sprint cohorts in the current selection.\"));\n section.append(list);root.append(section);\n}\nfunction buildDiagnostics(rows){\n const groups=new Map();\n let unresolved=0;\n const validId=s=>/^[1-9]\\d*$/.test(s);\n for(const row of rows){\n  const wid=String(row.WorkItemId??\"\").trim(),prId=String(row.PullRequestId??\"\").trim(),repo=String(row.Repository??\"\").trim();\n  if(!validId(wid)){unresolved++;continue;}\n  const groupKey=JSON.stringify([row.Organization,row.Project,wid]);\n  const w=groups.get(groupKey)??{id:wid,org:row.Organization,project:row.Project,prs:new Map(),uncertain:0,type:\"\",latest:0};\n  const merged=Number(row.Merged)||0;\n  if(merged>=w.latest){w.latest=merged;w.type=row.WorkItemType||w.type;}\n  if(!validId(prId)||!repo){w.uncertain++;unresolved++;}\n  else{\n   const key=JSON.stringify([repo.toLowerCase(),prId]), old=w.prs.get(key);\n   if(!old||merged>old.merged)w.prs.set(key,{repo,id:prId,merged});\n  }\n  groups.set(groupKey,w);\n }\n return {items:[...groups.values()].sort((a,b)=>b.prs.size-a.prs.size||b.latest-a.latest||a.id.localeCompare(b.id,\"en\",{numeric:true})),unresolved};\n}\n(function renderDiagnostics(){\n const root=htmlNode.querySelector(\"[data-diagnostics]\");\n const here=new URL(window.location.href);\n const el=(tag,val)=>{const n=document.createElement(tag);if(val!==undefined)n.textContent=val;return n};\n const href=(title,url,newTab=false)=>{const a=el(\"a\",title);a.href=url;if(newTab){a.target=\"_blank\";a.rel=\"noopener noreferrer\";}return a;};\n const dashboard=(id,slug)=>here.pathname.replace(/\\/d\\/[^/]+(?:\\/[^/]*)?\\/?$/,\"/d/\"+id+\"/\"+slug);\n const self=(wid,cohort,start,end)=>{const p=new URLSearchParams(here.search);if(wid)p.set(\"var-WorkItem\",wid);else p.delete(\"var-WorkItem\");if(cohort!==undefined){if(cohort){p.set(\"var-CohortSprint\",cohort);p.set(\"var-CohortStart\",String(Math.floor(start/1000)));p.set(\"var-CohortEnd\",String(Math.floor(Math.min(end,Date.now())/1000)));}else for(const k of [\"var-CohortSprint\",\"var-CohortStart\",\"var-CohortEnd\"])p.delete(k);}return here.pathname+\"?\"+p;};\n const selected=here.searchParams.get(\"var-WorkItem\");\n const cohortPath=here.searchParams.get(\"var-CohortSprint\");\n const teamBack=new URLSearchParams(here.search);teamBack.delete(\"var-WorkItem\");teamBack.delete(\"var-CohortSprint\");teamBack.delete(\"var-CohortStart\");teamBack.delete(\"var-CohortEnd\");\n root.replaceChildren();\n const toolbar=el(\"div\");toolbar.className=\"diag-nav\";\n toolbar.append(href(\"← Team progress\",dashboard(\"cmf-ado-team-progress\",\"team-progress\")+\"?\"+teamBack));\n if(selected)toolbar.append(href(\"← Multiple PRs per work item\",self(\"\")));\n if(cohortPath)toolbar.append(href(\"← All work items\",self(\"\",\"\")));\n root.append(toolbar);\n if([\"Loading\",\"Streaming\",\"NotStarted\"].includes(data.state)){const p=el(\"p\",\"Loading PR links…\");p.setAttribute(\"role\",\"status\");root.append(p);return;}\n if(data.state===\"Error\"||data.error||data.errors?.length){const p=el(\"p\",\"Could not load PR links. See Inspect → Query.\");p.setAttribute(\"role\",\"alert\");root.append(p);return;}\n const readRows=id=>data.series.filter(f=>f.refId===id||f.name===id).flatMap(f=>Array.from({length:f.length},(_,i)=>Object.fromEntries(f.fields.map(k=>[k.name,typeof k.values?.get===\"function\"?k.values.get(i):k.values?.[i]]))));\n const baseRows=readRows(\"MergedPRLinks\"), calendarRows=readRows(\"CohortCalendar\"), cohortRows=readRows(\"CohortPRLinks\");\n const cutoff=Date.now();\n function bound(key,fallback){\n  const supplied=data.timeRange?.[key]?.valueOf();\n  if(typeof supplied===\"number\"&&Number.isFinite(supplied))return supplied;\n  const raw=here.searchParams.get(key);\n  if(raw&&/^\\d+$/.test(raw))return Number(raw);\n  if(raw===\"now\")return cutoff;\n  const rel=raw?.match(/^now-(\\d+)([dwhyM])$/);\n  if(rel){const d=new Date(cutoff),n=Number(rel[1]);if(rel[2]===\"d\"||rel[2]===\"w\")d.setUTCDate(d.getUTCDate()-n*(rel[2]===\"w\"?7:1));else if(rel[2]===\"h\")d.setUTCHours(d.getUTCHours()-n);else if(rel[2]===\"M\")d.setUTCMonth(d.getUTCMonth()-n);else d.setUTCFullYear(d.getUTCFullYear()-n);return d.getTime();}\n  const parsed=raw?Date.parse(raw):NaN;return Number.isFinite(parsed)?parsed:fallback;\n }\n const cohortCapped=cohortRows.length>=20000,calendarCapped=calendarRows.length>=500;\n const cohorts=cohortModel(calendarRows,cohortRows,{from:bound(\"from\",cutoff-90*86400000),to:bound(\"to\",cutoff),now:cutoff});\n const currentCohort=cohortPath&&cohorts.find(x=>x.IterationPath===cohortPath);\n if(cohortPath&&(!currentCohort||!currentCohort.successor||cohortCapped||calendarCapped)){root.append(el(\"p\",\"This sprint cohort is unavailable in the current selection.\"));return;}\n const rows=currentCohort?currentCohort.evidence:baseRows;\n const coverage=new Map();\n for(const r of baseRows){const id=String(r.WorkItemId??\"\");if(!/^[1-9]\\d*$/.test(id))continue;const k=JSON.stringify([r.Organization,r.Project,id]);coverage.set(k,Boolean(coverage.get(k)||Number(r.HistoryAvailable)===1&&r.InitialIterationPath));}\n const lacking=[...coverage.values()].filter(x=>!x).length;\n const {items,unresolved}=buildDiagnostics(rows);\n if(rows.length>=20000)root.append(el(\"p\",\"Result limit reached. The counts below are partial. Narrow the date range for a complete comparison.\"));\n const description=el(\"p\",currentCohort?((currentCohort.Sprint||currentCohort.IterationPath)+\": observed PR links through \"+new Date(currentCohort.close).toISOString().slice(0,10)+\" · \"+currentCohort.state+\". Each repository and PR ID counts once per work item.\"):\"PRs merged in the selected date range. Each distinct repository and PR ID counts once per work item. Multiple PRs are an investigation signal.\");\n description.className=\"diag-note\";root.append(description);\n if(unresolved)root.append(el(\"p\",`${unresolved} returned link records lack a work item, repository, or valid PR ID. Those records are excluded from PR counts.`));\n if(!items.length){root.append(el(\"p\",\"No observed work-item links in this selection.\"));if(!cohortPath)cohortUI(root,cohorts,cohortCapped,calendarCapped,lacking,href,self,el);return;}\n const fmt=n=>n?new Date(n*1000).toISOString().slice(0,10):\"Unavailable\";\n if(selected)return;\n if(!cohortPath)cohortUI(root,cohorts,cohortCapped,calendarCapped,lacking,href,self,el);\n drawSignals(root,items,el,href,self);\n})();",
+        "centerAlignContent": false,
+        "add100Percentage": false,
+        "SVGBaseFix": true,
+        "rootCSS": ""
+      }
+    },
+    {
+      "id": 5,
+      "title": "PR mix by sprint",
+      "description": "Distinct PRs per linked work-item type in the merge sprint. One PR can appear in more than one type. Unclassified types are available in the evidence table.",
+      "type": "barchart",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "PRMix",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "usePost": true,
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds} and PullRequestId ne '' and Repository ne '' and MergedSprintPath ne '' and ('__all' in (${MixSprint:singlequote}) or MergedSprintPath in (${MixSprint:singlequote})) and WorkItemType ne '')/groupby((MergedSprintPath,WorkItemType),aggregate(PullRequestId with countdistinct as PRs,MergedSprintFinish with max as SprintFinish))&$orderby=SprintFinish asc&$top=20000"
+        }
+      ],
+      "options": {
+        "orientation": "vertical",
+        "showValue": "auto",
+        "stacking": "none",
+        "groupWidth": 0.72,
+        "barWidth": 0.85,
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "xField": "SprintLabel\\WorkItemType"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "noValue": "Unavailable",
+          "links": [
+            {
+              "title": "See PRs for this work-item type",
+              "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Team=${Team:percentencode}&${MixSprint:queryparam}&var-MixWIType=${__field.name:percentencode}&var-MixLate=0&viewPanel=panel-7",
+              "targetBlank": false
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "MergedSprintPath",
+            "format": "regexp",
+            "regExp": "/(?<SprintLabel>[^\\\\]+)$/",
+            "replace": false
+          }
+        },
+        {
+          "id": "groupingToMatrix",
+          "options": {
+            "columnField": "WorkItemType",
+            "rowField": "SprintLabel",
+            "valueField": "PRs",
+            "emptyValue": "null"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Late merges by sprint",
+      "description": "Distinct PRs flagged as merged in the last two days of the merge sprint. Only sprints with a recorded late merge appear.",
+      "type": "barchart",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 13,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "LateMerges",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "usePost": true,
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds} and PullRequestId ne '' and Repository ne '' and MergedSprintPath ne '' and ('__all' in (${MixSprint:singlequote}) or MergedSprintPath in (${MixSprint:singlequote})) and MergedInLastTwoDays eq 1)/groupby((MergedSprintPath),aggregate(PullRequestId with countdistinct as LatePRs,MergedSprintFinish with max as SprintFinish))&$orderby=SprintFinish asc&$top=20000"
+        }
+      ],
+      "options": {
+        "orientation": "vertical",
+        "showValue": "auto",
+        "stacking": "none",
+        "groupWidth": 0.72,
+        "barWidth": 0.85,
+        "tooltip": {
+          "mode": "multi"
+        },
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "xField": "SprintLabel"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "noValue": "Unavailable"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "LatePRs"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Late PRs"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
+                }
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "See late PRs",
+                    "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Team=${Team:percentencode}&${MixSprint:queryparam}&var-MixWIType=&var-MixLate=1&viewPanel=panel-7",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "MergedSprintPath",
+            "format": "regexp",
+            "regExp": "/(?<SprintLabel>[^\\\\]+)$/",
+            "replace": false
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "SprintLabel",
+                "LatePRs"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "PR mix evidence",
+      "description": "Up to 500 linked PR and work-item records. The same PR may appear for several items. Select a PR to open its milestones and runs in PR Flow.",
+      "type": "table",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "PRMixEvidence",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "usePost": true,
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds} and PullRequestId ne '' and Repository ne '' and MergedSprintPath ne '' and ('__all' in (${MixSprint:singlequote}) or MergedSprintPath in (${MixSprint:singlequote})) and ('' in (${MixWIType:singlequote}) or WorkItemType in (${MixWIType:singlequote})) and ('0' in (${MixLate:singlequote}) or MergedInLastTwoDays eq 1))/groupby((MergedSprintPath,Merged,PullRequestId,Repository,WorkItemId,WorkItemType,MergedInLastTwoDays))&$orderby=Merged desc&$top=500"
+        }
+      ],
+      "options": {},
+      "transformations": [
+        {
+          "id": "extractFields",
+          "options": {
+            "source": "MergedSprintPath",
+            "format": "regexp",
+            "regExp": "/(?<SprintLabel>[^\\\\]+)$/",
+            "replace": false
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "SprintLabel",
+                "Merged",
+                "PullRequestId",
+                "Repository",
+                "WorkItemType",
+                "WorkItemId",
+                "MergedInLastTwoDays"
+              ]
+            }
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Merged",
+                "destinationType": "time",
+                "dateFormat": "X"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "SprintLabel": 0,
+              "Merged": 1,
+              "PullRequestId": 2,
+              "Repository": 3,
+              "WorkItemType": 4,
+              "WorkItemId": 5,
+              "MergedInLastTwoDays": 6
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SprintLabel"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Sprint"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PullRequestId"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PR"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open in PR Flow",
+                    "url": "/Grafana/d/cmf-ado-pr-flow/pr-flow?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Team=${Team:percentencode}&var-Repository=${__data.fields[\"Repository\"]:percentencode}&var-PRRepository=${__data.fields[\"Repository\"]:percentencode}&var-PR=${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WorkItemType"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Linked WI type"
+              },
+              {
+                "id": "noValue",
+                "value": "Unclassified"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WorkItemId"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Linked WI"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Merged"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "MergedInLastTwoDays"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Late merge"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "—",
+                        "index": 0
+                      },
+                      "1": {
+                        "text": "Late",
+                        "index": 1,
+                        "color": "orange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "title": "Linked pull requests",
+      "type": "table",
+      "description": "Select a work item above to see its linked PRs.",
+      "gridPos": {
+        "x": 0,
+        "y": 31,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "targets": [
+        {
+          "refId": "LinkedPRs",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and (('' in (${CohortSprint:singlequote}) and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds}) or (InitialIterationPath in (${CohortSprint:singlequote}) and HistoryAvailable eq 1 and Merged ge ${CohortStart:csv} and Merged le ${CohortEnd:csv})) and WorkItemId ne '' and PullRequestId ne '' and Repository ne '' and WorkItemId in (${WorkItem:singlequote})&$select=Organization,Project,WorkItemId,Repository,PullRequestId,Merged&$orderby=Merged asc&$top=500"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "PullRequestId",
+                "Repository",
+                "Merged",
+                "Organization",
+                "Project",
+                "WorkItemId"
+              ]
+            }
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Merged",
+                "destinationType": "time",
+                "dateFormat": "X"
+              }
+            ]
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Organization": {
+                "operation": "groupby"
+              },
+              "Project": {
+                "operation": "groupby"
+              },
+              "WorkItemId": {
+                "operation": "groupby"
+              },
+              "Repository": {
+                "operation": "groupby"
+              },
+              "PullRequestId": {
+                "operation": "groupby"
+              },
+              "Merged": {
+                "operation": "groupby"
+              }
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "PullRequestId": 0,
+              "Repository": 1,
+              "Merged": 2,
+              "Organization": 3,
+              "Project": 4,
+              "WorkItemId": 5
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "PullRequestId"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "PR"
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open PR in Azure DevOps",
+                    "url": "https://dev.azure.com/${__data.fields[\"Organization\"]:percentencode}/${__data.fields[\"Project\"]:percentencode}/_git/${__data.fields[\"Repository\"]:percentencode}/pullrequest/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Repository"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Repository"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Merged"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Merged"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Organization"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Organization"
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Project"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Project"
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WorkItemId"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Work item"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "title": "Work items with multiple PRs",
+      "type": "row",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 37,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 2,
+          "title": "Work items with multiple pull requests",
+          "type": "table",
+          "description": "Observed merged PRs in the selected window, deduplicated by repository and PR ID. Click a work item to inspect linked PRs.",
+          "gridPos": {
+            "x": 0,
+            "y": 38,
+            "w": 24,
+            "h": 9
+          },
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "targets": [
+            {
+              "refId": "ObservedPRLinks",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+                "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and (('' in (${CohortSprint:singlequote}) and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds}) or (InitialIterationPath in (${CohortSprint:singlequote}) and HistoryAvailable eq 1 and Merged ge ${CohortStart:csv} and Merged le ${CohortEnd:csv})) and WorkItemId ne '' and PullRequestId ne '' and Repository ne ''&$select=WorkItemId,Repository,PullRequestId,Merged&$orderby=Merged desc&$top=20000"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "WorkItemId",
+                    "Repository",
+                    "PullRequestId",
+                    "Merged"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "WorkItemId": {
+                    "operation": "groupby"
+                  },
+                  "Repository": {
+                    "operation": "groupby"
+                  },
+                  "PullRequestId": {
+                    "operation": "groupby"
+                  },
+                  "Merged": {
+                    "operation": "aggregate",
+                    "aggregations": [
+                      "max"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "WorkItemId": {
+                    "operation": "groupby"
+                  },
+                  "PullRequestId": {
+                    "operation": "aggregate",
+                    "aggregations": [
+                      "count"
+                    ]
+                  },
+                  "Merged (max)": {
+                    "operation": "aggregate",
+                    "aggregations": [
+                      "max"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "filterByValue",
+              "options": {
+                "filters": [
+                  {
+                    "config": {
+                      "id": "greater",
+                      "options": {
+                        "value": 1
+                      }
+                    },
+                    "fieldName": "PullRequestId (count)"
+                  }
+                ],
+                "match": "all",
+                "type": "include"
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "PullRequestId (count)",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "Merged (max) (max)",
+                    "destinationType": "time",
+                    "dateFormat": "X"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "WorkItemId": 0,
+                  "PullRequestId (count)": 1,
+                  "Merged (max) (max)": 2
+                },
+                "renameByName": {}
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "WorkItemId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Work item"
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Inspect linked PRs",
+                        "url": "/Grafana/d/cmf-ado-team-delivery-diagnostics/team-delivery-diagnostics?orgId=${__org}&from=${__from}&to=${__to}&${Organization:queryparam}&${Project:queryparam}&${Team:queryparam}&${CohortSprint:queryparam}&${CohortStart:queryparam}&${CohortEnd:queryparam}&var-WorkItem=${__value.raw}",
+                        "targetBlank": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Repository"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Repository"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PullRequestId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "PR"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Merged"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Merged"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PullRequestId (count)"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Distinct PRs"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Merged (max) (max)"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Latest merge"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {}
+        }
+      ]
+    }
+  ]
+}

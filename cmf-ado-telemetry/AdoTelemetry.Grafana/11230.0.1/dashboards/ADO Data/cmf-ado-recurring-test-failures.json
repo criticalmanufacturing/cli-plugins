@@ -1,0 +1,1164 @@
+{
+  "id": null,
+  "uid": "cmf-ado-recurring-test-failures",
+  "title": "Recurring test failures",
+  "description": "Test failure trends, recurring failures by build, and links to run and retry evidence.",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "ado-telemetry",
+    "tests"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "refresh": "",
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "Organization",
+        "label": "Organization (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "'__select_scope__'",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "definition": "ADOTelemetry.ADOTestRunsTyped?$apply=filter(Organization ne '')/groupby((Organization))&$select=Organization&$orderby=Organization",
+        "description": "Choose a value to load data. All is the unselected state.",
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOTestRunsTyped?$apply=filter(Organization ne '')/groupby((Organization))&$select=Organization&$orderby=Organization"
+        }
+      },
+      {
+        "name": "Project",
+        "label": "Project (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "'__select_scope__'",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "definition": "ADOTelemetry.ADOTestRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project ne '')/groupby((Project))&$select=Project&$orderby=Project",
+        "description": "Choose a value to load data. All is the unselected state.",
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOTestRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project ne '')/groupby((Project))&$select=Project&$orderby=Project"
+        }
+      },
+      {
+        "name": "Pipeline",
+        "label": "Pipeline",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "definition": "ADOTelemetry.ADOTestRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pipeline ne '')/groupby((Pipeline))&$select=Pipeline&$orderby=Pipeline",
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOTestRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pipeline ne '')/groupby((Pipeline))&$select=Pipeline&$orderby=Pipeline"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "'__all'",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false
+      },
+      {
+        "name": "Environment",
+        "label": "Environment",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "definition": "ADOTelemetry.ADOTestRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pipeline:singlequote}) or Pipeline in (${Pipeline:singlequote})) and Environment ne '')/groupby((Environment))&$select=Environment&$orderby=Environment",
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOTestRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pipeline:singlequote}) or Pipeline in (${Pipeline:singlequote})) and Environment ne '')/groupby((Environment))&$select=Environment&$orderby=Environment"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "'__all'",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false
+      },
+      {
+        "name": "Test",
+        "label": "Test (select to see failures)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "definition": "ADOTelemetry.ADOTestFailuresTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pipeline:singlequote}) or Pipeline in (${Pipeline:singlequote})) and ('__all' in (${Environment:singlequote}) or Environment in (${Environment:singlequote})) and FailedAt ge ${__from:date:iso} and FailedAt lt ${__to:date:iso} and Test ne '' and BuildId gt 0)/groupby((Test))&$select=Test&$orderby=Test",
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOTestFailuresTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pipeline:singlequote}) or Pipeline in (${Pipeline:singlequote})) and ('__all' in (${Environment:singlequote}) or Environment in (${Environment:singlequote})) and FailedAt ge ${__from:date:iso} and FailedAt lt ${__to:date:iso} and Test ne '' and BuildId gt 0)/groupby((Test))&$select=Test&$orderby=Test"
+        },
+        "refresh": 2,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "'__select_test__'",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "description": "Choose a test to display failure occurrences in the current pipeline and environment filters. All means no test is selected."
+      },
+      {
+        "name": "Run",
+        "label": "Build (show retries and test runs)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "definition": "ADOTelemetry.ADOTestFailuresTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pipeline:singlequote}) or Pipeline in (${Pipeline:singlequote})) and ('__all' in (${Environment:singlequote}) or Environment in (${Environment:singlequote})) and Test in (${Test:singlequote}) and FailedAt ge ${__from:date:iso} and FailedAt lt ${__to:date:iso} and BuildId gt 0)/groupby((BuildId))&$select=BuildId&$orderby=BuildId desc",
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOTestFailuresTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pipeline:singlequote}) or Pipeline in (${Pipeline:singlequote})) and ('__all' in (${Environment:singlequote}) or Environment in (${Environment:singlequote})) and Test in (${Test:singlequote}) and FailedAt ge ${__from:date:iso} and FailedAt lt ${__to:date:iso} and BuildId gt 0)/groupby((BuildId))&$select=BuildId&$orderby=BuildId desc"
+        },
+        "refresh": 2,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "0",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "description": "Select a failed build to populate the evidence panels below. All means no build is selected."
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Back to test cockpit",
+      "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&${Pipeline:queryparam}&${Environment:queryparam}&var-Test=$__all&var-Run=$__all",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Daily test failures and failure rate",
+      "description": "Failed test results and failed ÷ (passed + failed) from finished test runs, grouped by UTC day. Not-executed and unclassified outcomes are excluded from the denominator. Up to 20,000 recent test runs.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "ObservedTestRuns",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "usePost": true,
+          "entityType": "UserDefined.ADOTelemetry.ADOTestRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOTestRunsTyped",
+            "name": "ADOTelemetry.ADOTestRunsTyped"
+          },
+          "oDataQueryString": "ADOTelemetry.ADOTestRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pipeline:singlequote}) or Pipeline in (${Pipeline:singlequote})) and ('__all' in (${Environment:singlequote}) or Environment in (${Environment:singlequote})) and FinishedAt ge ${__from:date:iso} and FinishedAt lt ${__to:date:iso} and PassedTests ne null and FailedTests ne null&$select=TestRunId,FinishedAt,PassedTests,FailedTests&$orderby=FinishedAt desc&$top=20000"
+        }
+      ],
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Failed tests",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.72,
+            "drawStyle": "bars",
+            "fillOpacity": 65,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 0,
+            "pointSize": 6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "test"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FailedTests (max) (sum)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Failed tests"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2495c"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Failure rate"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ffb357"
+                }
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Failure rate"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "FinishedAt",
+                "destinationType": "time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "FinishedAt",
+                "destinationType": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "DayIndex",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "FinishedAt"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "fixed": "86400000"
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "UtcDayIndex",
+            "mode": "unary",
+            "replaceFields": false,
+            "unary": {
+              "fieldName": "DayIndex",
+              "operator": "floor"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Day",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "UtcDayIndex"
+                }
+              },
+              "operator": "*",
+              "right": {
+                "fixed": "86400"
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "PassedTests",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "FailedTests",
+                "destinationType": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Day": {
+                "operation": "groupby"
+              },
+              "TestRunId": {
+                "operation": "groupby"
+              },
+              "PassedTests": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "max"
+                ]
+              },
+              "FailedTests": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "max"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Day": {
+                "operation": "groupby"
+              },
+              "PassedTests (max)": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              },
+              "FailedTests (max)": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Pass or fail results",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "PassedTests (max) (sum)"
+                }
+              },
+              "operator": "+",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "FailedTests (max) (sum)"
+                }
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Failure rate",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "FailedTests (max) (sum)"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Pass or fail results"
+                }
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Day",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Day",
+                "destinationType": "time",
+                "dateFormat": "X"
+              }
+            ]
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Day",
+                "FailedTests (max) (sum)",
+                "Failure rate"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Tests failing in multiple builds",
+      "description": "Distinct failed builds in the selected range, grouped by test, pipeline and environment. The recorded streak can begin before the selected range. Select a test to open failure occurrences.",
+      "type": "table",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 9,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "RepeatedTests",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "usePost": true,
+          "entityType": "UserDefined.ADOTelemetry.ADOTestFailuresTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOTestFailuresTyped",
+            "name": "ADOTelemetry.ADOTestFailuresTyped"
+          },
+          "oDataQueryString": "ADOTelemetry.ADOTestFailuresTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pipeline:singlequote}) or Pipeline in (${Pipeline:singlequote})) and ('__all' in (${Environment:singlequote}) or Environment in (${Environment:singlequote})) and FailedAt ge ${__from:date:iso} and FailedAt lt ${__to:date:iso} and Test ne '' and BuildId gt 0)/groupby((Test,Pipeline,Environment),aggregate(BuildId with countdistinct as FailedBuilds,FailedAt with max as LatestFailure,FailingDays with max as FailingDays))&$top=20000"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "fieldName": "FailedBuilds",
+                "config": {
+                  "id": "greater",
+                  "options": {
+                    "value": 1
+                  }
+                }
+              }
+            ],
+            "type": "include",
+            "match": "all"
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "FailedBuilds",
+                "desc": true
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Test": 0,
+              "FailedBuilds": 1,
+              "LatestFailure": 2,
+              "FailingDays": 3,
+              "Pipeline": 4,
+              "Environment": 5
+            }
+          }
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Test"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "See failure occurrences",
+                    "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&${Pipeline:queryparam}&${Environment:queryparam}&var-Test=${__data.fields[\"Test\"]:percentencode}&var-Run=$__all",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FailedBuilds"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Failed builds"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "LatestFailure"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Latest failure"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FailingDays"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Longest recorded streak (days)"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 3,
+      "title": "Test, run, and retry evidence",
+      "type": "row",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 4,
+      "title": "Failure occurrences for selected test",
+      "description": "Click a build ID to show its test runs and repeated steps below, or use the Build selector.",
+      "type": "table",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 19,
+        "w": 24,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "TestOccurrences",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "usePost": true,
+          "entityType": "UserDefined.ADOTelemetry.ADOTestFailuresTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOTestFailuresTyped",
+            "name": "ADOTelemetry.ADOTestFailuresTyped"
+          },
+          "oDataQueryString": "ADOTelemetry.ADOTestFailuresTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ('__all' in (${Pipeline:singlequote}) or Pipeline in (${Pipeline:singlequote})) and ('__all' in (${Environment:singlequote}) or Environment in (${Environment:singlequote})) and Test in (${Test:singlequote}) and FailedAt ge ${__from:date:iso} and FailedAt lt ${__to:date:iso}&$select=Organization,Project,Test,Pipeline,Environment,BuildId,TestRunId,FailedAt,FailingSince,FailingDays,Outcome,Error&$orderby=FailedAt desc&$top=500"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "FailedAt": 0,
+              "BuildId": 1,
+              "TestRunId": 2,
+              "Outcome": 3,
+              "Error": 4,
+              "FailingSince": 5,
+              "FailingDays": 6,
+              "Test": 7,
+              "Pipeline": 8,
+              "Environment": 9,
+              "Organization": 10,
+              "Project": 11
+            }
+          }
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FailedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Failed at"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FailingSince"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Failing since"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BuildId"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Build"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show test runs and repeated steps below",
+                    "url": "${__url.path}?orgId=${__org}&from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&${Pipeline:queryparam}&${Environment:queryparam}&var-Test=${Test:percentencode}&var-Run=${__value.raw}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Organization"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Project"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Test"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pipeline"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Environment"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "title": "Repeated steps in selected build",
+      "description": "Pipeline steps recorded with attempt number greater than one. This is build-level retry evidence.",
+      "type": "table",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 29,
+        "w": 24,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "RepeatedSteps",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "usePost": true,
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineStepsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineStepsTyped",
+            "name": "ADOTelemetry.ADOPipelineStepsTyped"
+          },
+          "oDataQueryString": "ADOTelemetry.ADOPipelineStepsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and BuildId in (${Run:csv}) and Attempt gt 1&$select=Stage,StepName,RecordType,Attempt,Result,StartedAt,DurationSeconds&$orderby=StartedAt asc&$top=500"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "Stage": 0,
+              "StepName": 1,
+              "RecordType": 2,
+              "Attempt": 3,
+              "Result": 4,
+              "StartedAt": 5,
+              "DurationSeconds": 6
+            }
+          }
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "StartedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Started"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DurationSeconds"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Duration"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 7,
+      "title": "Test runs in selected build",
+      "description": "Recorded test runs for the selected build. Multiple test runs can be separate executions. Open the build link for Pipeline investigation.",
+      "type": "table",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "TestRunsInBuild",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "usePost": true,
+          "entityType": "UserDefined.ADOTelemetry.ADOTestRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOTestRunsTyped",
+            "name": "ADOTelemetry.ADOTestRunsTyped"
+          },
+          "oDataQueryString": "ADOTelemetry.ADOTestRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and BuildId in (${Run:csv})&$select=Organization,Project,BuildId,TestRunId,TestRun,State,PassedTests,FailedTests,NotExecuted,FinishedAt&$orderby=FinishedAt desc&$top=500"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "TestRunId": 1,
+              "TestRun": 2,
+              "State": 3,
+              "PassedTests": 4,
+              "FailedTests": 5,
+              "NotExecuted": 6,
+              "FinishedAt": 7,
+              "BuildId": 0
+            }
+          }
+        }
+      ],
+      "options": {},
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BuildId"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Build"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Open Pipeline investigation",
+                    "url": "/Grafana/d/cmf-ado-pipeline-investigation/pipeline-investigation?orgId=${__org}&from=${__from}&to=${__to}&var-Organization=${__data.fields[\"Organization\"]:percentencode}&var-Project=${__data.fields[\"Project\"]:percentencode}&var-RunOrganization=${__data.fields[\"Organization\"]:percentencode}&var-RunProject=${__data.fields[\"Project\"]:percentencode}&var-Run=${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Organization"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Project"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FinishedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Finished"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TestRunId"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Test run ID"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
