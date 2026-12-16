@@ -22,7 +22,7 @@ jobs:
       # Temporary smoke test for PR #113 using the reviewed checker commit.
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.repository == 'criticalmanufacturing/cli-plugins' && github.event.pull_request.number == 113 && 'b5add46ff348086cc8bd8c3a2d621965ef53d6ef' || github.event.repository.default_branch }}
+          ref: ${{ github.repository == 'criticalmanufacturing/cli-plugins' && github.event.pull_request.number == 113 && '8083b87984257dbbd28708b63f1a84f0dba86dc7' || github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
