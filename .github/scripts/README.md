@@ -30,3 +30,5 @@ Include context, a result that a reviewer can verify, and a release milestone wh
 The check prioritizes explicit links, inspects up to 20 unique PR Issue references, and makes up to 20 additional child Issue lookups. The summary warns if a limit is reached.
 
 Run the local tests with `node --test .github/scripts/check-pr-metadata.test.mjs`.
+
+For a live smoke test, open a non-draft PR and inspect the **PR metadata** section in the Actions run summary.
