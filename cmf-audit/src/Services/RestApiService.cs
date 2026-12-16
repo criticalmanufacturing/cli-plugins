@@ -16,16 +16,39 @@ namespace audit.Services
     public class RestApiService : IRestApiService, IDisposable
     {
         private string? _accessToken;
+        private string _refreshToken;
+        private readonly SemaphoreSlim _tokenGate = new(1, 1);
         private HttpClient? _httpClient;
         private ClientConfiguration _clientConfiguration;
 
         /// <summary>Pause between batches. One second by default (a courtesy to the Data Platform); zero posts back to back.</summary>
         public TimeSpan BatchDelay { get; set; } = TimeSpan.FromSeconds(1);
+        public int UploadParallelism { get; set; } = 1;
+        public CancellationToken UploadCancellation { get; set; }
+
+        private static string Total(int value) => value < 0 ? "collecting" : value.ToString();
+        private async Task PostConcurrentAsync<T>(List<T> events, int batchSize, Func<List<T>, int, UploadBatchProgress, Task> send)
+        {
+            batchSize = batchSize > 0 ? batchSize : Math.Max(1, events.Count);
+            var count = events.Count == 0 ? 0 : (events.Count - 1) / batchSize + 1;
+            await Parallel.ForEachAsync(Enumerable.Range(0, count), new ParallelOptions
+            {
+                MaxDegreeOfParallelism = Math.Max(1, UploadParallelism), CancellationToken = UploadCancellation
+            }, async (index, _) =>
+            {
+                var offset = index * batchSize;
+                var batch = events.GetRange(offset, Math.Min(batchSize, events.Count - offset));
+                await send(batch, batch.Count, new UploadBatchProgress(index + 1, count, offset, events.Count, Concurrent: true));
+                if (BatchDelay > TimeSpan.Zero) await Task.Delay(BatchDelay, UploadCancellation);
+            });
+        }
 
         public RestApiService(ClientConfiguration clientConfiguration, HttpClient? httpClient = null)
         {
             this._clientConfiguration = clientConfiguration;
-            this._httpClient = httpClient;
+            this._refreshToken = clientConfiguration.SecurityAccessToken;
+            this._httpClient = httpClient ?? new HttpClient();
+            this._httpClient.BaseAddress = new Uri($"http{(clientConfiguration.useSSL ? "s" : "")}://{clientConfiguration.HostAddress}");
             if (!clientConfiguration.useSSL)
             {
                 Log.Warning("SSL is disabled: the security token and audit data will be sent unencrypted.");
@@ -35,29 +58,69 @@ namespace audit.Services
 
         public async Task<string> AccessTokenAsync()
         {
-            this._httpClient ??= new HttpClient();
-            this._httpClient.BaseAddress = new Uri($"http{(_clientConfiguration.useSSL ? "s" : "")}://{_clientConfiguration.HostAddress}");
+            await _tokenGate.WaitAsync(UploadCancellation);
+            try { return await RefreshTokenCoreAsync(); }
+            finally { _tokenGate.Release(); }
+        }
+
+        private async Task<string> RefreshTokenCoreAsync()
+        {
             var url = $"/SecurityPortal/api/tenant/{Uri.EscapeDataString(_clientConfiguration.ClientTenantName ?? string.Empty)}/oauth2/token";
-
-            var form = new FormUrlEncodedContent(new Dictionary<string, string>
+            for (var attempt = 1; ; attempt++)
             {
-                { "client_id", _clientConfiguration.ClientId },
-                { "grant_type", "refresh_token" },
-                { "refresh_token", _clientConfiguration.SecurityAccessToken }
-            });
+                using var request = new HttpRequestMessage(HttpMethod.Post, url)
+                {
+                    Content = new FormUrlEncodedContent(new Dictionary<string, string>
+                    {
+                        { "client_id", _clientConfiguration.ClientId },
+                        { "grant_type", "refresh_token" },
+                        { "refresh_token", _refreshToken }
+                    })
+                };
+                request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+                using var response = await _httpClient!.SendAsync(request, UploadCancellation);
+                if (attempt < 3 && ((int)response.StatusCode >= 500 || (int)response.StatusCode == 429))
+                {
+                    var delay = response.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(attempt);
+                    delay = TimeSpan.FromSeconds(Math.Clamp(delay.TotalSeconds, 0, 30));
+                    Log.Warning($"Authentication returned HTTP {(int)response.StatusCode}; retrying ({attempt}/3).");
+                    await Task.Delay(delay, UploadCancellation);
+                    continue;
+                }
+                response.EnsureSuccessStatusCode();
+                var token = JsonSerializer.Deserialize<JsonElement>(await response.Content.ReadAsStringAsync());
+                var access = token.GetProperty("access_token").GetString();
+                if (string.IsNullOrWhiteSpace(access)) throw new InvalidDataException("Authentication returned no access token.");
+                if (token.TryGetProperty("refresh_token", out var refresh) && refresh.ValueKind == JsonValueKind.String
+                    && !string.IsNullOrWhiteSpace(refresh.GetString())) _refreshToken = refresh.GetString()!;
+                _accessToken = access;
+                return access;
+            }
+        }
 
-            var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = form };
-            request.Headers.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/json"));
-
-            var response = await this._httpClient.SendAsync(request);
-            response.EnsureSuccessStatusCode();
-
-            var body = await response.Content.ReadAsStringAsync();
-            var tokenResponse = JsonSerializer.Deserialize<JsonElement>(body);
-            var accessToken = tokenResponse.GetProperty("access_token").GetString();
-
-            _accessToken = accessToken;
-            return accessToken;
+        private async Task<HttpResponseMessage> SendAuthenticatedAsync(HttpRequestMessage request)
+        {
+            // Freeze the body before sending: an authentication retry must preserve the exact events.
+            var body = request.Content == null ? null : await request.Content.ReadAsByteArrayAsync();
+            var rejectedToken = request.Headers.Authorization?.Parameter;
+            var response = await _httpClient!.SendAsync(request, UploadCancellation);
+            if (response.StatusCode != System.Net.HttpStatusCode.Unauthorized) return response;
+            response.Dispose();
+            await _tokenGate.WaitAsync(UploadCancellation);
+            try
+            {
+                if (_accessToken == rejectedToken) await RefreshTokenCoreAsync();
+            }
+            finally { _tokenGate.Release(); }
+            using var retry = new HttpRequestMessage(request.Method, request.RequestUri);
+            foreach (var header in request.Headers) retry.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            retry.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _accessToken);
+            if (body != null)
+            {
+                retry.Content = new ByteArrayContent(body);
+                foreach (var header in request.Content!.Headers) retry.Content.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            }
+            return await _httpClient.SendAsync(retry, UploadCancellation);
         }
 
         public Task PostEventsAsync(List<PostTelemetry> eventsData, int batchSize = 0) =>
@@ -65,6 +128,11 @@ namespace audit.Services
 
         public async Task PostEventsAsync(List<PostTelemetry> eventsData, int batchSize, UploadBatchProgress? progress)
         {
+            if (progress == null && UploadParallelism > 1)
+            {
+                await PostConcurrentAsync(eventsData, batchSize, (batch, size, position) => PostEventsAsync(batch, size, position));
+                return;
+            }
             // 0 = everything in one call (previous behaviour)
             batchSize = batchSize > 0 ? batchSize : Math.Max(1, eventsData.Count);
 
@@ -113,11 +181,11 @@ namespace audit.Services
                 var json = JsonSerializer.Serialize(call);
                 request.Content = new StringContent(json, Encoding.UTF8, "application/json");
 
-                Log.Information($"Posting batch {batchNumber}/{totalBatches}: events {eventOffset + 1}-{eventOffset + batch.Count} of {totalEvents} ({eventTypes}) to {_clientConfiguration.HostAddress}");
+                Log.Information($"Posting batch {batchNumber}/{Total(totalBatches)}: events {eventOffset + 1}-{eventOffset + batch.Count} of {Total(totalEvents)} ({eventTypes}) to {_clientConfiguration.HostAddress}");
 
                 try
                 {
-                    using var response = await _httpClient.SendAsync(request);
+                    using var response = await SendAuthenticatedAsync(request);
                     var responseBody = await response.Content.ReadAsStringAsync();
                     if (!response.IsSuccessStatusCode)
                     {
@@ -139,16 +207,18 @@ namespace audit.Services
                 catch (Exception ex)
                 {
                     throw new Exception(
-                        $"Failed posting batch {batchNumber}/{totalBatches} (events {eventOffset + 1}-{eventOffset + batch.Count} of {totalEvents}; {eventTypes}). " +
-                        $"{eventOffset} event(s) were acknowledged before this batch. The failed batch may already have been accepted; it was not retried.", ex);
+                        $"Failed posting batch {batchNumber}/{Total(totalBatches)} (events {eventOffset + 1}-{eventOffset + batch.Count} of {Total(totalEvents)}; {eventTypes}). " +
+                        (progress?.Concurrent == true ? "Concurrent batches may have completed out of order. " : $"{eventOffset} event(s) were acknowledged before this batch. ") + $" The failed batch may already have been accepted; it was not retried.", ex);
                 }
 
-                Log.Information($"Posted batch {batchNumber}/{totalBatches}: {eventOffset + batch.Count}/{totalEvents} event(s) acknowledged");
+                Log.Information(progress?.Concurrent == true
+                    ? $"Posted batch {batchNumber}/{Total(totalBatches)}: events {eventOffset + 1}-{eventOffset + batch.Count} acknowledged (completion can be out of order)"
+                    : $"Posted batch {batchNumber}/{Total(totalBatches)}: {eventOffset + batch.Count}/{totalEvents} event(s) acknowledged");
 
                 // Wait 1 second before next batch (except for the last batch)
                 if (i + batchSize < eventsData.Count)
                 {
-                    await Task.Delay(BatchDelay);
+                    await Task.Delay(BatchDelay, UploadCancellation);
                 }
             }
         }
@@ -161,6 +231,11 @@ namespace audit.Services
 
         public async Task PostTypedEventsAsync(List<audit.Objects.PipelineRuns.TypedEvent> eventsData, int batchSize, UploadBatchProgress? progress)
         {
+            if (progress == null && UploadParallelism > 1)
+            {
+                await PostConcurrentAsync(eventsData, batchSize, (batch, size, position) => PostTypedEventsAsync(batch, size, position));
+                return;
+            }
             batchSize = batchSize > 0 ? batchSize : Math.Max(1, eventsData.Count);
 
             for (int i = 0; i < eventsData.Count; i += batchSize)
@@ -201,7 +276,7 @@ namespace audit.Services
                     return request;
                 }
 
-                Log.Information($"Posting typed batch {batchNumber}/{totalBatches}: events {eventOffset + 1}-{eventOffset + batch.Count} of {totalEvents} ({eventTypes}) to {_clientConfiguration.HostAddress}");
+                Log.Information($"Posting typed batch {batchNumber}/{Total(totalBatches)}: events {eventOffset + 1}-{eventOffset + batch.Count} of {Total(totalEvents)} ({eventTypes}) to {_clientConfiguration.HostAddress}");
 
                 try
                 {
@@ -211,15 +286,16 @@ namespace audit.Services
                     {
                         try
                         {
-                            response = await _httpClient!.SendAsync(NewRequest());
+                            using var attemptRequest = NewRequest();
+                            response = await SendAuthenticatedAsync(attemptRequest);
                             if ((int)response.StatusCode < 500 || attempt >= MaxAttempts) break;
                             response.Dispose();
                         }
-                        catch (Exception ex) when (attempt < MaxAttempts && (ex is HttpRequestException || ex is IOException || ex is TaskCanceledException))
+                        catch (Exception ex) when (!UploadCancellation.IsCancellationRequested && attempt < MaxAttempts && (ex is HttpRequestException || ex is IOException || ex is TaskCanceledException))
                         {
                         }
-                        Log.Warning($"Typed batch {batchNumber}/{totalBatches} attempt {attempt}/{MaxAttempts} failed; retrying in {attempt * 5} s");
-                        await Task.Delay(TimeSpan.FromSeconds(attempt * 5));
+                        Log.Warning($"Typed batch {batchNumber}/{Total(totalBatches)} attempt {attempt}/{MaxAttempts} failed; retrying in {attempt * 5} s");
+                        await Task.Delay(TimeSpan.FromSeconds(attempt * 5), UploadCancellation);
                     }
                     using var _ = response;
                     var responseBody = await response.Content.ReadAsStringAsync();
@@ -243,15 +319,17 @@ namespace audit.Services
                 catch (Exception ex)
                 {
                     throw new Exception(
-                        $"Failed posting typed batch {batchNumber}/{totalBatches} (events {eventOffset + 1}-{eventOffset + batch.Count} of {totalEvents}; {eventTypes}). " +
-                        $"{eventOffset} event(s) were acknowledged before this batch. Re-posting is safe: rows with the same key are replaced.", ex);
+                        $"Failed posting typed batch {batchNumber}/{Total(totalBatches)} (events {eventOffset + 1}-{eventOffset + batch.Count} of {Total(totalEvents)}; {eventTypes}). " +
+                        (progress?.Concurrent == true ? "Concurrent batches may have completed out of order. " : $"{eventOffset} event(s) were acknowledged before this batch. ") + $" Re-posting is safe: rows with the same key are replaced.", ex);
                 }
 
-                Log.Information($"Posted typed batch {batchNumber}/{totalBatches}: {eventOffset + batch.Count}/{totalEvents} event(s) acknowledged");
+                Log.Information(progress?.Concurrent == true
+                    ? $"Posted typed batch {batchNumber}/{Total(totalBatches)}: events {eventOffset + 1}-{eventOffset + batch.Count} acknowledged (completion can be out of order)"
+                    : $"Posted typed batch {batchNumber}/{Total(totalBatches)}: {eventOffset + batch.Count}/{totalEvents} event(s) acknowledged");
 
                 if (i + batchSize < eventsData.Count)
                 {
-                    await Task.Delay(BatchDelay);
+                    await Task.Delay(BatchDelay, UploadCancellation);
                 }
             }
         }
@@ -290,13 +368,14 @@ namespace audit.Services
             var json = JsonSerializer.Serialize(input);
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
 
-            var response = await _httpClient.SendAsync(request);
+            var response = await SendAuthenticatedAsync(request);
             response.EnsureSuccessStatusCode();
         }
 
         public void Dispose()
         {
             _httpClient?.Dispose();
+            _tokenGate.Dispose();
         }
     }
 
