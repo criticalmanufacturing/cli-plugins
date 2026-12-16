@@ -57,7 +57,7 @@ jobs:
           if grep -Fxq 'No metadata warnings.' "$summary"; then
             heading='✅ PR metadata · No warnings'
           else
-            heading='⚠️ PR metadata warnings'
+            heading='⚠️ PR metadata · Warnings'
           fi
 
           comment="$RUNNER_TEMP/pr-metadata-comment.md"

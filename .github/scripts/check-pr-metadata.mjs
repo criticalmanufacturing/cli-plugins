@@ -204,12 +204,20 @@ function sameRelease(left, right) {
 function checkMilestones(pr, repository, issues, fields, warnings) {
   if (hasException(fields.release, 'cross-release')) return;
   const milestones = issues.filter(({ issue }) => issue.milestone)
-    .map(({ reference, issue }) => ({ repository: reference.repository, milestone: issue.milestone }));
+    .map(({ reference, issue }) => ({ ...reference, milestone: issue.milestone }));
+  const title = ({ milestone }) => `\`${milestone.title.replace(/[\r\n\x60]/g, ' ')}\``;
+  const issueRelease = (item) => `${referenceKey(item)} uses ${title(item)}`;
+  const solution = 'Confirm the intended release and update the milestone that is incorrect. ' +
+    'If the releases intentionally differ, add `Release: cross-release — reason` to the PR description.';
   if (milestones.some((left, index) => milestones.slice(index + 1).some((right) => !sameRelease(left, right)))) {
-    warnings.push('Associated Issues have different milestones. Confirm the release or document a cross-release exception.');
+    warnings.push(`Associated Issues have different milestones: ${milestones.map(issueRelease).join('; ')}. ${solution}`);
   }
-  if (pr.milestone && milestones.some((item) => !sameRelease({ repository, milestone: pr.milestone }, item))) {
-    warnings.push('The PR milestone differs from an associated Issue milestone. Confirm the intended release.');
+  if (pr.milestone) {
+    const prRelease = { repository, milestone: pr.milestone };
+    for (const item of milestones.filter((item) => !sameRelease(prRelease, item))) {
+      warnings.push(`The PR milestone differs from the Issue milestone: PR #${pr.number} uses ${title(prRelease)}, ` +
+        `but ${issueRelease(item)}. ${solution}`);
+    }
   }
 }
 
@@ -234,22 +242,29 @@ export async function inspectPullRequest({ repository, number, token, fetcher = 
   const pr = await api(`${root}/pulls/${number}`);
   if (pr.draft || pr.state !== 'open') return { skipped: true, warnings: [], issues: [] };
 
-  const warnings = [];
-  const passed = [];
-  function record(ok, label, warning) {
-    if (ok) passed.push(label);
-    else warnings.push(warning);
+  const checks = [];
+  function record(label, warnings = [], notApplicable) {
+    checks.push({ label, warnings, notApplicable });
   }
   const fields = sections(pr.body);
-  record(meaningful(fields.summary) || meaningful(fields.intro), 'PR summary', 'Add a short summary of the change.');
-  record(meaningful(fields.validation), 'Validation', 'Describe how the change was verified under Validation or Testing.');
-  record(pr.milestone, 'PR milestone', 'Set a release milestone on the PR.');
-  record(await hasReviewer(api, root, pr), 'Reviewers', 'Request a review from a reviewer or team.');
+  record('PR summary', meaningful(fields.summary) || meaningful(fields.intro) ? [] :
+    ['The description has no summary. Add a short summary of the change.']);
+  record('Validation', meaningful(fields.validation) ? [] :
+    ['The description has no validation details. Describe how the change was verified under Validation or Testing.']);
+  record('PR milestone', pr.milestone ? [] : ['Set a release milestone on the PR.']);
+  record('Reviewers', await hasReviewer(api, root, pr) ? [] : ['Request a review from a reviewer or team.']);
   const titleReferences = references(pr.title, repository);
   const bodyReferences = references(pr.body, repository);
   const linked = await linkedIssues(api, repository, number);
+  if (linked.length) record('Issue linked in Development');
+  else if (hasException(fields.issue, 'n/a')) record('Issue association (documented exception)');
+  else record('Issue association', ['Link the associated Issue under **Development** on this PR. ' +
+    'Use `Issue: N/A — reason` only when no Issue is associated with this implementation. ' +
+    'Reserve this exception for occasional cases.']);
+
+  const issueWarnings = [];
   if (linked.length > referenceLimit) {
-    warnings.push(`Checked only the first ${referenceLimit} Issues linked in Development.`);
+    issueWarnings.push(`Checked only the first ${referenceLimit} Issues linked in Development.`);
   }
 
   let childLookups = 0;
@@ -271,35 +286,25 @@ export async function inspectPullRequest({ repository, number, token, fetcher = 
     return readIssue(reference);
   }
   const issues = [];
-  const warningsBeforeIssues = warnings.length;
   for (const reference of linked.slice(0, referenceLimit)) {
-    const issue = await inspectIssue(api, readIssue, readChildIssue, reference, warnings);
+    const issue = await inspectIssue(api, readIssue, readChildIssue, reference, issueWarnings);
     if (issue) issues.push({ reference, issue });
   }
-  if (childLimitReached) warnings.push(`Child Issue lookups reached the limit of ${referenceLimit}.`);
-  if (!linked.length && !hasException(fields.issue, 'n/a')) {
-    warnings.push('Link the associated Issue under **Development** on this PR. ' +
-      'Use `Issue: N/A — reason` only when no Issue is associated with this implementation. ' +
-      'Reserve this exception for occasional cases.');
-  } else {
-    passed.push(linked.length ? 'Issue linked in Development' : 'Issue association (documented exception)');
-  }
-  if (issues.length && linked.length <= referenceLimit && warnings.length === warningsBeforeIssues) {
-    passed.push('Linked Issue metadata');
-  }
-  const warningsBeforeStack = warnings.length;
-  await checkStack(api, root, pr, repository, fields, titleReferences, bodyReferences, warnings);
-  if (pr.base.ref !== pr.base.repo.default_branch && warnings.length === warningsBeforeStack) {
-    passed.push('PR stack rules');
-  }
-  const warningsBeforeMilestones = warnings.length;
-  checkMilestones(pr, repository, issues, fields, warnings);
-  if (issues.some(({ issue }) => issue.milestone) && pr.milestone && warnings.length === warningsBeforeMilestones) {
-    passed.push(hasException(fields.release, 'cross-release') ?
-      'Milestone alignment (documented exception)' : 'Milestone alignment');
-  }
+  if (childLimitReached) issueWarnings.push(`Child Issue lookups reached the limit of ${referenceLimit}.`);
+  record('Linked Issue metadata', issueWarnings, linked.length ? undefined : 'no linked Issue');
 
-  return { skipped: false, warnings, passed, issues: issues.map(({ reference }) => referenceKey(reference)) };
+  const milestoneWarnings = [];
+  checkMilestones(pr, repository, issues, fields, milestoneWarnings);
+  const issueMilestoneCount = issues.filter(({ issue }) => issue.milestone).length;
+  record(hasException(fields.release, 'cross-release') ? 'Milestone alignment (documented exception)' : 'Milestone alignment',
+    milestoneWarnings, issueMilestoneCount > 1 || (pr.milestone && issueMilestoneCount) ? undefined : 'no milestones to compare');
+
+  const stackWarnings = [];
+  await checkStack(api, root, pr, repository, fields, titleReferences, bodyReferences, stackWarnings);
+  record('PR stack rules', stackWarnings, pr.base.ref === pr.base.repo.default_branch ? 'targets the default branch' : undefined);
+
+  const warnings = checks.flatMap((check) => check.warnings);
+  return { skipped: false, warnings, checks, issues: issues.map(({ reference }) => referenceKey(reference)) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -309,9 +314,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       number: event.pull_request?.number, token: process.env.GH_TOKEN });
     const outcome = result.skipped ? 'PR is a draft or is no longer open.' :
       `Issues checked: ${result.issues.join(', ') || 'none'}.`;
-    const findings = result.warnings.length ? result.warnings.map((warning) => `- ${warning}`) : ['No metadata warnings.'];
-    const passed = result.passed?.length ? ['', '### Passed', '', ...result.passed.map((label) => `- ✅ ${label}`)] : [];
-    const summary = ['## PR metadata', '', outcome, '', ...findings, ...passed].join('\n');
+    const findings = result.warnings.length || result.skipped ? [] : ['', 'No metadata warnings.'];
+    const checklist = (result.checks ?? []).flatMap(({ label, warnings, notApplicable }) => {
+      if (warnings.length) return [`- ⚠️ ${label}`, ...warnings.map((warning) => `  - ${warning}`)];
+      return [notApplicable ? `- ➖ ${label} (${notApplicable})` : `- ✅ ${label}`];
+    });
+    const summary = ['## PR metadata', '', outcome, ...findings,
+      ...(checklist.length ? ['', '### Checks', '', ...checklist] : [])].join('\n');
     console.log(summary);
     for (const warning of result.warnings) console.log(`::warning::${warning}`);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);

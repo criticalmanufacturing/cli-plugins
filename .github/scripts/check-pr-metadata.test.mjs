@@ -61,11 +61,12 @@ function fixture() {
 test('a Development link satisfies Issue association without a title or body reference', async () => {
   const { pr, run } = fixture();
   pr.title = 'Validate DEE references';
-  assert.deepEqual(await run(), {
-    skipped: false, warnings: [], issues: ['example/plugins#40'],
-    passed: ['PR summary', 'Validation', 'PR milestone', 'Reviewers', 'Issue linked in Development',
-      'Linked Issue metadata', 'Milestone alignment'],
-  });
+  const result = await run();
+  assert.deepEqual(result.warnings, []);
+  assert.deepEqual(result.issues, ['example/plugins#40']);
+  assert.deepEqual(result.checks.filter(({ notApplicable }) => !notApplicable).map(({ label }) => label),
+    ['PR summary', 'Validation', 'PR milestone', 'Reviewers', 'Issue linked in Development',
+      'Linked Issue metadata', 'Milestone alignment']);
 });
 
 test('warns when the PR itself has no milestone or reviewer', async () => {
@@ -78,7 +79,8 @@ test('warns when the PR itself has no milestone or reviewer', async () => {
     'Set a release milestone on the PR.',
     'Request a review from a reviewer or team.',
   ]);
-  assert.ok(!result.passed.includes('PR milestone') && !result.passed.includes('Reviewers'));
+  assert.deepEqual(result.checks.filter(({ warnings }) => warnings.length).map(({ label }) => label),
+    ['PR milestone', 'Reviewers']);
 });
 
 test('a requested team or a submitted review satisfies the reviewer check', async () => {
@@ -159,7 +161,13 @@ test('only an explicit cross-release exception suppresses conflicting milestones
       issues.set(41, { ...issues.get(40), number: 41, milestone: { number: 4, title: 'Audit v0.2.0' } });
       const { warnings } = await run();
       assert.equal(warnings.some((warning) => warning.includes('Issues have different milestones')), conflicts);
-      assert.equal(warnings.some((warning) => warning.includes('PR milestone differs')), conflicts);
+      const mismatch = warnings.find((warning) => warning.includes('PR milestone differs'));
+      if (conflicts) {
+        assert.match(mismatch, /PR #5 uses `CodeReview 1\.3\.0`, but example\/plugins#41 uses `Audit v0\.2\.0`/);
+        assert.match(mismatch, /update the milestone.*Release: cross-release/);
+      } else {
+        assert.equal(mismatch, undefined);
+      }
     });
   }
 });
@@ -278,7 +286,7 @@ test('the CLI writes a Summary and emits a warning without failing', (t) => {
       GITHUB_REPOSITORY: repository, GH_TOKEN: 'fixture' },
   });
   assert.equal(run.status, 0, run.stderr);
-  assert.match(run.stdout, /::warning::Describe how the change was verified/);
-  assert.match(readFileSync(summary, 'utf8'), /- Describe how the change was verified/);
-  assert.match(readFileSync(summary, 'utf8'), /### Passed\r?\n\r?\n- ✅ PR summary/);
+  assert.match(run.stdout, /::warning::.*Describe how the change was verified/);
+  assert.match(readFileSync(summary, 'utf8'),
+    /### Checks\r?\n\r?\n- ✅ PR summary\r?\n- ⚠️ Validation\r?\n  - .*Describe how the change was verified/);
 });
