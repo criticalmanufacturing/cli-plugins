@@ -14,7 +14,9 @@ const base = { owner: { login: 'example' }, full_name: repository, default_branc
 function fixture() {
   const pr = { number: 5, title: 'Validate DEE references (#40)', state: 'open', draft: false,
     body: 'Validate references against the deployment manifest.\n\nValidation: Ran the .NET tests.',
-    base: { ref: 'main', repo: base }, milestone: null };
+    base: { ref: 'main', repo: base }, milestone: release, user: { id: 1 },
+    requested_reviewers: [{ id: 2 }], requested_teams: [] };
+  const reviews = [];
   const issues = new Map([[40, { number: 40, title: 'Validate references', milestone: release,
     body: '**Description**\nValidate references across deployment folders.\n\n**Acceptance criteria**\n- [ ] Report missing references.' }]]);
   const subIssues = new Map();
@@ -36,6 +38,7 @@ function fixture() {
     }
     assert.equal(options.method, 'GET');
     if (request.pathname.endsWith('/pulls/5')) return Response.json(pr);
+    if (request.pathname.endsWith('/pulls/5/reviews')) return Response.json(reviews);
     if (request.pathname.endsWith('/pulls')) {
       assert.equal(request.searchParams.get('head'), `example:${pr.base.ref}`);
       assert.equal(request.searchParams.get('state'), 'open');
@@ -50,12 +53,33 @@ function fixture() {
     }
     assert.fail(`Unexpected API request: ${request.pathname}`);
   }
-  return { pr, issues, subIssues, parents, connections, requests, statuses,
+  return { pr, issues, subIssues, parents, connections, requests, statuses, reviews,
     run: () => inspectPullRequest({ repository, number: 5, token: 'fixture', fetcher }) };
 }
 
-test('a title reference is enough and the Issue supplies the release milestone', async () => {
+test('a title reference is enough to associate an Issue with the same milestone', async () => {
   assert.deepEqual(await fixture().run(), { skipped: false, warnings: [], issues: ['example/plugins#40'] });
+});
+
+test('warns when the PR itself has no milestone or reviewer', async () => {
+  const { pr, reviews, run } = fixture();
+  pr.milestone = null;
+  pr.requested_reviewers = [];
+  reviews.push({ user: pr.user, state: 'COMMENTED' }, { user: { id: 2 }, state: 'PENDING' });
+  assert.deepEqual((await run()).warnings, [
+    'Set a release milestone on the PR.',
+    'Request a review from a reviewer or team.',
+  ]);
+});
+
+test('a requested team or a submitted review satisfies the reviewer check', async () => {
+  const { pr, reviews, run } = fixture();
+  pr.requested_reviewers = [];
+  pr.requested_teams = [{ id: 3 }];
+  assert.deepEqual((await run()).warnings, []);
+  pr.requested_teams = [];
+  reviews.push({ user: { id: 2 }, state: 'APPROVED' });
+  assert.deepEqual((await run()).warnings, []);
 });
 
 test('drafts skip issue lookups', async () => {
@@ -236,6 +260,7 @@ test('the CLI writes a Summary and emits a warning without failing', (t) => {
   const mock = `globalThis.fetch = async (url) => {
     if (url.endsWith('/pulls/5')) return Response.json({number:5, state:'open', title:'Maintenance',
       body:'Update docs.\\nIssue: N/A — repository maintenance.', base:{ref:'main',repo:{default_branch:'main'}}});
+    if (url.includes('/pulls/5/reviews?')) return Response.json([]);
     if (url.endsWith('/graphql')) return Response.json({data:{repository:{pullRequest:{closingIssuesReferences:{
       nodes:[], pageInfo:{hasNextPage:false}}}}}});
     return Response.json({}, {status:500});

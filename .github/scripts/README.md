@@ -1,6 +1,6 @@
 # PR metadata checks
 
-**Check PR metadata** reports advisory warnings in the GitHub Actions run summary for open, non-draft pull requests. It runs when a PR opens, reopens, becomes ready for review, or receives new commits. After editing a description, linked Issue, or milestone, use **Re-run jobs** on the existing run to check the latest metadata without pushing a commit.
+**Check PR metadata** reports advisory warnings in the GitHub Actions run summary for open, non-draft pull requests. It runs when a PR opens, reopens, becomes ready for review, or receives new commits. After editing a description, linked Issue, milestone, or reviewer assignment, use **Re-run jobs** on the existing run to check the latest metadata without pushing a commit.
 
 The workflow runs the checker from the default branch and reports findings as Actions annotations. For PRs from branches within this repository, it also posts one comment when warnings are found, updates it on subsequent runs, and marks the warnings resolved when the check is clean. Fork and Dependabot runs use the Actions summary and annotations. Metadata warnings do not fail the job. An API error fails the job so it cannot appear to have completed the check.
 
@@ -21,7 +21,9 @@ Stack parent: PR #122
 
 Link the preceding PR when the target branch is the source of another open PR. The check uses **Stack parent** when that field is present and accepts a link elsewhere in the description if the field is omitted. Use `Closes #123` when the PR completes Issue #123 and targets the default branch.
 
-For maintenance without an Issue, use `Issue: N/A — <reason>`. A PR can rely on the milestone of its linked Issues. Milestones in the same repository are compared by number. Across repositories, the check compares their titles. If the PR and Issues have different milestones, explain the exception with `Release: cross-release — <reason>`.
+Request a review from a person or team. A submitted review from someone other than the author also satisfies the check. Set a release milestone on the PR, even if its linked Issues already have one. Milestones in the same repository are compared by number. Across repositories, the check compares their titles. If the PR and Issues have different milestones, explain the exception with `Release: cross-release — <reason>`.
+
+For maintenance without an Issue, use `Issue: N/A — <reason>`.
 
 ## Linked Issues
 

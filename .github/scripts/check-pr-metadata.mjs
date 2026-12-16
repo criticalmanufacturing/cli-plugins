@@ -230,6 +230,17 @@ function checkMilestones(pr, repository, issues, fields, warnings) {
   }
 }
 
+async function hasReviewer(api, root, pr) {
+  if (pr.requested_reviewers?.length || pr.requested_teams?.length) return true;
+
+  for (let page = 1; ; page++) {
+    const reviews = await api(`${root}/pulls/${pr.number}/reviews?per_page=100&page=${page}`);
+    if (reviews.some(({ user, state }) => user && user.id !== pr.user?.id &&
+      ['APPROVED', 'CHANGES_REQUESTED', 'COMMENTED'].includes(state))) return true;
+    if (reviews.length < 100) return false;
+  }
+}
+
 export async function inspectPullRequest({ repository, number, token, fetcher = fetch }) {
   if (!repositoryPattern.test(repository) || !Number.isSafeInteger(number) || number < 1 || !token) {
     throw new Error('GitHub repository, PR number or workflow token is missing.');
@@ -244,6 +255,8 @@ export async function inspectPullRequest({ repository, number, token, fetcher = 
   const fields = sections(pr.body);
   if (!meaningful(fields.summary) && !meaningful(fields.intro)) warnings.push('Add a short summary of the change.');
   if (!meaningful(fields.validation)) warnings.push('Describe how the change was verified under Validation or Testing.');
+  if (!pr.milestone) warnings.push('Set a release milestone on the PR.');
+  if (!await hasReviewer(api, root, pr)) warnings.push('Request a review from a reviewer or team.');
   const titleReferences = references(pr.title, repository);
   const bodyReferences = references(pr.body, repository);
   const linked = await linkedIssues(api, repository, number);
