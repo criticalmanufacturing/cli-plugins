@@ -2,7 +2,7 @@
 
 **Check PR metadata** reports advisory warnings in the GitHub Actions run summary for open, non-draft pull requests. It runs when a PR opens, reopens, becomes ready for review, changes, or gains or loses a milestone. A rerun reads the current PR and Issue data, including Issue edits made after the last PR event.
 
-The workflow uses a read-only GitHub token and runs code from the default branch. The GitHub Actions job succeeds with metadata warnings. An API error fails the job so it cannot appear to have completed the review. This workflow leaves PRs and Issues untouched.
+The workflow runs the checker from the default branch and reports findings as Actions annotations. For PRs from branches within this repository, it also posts one comment when warnings are found, updates it on subsequent runs, and marks the warnings resolved when the check is clean. Fork and Dependabot runs use the Actions summary and annotations. Metadata warnings do not fail the job. An API error fails the job so it cannot appear to have completed the check.
 
 ## Pull requests
 
