@@ -30,6 +30,8 @@ namespace Cmf.Cli.Plugin.Audit.Commands.install
         internal static readonly string[] AuditBuildFiles =
         [
             "CD-AuditReview.yml",
+            "CD-AdoTelemetry.yml",
+            ".tasks/collect-ado-telemetry.yml",
             ".tasks/audit-review-job.yml",
             ".tasks/install-cmf-audit.yml",
             ".tasks/read-project-config.yml",
