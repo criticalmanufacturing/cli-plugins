@@ -1,17 +1,17 @@
 name: Check PR metadata
 
 on:
-  pull_request_target:
-    types: [opened, reopened, ready_for_review, edited, synchronize, milestoned, demilestoned]
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: write
   issues: read
 
 concurrency:
   group: pr-metadata-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -19,10 +19,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      # Use only the trusted default-branch revision. PR fields are API data.
+      # Temporary smoke test for PR #113 using the reviewed checker commit.
       - uses: actions/checkout@v6
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.repository == 'criticalmanufacturing/cli-plugins' && github.event.pull_request.number == 113 && '8083b87984257dbbd28708b63f1a84f0dba86dc7' || github.event.repository.default_branch }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -31,4 +31,46 @@ jobs:
       - name: Check PR and Issue metadata
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node .github/scripts/check-pr-metadata.mjs
+        run: |
+          node .github/scripts/check-pr-metadata.mjs
+          cp "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/pr-metadata-summary.md"
+      - name: Update PR metadata comment
+        if: >-
+          github.event.pull_request.head.repo.full_name == github.repository &&
+          github.actor != 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        shell: bash
+        run: |
+          marker='<!-- pr-metadata-check -->'
+          summary="$RUNNER_TEMP/pr-metadata-summary.md"
+          if grep -Fxq 'PR is a draft or is no longer open.' "$summary"; then
+            exit 0
+          fi
+
+          endpoint="repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments"
+          comment_id=$(gh api --paginate "$endpoint?per_page=100" --jq '
+            .[] | select(.user.login == "github-actions[bot]" and
+              (.body | startswith("<!-- pr-metadata-check -->"))) | .id' | sed -n '1p')
+
+          if grep -Fxq 'No metadata warnings.' "$summary"; then
+            heading='✅ PR metadata · No warnings'
+          else
+            heading='⚠️ PR metadata · Warnings'
+          fi
+
+          comment="$RUNNER_TEMP/pr-metadata-comment.md"
+          {
+            printf '%s\n## %s\n\n' "$marker" "$heading"
+            tail -n +3 "$summary"
+            printf '\n[View the Actions run](%s/%s/actions/runs/%s)\n' \
+              "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+          } > "$comment"
+
+          if [[ -n "$comment_id" ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" \
+              -F "body=@$comment" --silent
+          else
+            gh api --method POST "$endpoint" -F "body=@$comment" --silent
+          fi
