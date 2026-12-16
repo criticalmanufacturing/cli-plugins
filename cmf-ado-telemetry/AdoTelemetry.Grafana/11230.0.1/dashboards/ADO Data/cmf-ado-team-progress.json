@@ -1,0 +1,3187 @@
+{
+  "id": null,
+  "uid": "cmf-ado-team-progress",
+  "title": "Team progress",
+  "description": "Uses packaged ADO Telemetry datasets.",
+  "schemaVersion": 41,
+  "version": 0,
+  "editable": true,
+  "tags": [
+    "ado-telemetry"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "refresh": "",
+  "annotations": {
+    "list": [
+      {
+        "name": "Team sprints",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "enable": true,
+        "hide": false,
+        "iconColor": "rgba(180, 180, 180, 0.55)",
+        "target": {
+          "refId": "SprintCalendarAnnotation",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+            "name": "ADOTelemetry.ADOSprintsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Start lt ${__to:date:iso} and Finish ge ${__from:date:iso}&$select=Start,Finish,Sprint&$orderby=Start asc&$top=500"
+        },
+        "mappings": {
+          "time": {
+            "source": "field",
+            "value": "Start"
+          },
+          "timeEnd": {
+            "source": "field",
+            "value": "Finish"
+          },
+          "text": {
+            "source": "field",
+            "value": "Sprint"
+          }
+        },
+        "filter": {
+          "exclude": false,
+          "ids": [
+            4,
+            8,
+            6
+          ]
+        }
+      }
+    ]
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "Organization",
+        "label": "Organization (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization ne '')/groupby((Organization))&$select=Organization&$orderby=Organization"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Project",
+        "label": "Project (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}))/groupby((Project))&$select=Project&$orderby=Project"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Team",
+        "label": "Team (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team ne '')/groupby((Team))&$select=Team&$orderby=Team"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "SprintScope",
+        "label": "When Sprint is All",
+        "type": "custom",
+        "query": "Latest completed : latest,All sprints : all",
+        "multi": false,
+        "includeAll": false,
+        "hide": 0,
+        "current": {
+          "text": "Latest completed",
+          "value": "latest",
+          "selected": true
+        },
+        "options": [
+          {
+            "text": "Latest completed",
+            "value": "latest",
+            "selected": true
+          },
+          {
+            "text": "All sprints",
+            "value": "all",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "LatestCompletedSprint",
+        "label": "Latest completed sprint",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint ne '' and Finish le now() and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso}&$select=Sprint&$orderby=Finish desc&$top=1"
+        },
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [],
+        "includeAll": false,
+        "allValue": null,
+        "multi": false,
+        "hide": 2,
+        "refresh": 2,
+        "sort": 1,
+        "regex": "",
+        "description": "Choose one or more sprints. All shows recent history. One sprint shows cycle time as a dot plot; several show a comparison table.",
+        "skipUrlSync": true,
+        "definition": "ADOTelemetry.ADOSprintsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint ne '' and Finish le now() and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso}&$select=Sprint&$orderby=Finish desc&$top=1"
+      },
+      {
+        "name": "Sprint",
+        "label": "Sprint",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Sprint ne '' and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso})/groupby((Sprint))&$select=Sprint&$orderby=Sprint"
+        },
+        "current": {
+          "text": "All",
+          "value": [
+            "$__all"
+          ]
+        },
+        "options": [],
+        "includeAll": true,
+        "allValue": "'__all'",
+        "multi": true,
+        "hide": 0,
+        "refresh": 2,
+        "sort": 1,
+        "regex": "",
+        "description": "Choose one or more sprints. All shows recent history. One sprint shows cycle time as a dot plot; several show a comparison table."
+      },
+      {
+        "name": "IterationPath",
+        "label": "Exact iteration path",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and (Sprint in (${Sprint:singlequote}) or ('__all' in (${Sprint:singlequote}) and ('all' in (${SprintScope:singlequote}) or Sprint eq '${LatestCompletedSprint:raw}'))) and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso})/groupby((IterationPath))&$select=IterationPath&$orderby=IterationPath"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "includeAll": true,
+        "allValue": "'__all'",
+        "multi": false,
+        "hide": 2,
+        "refresh": 2,
+        "sort": 1,
+        "regex": "",
+        "definition": "ADOTelemetry.ADOSprintsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and (Sprint in (${Sprint:singlequote}) or ('__all' in (${Sprint:singlequote}) and ('all' in (${SprintScope:singlequote}) or Sprint eq '${LatestCompletedSprint:raw}'))) and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso})/groupby((IterationPath))&$select=IterationPath&$orderby=IterationPath"
+      }
+    ]
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "gapit-htmlgraphics-panel",
+      "title": "Sprint summary",
+      "description": "Use Sprint to focus the dashboard. Select All for history. Open any row’s carryover evidence by its exact calendar path. Carryover links open Sprint handoff in a new tab and keep Team progress open.",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "SprintCalendar",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+            "name": "ADOTelemetry.ADOSprintsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and (Sprint in (${Sprint:singlequote}) or ('__all' in (${Sprint:singlequote}) and ('all' in (${SprintScope:singlequote}) or Sprint eq '${LatestCompletedSprint:raw}'))) and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso}&$select=Organization,Project,Team,Sprint,IterationPath,Finish&$orderby=Finish desc&$top=100"
+        },
+        {
+          "refId": "ObservedWork",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and HistoryAvailable eq 1 and InitialIterationPath ne '' and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds}&$select=Organization,Project,Team,InitialIterationPath,WorkItemId,CarriedOver,Resolved&$orderby=Merged desc&$top=20000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "codeData": "{}",
+        "css": "[data-sprint]{padding:4px 10px 12px;overflow:auto}[data-sprint] p{opacity:.82;margin:6px 0 10px}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:7px 10px;border-bottom:1px solid rgba(127,127,127,.3)}tr.selected{background:rgba(70,139,220,.17)}a{text-decoration:underline;color:inherit} .sprint-summary{border:1px solid rgba(127,127,127,.32);border-radius:8px;padding:12px;margin:10px 0 12px}.sprint-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px 18px;flex-wrap:wrap}.sprint-heading h3{margin:0;font-size:17px}.sprint-heading a{color:inherit}.sprint-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px;margin:9px 0 0}.sprint-metrics dt,.sprint-metrics small{font-size:12px;opacity:.82}.sprint-metrics dd{font-weight:650;font-size:20px;margin:1px 0}@media(max-width:500px){.sprint-metrics{grid-template-columns:1fr}} .sprint-summary{padding:8px 10px;margin:6px 0 8px}.sprint-metrics{margin-top:5px;gap:4px 12px}.sprint-metrics dd{font-size:18px}td,th{padding-top:4px;padding-bottom:4px}",
+        "html": "<div data-sprint></div>",
+        "onInit": "",
+        "onRender": "(function sprintRender(){\n const shell=htmlNode.querySelector(\"[data-sprint]\");\n const here=new URL(window.location.href);\n const el=(tag,val)=>{const n=document.createElement(tag);if(val!==undefined)n.textContent=val;return n;};\n shell.replaceChildren();\n if([\"Loading\",\"Streaming\",\"NotStarted\"].includes(data.state)){const n=el(\"p\",\"Loading sprint history…\");n.setAttribute(\"role\",\"status\");shell.append(n);return;}\n if(data.state===\"Error\"||data.error||data.errors?.length){shell.append(el(\"p\",\"Could not load sprint history. See Inspect → Query.\"));return;}\n const frames=id=>data.series.filter(f=>f.refId===id||f.name===id);\n const values=(frame,i)=>Object.fromEntries(frame.fields.map(f=>[f.name,typeof f.values?.get===\"function\"?f.values.get(i):f.values?.[i]]));\n const rows=id=>frames(id).flatMap(f=>Array.from({length:f.length},(_,i)=>values(f,i)));\n const calendars=rows(\"SprintCalendar\"),work=rows(\"ObservedWork\");\n\n const diagnostics=el(\"a\",\"Open Team delivery diagnostics\");\n const diagQuery=new URLSearchParams(here.search);\n for(const field of [\"Organization\",\"Project\",\"Team\"]){\n  const value=calendars[0]?.[field];\n  if(value)diagQuery.set(\"var-\"+field,String(value));\n }\n diagQuery.delete(\"var-WorkItem\");\n diagnostics.href=here.pathname.replace(/\\/d\\/[^/]+(?:\\/[^/]*)?\\/?$/,\"/d/cmf-ado-team-delivery-diagnostics/team-delivery-diagnostics\")+\"?\"+diagQuery;\n diagnostics.target=\"_blank\";diagnostics.rel=\"noopener noreferrer\";diagnostics.title=\"Opens Team delivery diagnostics in a new tab\";\n const diagNav=el(\"p\");diagNav.append(diagnostics);shell.append(diagNav);\n if(!calendars.length){shell.append(el(\"p\",\"No sprints for this team in the selected time range.\"));return;}\n const note=el(\"p\",\"Counts cover PR-linked work with recorded initial assignment, using current work-item state. Original sprint commitment and completion by the sprint deadline are unavailable.\");\n shell.append(note);\n const capped=work.length>=20000;\n if(capped)shell.append(el(\"p\",\"Work-item result limit reached. Shorten the time range to see complete counts.\"));\n const target=\"/d/cmf-ado-sprint-handoff/sprint-handoff\";\n const path=here.pathname.replace(/\\/d\\/[^/]+(?:\\/[^/]*)?\\/?$/,target);\n const key=(a,pathKey)=>JSON.stringify([a.Organization,a.Project,a.Team,a[pathKey]]);\n const cohorts=new Map();\n for(const w of work){\n  if(!w.WorkItemId||w.WorkItemId===\"0\")continue;\n  const k=key(w,\"InitialIterationPath\");if(!cohorts.has(k))cohorts.set(k,new Map());\n  const group=cohorts.get(k),id=String(w.WorkItemId),item=group.get(id)??{resolved:false,moved:false};\n  item.resolved||=Boolean(Number(w.Resolved)>0);\n  item.moved||=Number(w.CarriedOver)===1;\n  group.set(id,item);\n }\n\n function evidenceLink(row,label){\n  const q=new URLSearchParams();\n  for(const t of [\"orgId\",\"from\",\"to\",\"timezone\"]){const v=here.searchParams.get(t);if(v)q.set(t,v)}\n  for(const field of [\"Organization\",\"Project\",\"Team\",\"Sprint\",\"IterationPath\"])q.set(\"var-\"+field,String(row[field]??\"\"));\n  const link=el(\"a\",label);link.href=path+\"?\"+q;link.target=\"_blank\";link.rel=\"noopener noreferrer\";link.title=\"Opens Sprint handoff in a new tab\";return link;\n }\n function counts(row){\n  const c=[...(cohorts.get(key(row,\"IterationPath\"))?.values()??[])];\n  return capped||!c.length?null:[c.length,c.filter(x=>x.resolved&&!x.moved).length,c.filter(x=>x.moved).length];\n }\n const ranked=[...calendars].sort((a,b)=>Date.parse(b.Finish)-Date.parse(a.Finish));\n const current=ranked.find(row=>counts(row));\n if(!current){\n  const coverage=el(\"p\",capped?\"The work-item query reached its row limit. Narrow the date range before interpreting sprint counts.\":\"No PR-linked work with a recorded initial sprint was returned for these sprints in the selected range.\");\n  coverage.setAttribute(\"role\",\"status\");shell.append(coverage);\n }else{\n  const previous=ranked.find(row=>Date.parse(row.Finish)<Date.parse(current.Finish)&&counts(row));\n  const nowCounts=counts(current),prevCounts=previous?counts(previous):null;\n  const summary=el(\"section\");summary.className=\"sprint-summary\";\n  const heading=el(\"div\");heading.className=\"sprint-heading\";\n  const sprintLabel=current.Sprint||current.IterationPath;\n  heading.append(el(\"h3\",(ranked.length>1?\"Latest sprint with observed work · \":\"\")+sprintLabel),evidenceLink(current,\"Open sprint handoff\"));\n  summary.append(heading);\n  const metrics=el(\"dl\");metrics.className=\"sprint-metrics\";\n  for(const [i,label] of [\"Observed work items\",\"Resolved without a recorded move\",\"Recorded iteration moves\"].entries()){\n   const metric=el(\"div\");metric.append(el(\"dt\",label),el(\"dd\",String(nowCounts[i])));\n   if(nowCounts&&prevCounts){const delta=nowCounts[i]-prevCounts[i];metric.append(el(\"small\",(delta>0?\"+\":\"\")+String(delta)+\" vs \"+previous.Sprint));}\n   metrics.append(metric);\n  }\n  summary.append(metrics);shell.append(summary);\n }\n})();",
+        "centerAlignContent": false,
+        "add100Percentage": false,
+        "SVGBaseFix": true,
+        "rootCSS": ""
+      }
+    },
+    {
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "description": "Work items moved to Resolved use the left axis. Story points on those items use the right axis. Bars show weekly totals; lines show the trailing average over four returned weekly buckets. Weeks without a result are skipped. Unestimated items contribute no story points. Sprint selection does not filter this chart.",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "always",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "none",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Work items"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Work items"
+              },
+              {
+                "id": "custom.axisColorMode",
+                "value": "series"
+              },
+              {
+                "id": "unit",
+                "value": "suffix: items"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794F2"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 46
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": -1
+              },
+              {
+                "id": "custom.barWidthFactor",
+                "value": 0.35
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Work items · 4-week average"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "left"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Work items"
+              },
+              {
+                "id": "custom.axisColorMode",
+                "value": "series"
+              },
+              {
+                "id": "unit",
+                "value": "suffix: items"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8AB8FF"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    7,
+                    4
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Story points"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Story points"
+              },
+              {
+                "id": "custom.axisColorMode",
+                "value": "series"
+              },
+              {
+                "id": "unit",
+                "value": "suffix: pts"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#FF9830"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "bars"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 46
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": 1
+              },
+              {
+                "id": "custom.barWidthFactor",
+                "value": 0.35
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Story points · 4-week average"
+            },
+            "properties": [
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Story points"
+              },
+              {
+                "id": "custom.axisColorMode",
+                "value": "series"
+              },
+              {
+                "id": "unit",
+                "value": "suffix: pts"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#F2CC0C"
+                }
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 2
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "never"
+              },
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    7,
+                    4
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 24,
+        "h": 8
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "pluginVersion": "12.0.4",
+      "targets": [
+        {
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ('__all' in (${Team:singlequote}) or Team in (${Team:singlequote})) and Resolved ne null and Resolved ge ${__from:date:seconds} and Resolved lt ${__to:date:seconds})/groupby((WorkItemId,Resolved),aggregate(StoryPointsCounted with sum as Points))&$top=20000",
+          "refId": "A",
+          "usePost": true
+        }
+      ],
+      "title": "Weekly delivery trends",
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "WorkItemId",
+                "Resolved",
+                "Points"
+              ]
+            }
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "destinationType": "number",
+                "targetField": "Resolved"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Week0",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Resolved"
+                }
+              },
+              "operator": "-",
+              "right": {
+                "fixed": "345600"
+              }
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Week1",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Week0"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "fixed": "604800"
+              }
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Week2",
+            "mode": "unary",
+            "replaceFields": false,
+            "unary": {
+              "fieldName": "Week1",
+              "operator": "floor"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Week3",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Week2"
+                }
+              },
+              "operator": "*",
+              "right": {
+                "fixed": "604800"
+              }
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Week",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Week3"
+                }
+              },
+              "operator": "+",
+              "right": {
+                "fixed": "345600"
+              }
+            },
+            "mode": "binary",
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Week": {
+                "operation": "groupby"
+              },
+              "Points": {
+                "aggregations": [
+                  "sum"
+                ],
+                "operation": "aggregate"
+              },
+              "WorkItemId": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "distinctCount"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Week"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "dateFormat": "X",
+                "destinationType": "time",
+                "targetField": "Week"
+              }
+            ]
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Points (sum)": "Story points",
+              "WorkItemId (distinctCount)": "Work items"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Story points · 4-week average",
+            "mode": "windowFunctions",
+            "replaceFields": false,
+            "window": {
+              "field": "Story points",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 4,
+              "windowSizeMode": "fixed"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Work items · 4-week average",
+            "mode": "windowFunctions",
+            "replaceFields": false,
+            "window": {
+              "field": "Work items",
+              "reducer": "mean",
+              "windowAlignment": "trailing",
+              "windowSize": 4,
+              "windowSizeMode": "fixed"
+            }
+          }
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Sprint delivery and carryover trend",
+      "description": "Counts are distinct PR-linked work items by initial sprint. WIs delivered means currently resolved without a recorded move. WIs carried over means a recorded iteration move. The line is carried over divided by total observed. The work-item query is capped at 20,000 records.",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "SprintCalendar",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+            "name": "ADOTelemetry.ADOSprintsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Finish le now() and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso}&$select=Organization,Project,Team,Sprint,IterationPath,Finish&$orderby=Finish desc&$top=100"
+        },
+        {
+          "refId": "ObservedWork",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and HistoryAvailable eq 1 and InitialIterationPath ne '' and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds}&$select=Organization,Project,Team,InitialIterationPath,WorkItemId,CarriedOver,Resolved&$orderby=Merged desc&$top=20000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Work items",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.22,
+            "drawStyle": "bars",
+            "fillOpacity": 65,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 0,
+            "pointSize": 6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "noValue": "Unavailable",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "WorkItemId (count)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Total WIs"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794f2"
+                }
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DeliveredFlag (sum)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "WIs delivered (resolved without a move)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73bf69"
+                }
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CarriedOver (max) (sum)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "WIs carried over (recorded move)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
+                }
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Carryover rate"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#b877d9"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "Carryover rate"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none",
+          "hideZeros": false
+        }
+      },
+      "pluginVersion": "12.0.4",
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "WorkItemId",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "CarriedOver",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "Resolved",
+                "destinationType": "number"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "fieldName": "WorkItemId",
+                "config": {
+                  "id": "greater",
+                  "options": {
+                    "value": 0
+                  }
+                }
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "CarriedOver",
+                "destinationType": "boolean"
+              },
+              {
+                "targetField": "Resolved",
+                "destinationType": "boolean"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "CarriedOver",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "Resolved",
+                "destinationType": "number"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "format": "regexp",
+            "source": "InitialIterationPath",
+            "regExp": "/^(?<IterationPath>.+)$/",
+            "replace": false
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Organization": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Project": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Team": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "IterationPath": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "WorkItemId": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "CarriedOver": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "max"
+                ]
+              },
+              "Resolved": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "max"
+                ]
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Stayed",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "fixed": "1"
+              },
+              "operator": "-",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CarriedOver (max)"
+                }
+              }
+            },
+            "replaceFields": false
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "DeliveredFlag",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Resolved (max)"
+                }
+              },
+              "operator": "*",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Stayed"
+                }
+              }
+            },
+            "replaceFields": false
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Organization": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Project": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Team": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "IterationPath": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "WorkItemId": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "count"
+                ]
+              },
+              "DeliveredFlag": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              },
+              "CarriedOver (max)": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Organization",
+                "Project",
+                "Team",
+                "IterationPath",
+                "WorkItemId (count)",
+                "DeliveredFlag (sum)",
+                "CarriedOver (max) (sum)"
+              ]
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Finish",
+                "destinationType": "time"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "SprintCalendar"
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Organization": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Project": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Team": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "IterationPath": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Sprint": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Finish": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "max"
+                ]
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "SprintCalendar"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "fieldName": "Sprint",
+                "config": {
+                  "id": "isNotNull",
+                  "options": {}
+                }
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Finish (max)",
+                "destinationType": "time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Carryover rate",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CarriedOver (max) (sum)"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "WorkItemId (count)"
+                }
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Finish (max)",
+                "WorkItemId (count)",
+                "DeliveredFlag (sum)",
+                "CarriedOver (max) (sum)",
+                "Carryover rate"
+              ]
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Finish (max)",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Story points by sprint",
+      "description": "Observed story points use recorded estimates on distinct PR-linked items grouped by their initial sprint. Delivered points are from currently resolved items without a recorded move. Carried-over points are from items with a recorded iteration move. Missing estimates are excluded. Sprint-start commitment and delivery by sprint close are unavailable. The line shows carried-over points divided by observed points. A sprint with zero observed points has no rate.",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 14,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "SprintCalendar",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+            "name": "ADOTelemetry.ADOSprintsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Finish le now() and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso}&$select=Organization,Project,Team,Sprint,IterationPath,Finish&$orderby=Finish desc&$top=100"
+        },
+        {
+          "refId": "ObservedWork",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and HistoryAvailable eq 1 and InitialIterationPath ne '' and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds}&$select=Organization,Project,Team,InitialIterationPath,WorkItemId,CarriedOver,Resolved,StoryPoints&$orderby=Merged desc&$top=20000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Story points",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.22,
+            "drawStyle": "bars",
+            "fillOpacity": 65,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 0,
+            "pointSize": 6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "Unavailable",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "StoryPoints (max) (sum)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Observed SPs"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#5794f2"
+                }
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DeliveredPoints (sum)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Delivered SPs (resolved without a move)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73bf69"
+                }
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CarriedPoints (sum)"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Carried-over SPs (recorded move)"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
+                }
+              },
+              {
+                "id": "custom.barAlignment",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SP carryover rate"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#b877d9"
+                }
+              },
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              },
+              {
+                "id": "min",
+                "value": 0
+              },
+              {
+                "id": "max",
+                "value": 1
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              },
+              {
+                "id": "custom.axisLabel",
+                "value": "SP carryover rate"
+              },
+              {
+                "id": "custom.drawStyle",
+                "value": "line"
+              },
+              {
+                "id": "custom.lineWidth",
+                "value": 3
+              },
+              {
+                "id": "custom.fillOpacity",
+                "value": 0
+              },
+              {
+                "id": "custom.showPoints",
+                "value": "always"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none",
+          "hideZeros": false
+        }
+      },
+      "pluginVersion": "12.0.4",
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "WorkItemId",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "CarriedOver",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "Resolved",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "StoryPoints",
+                "destinationType": "number"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "fieldName": "WorkItemId",
+                "config": {
+                  "id": "greater",
+                  "options": {
+                    "value": 0
+                  }
+                }
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "CarriedOver",
+                "destinationType": "boolean"
+              },
+              {
+                "targetField": "Resolved",
+                "destinationType": "boolean"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "CarriedOver",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "Resolved",
+                "destinationType": "number"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "extractFields",
+          "options": {
+            "format": "regexp",
+            "source": "InitialIterationPath",
+            "regExp": "/^(?<IterationPath>.+)$/",
+            "replace": false
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Organization": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Project": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Team": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "IterationPath": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "WorkItemId": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "CarriedOver": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "max"
+                ]
+              },
+              "Resolved": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "max"
+                ]
+              },
+              "StoryPoints": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "max"
+                ]
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Stayed",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "fixed": "1"
+              },
+              "operator": "-",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CarriedOver (max)"
+                }
+              }
+            },
+            "replaceFields": false
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "DeliveredFlag",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Resolved (max)"
+                }
+              },
+              "operator": "*",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Stayed"
+                }
+              }
+            },
+            "replaceFields": false
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "filterByValue",
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          },
+          "options": {
+            "filters": [
+              {
+                "fieldName": "StoryPoints (max)",
+                "config": {
+                  "id": "isNotNull",
+                  "options": {}
+                }
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          }
+        },
+        {
+          "id": "calculateField",
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          },
+          "options": {
+            "mode": "binary",
+            "alias": "DeliveredPoints",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StoryPoints (max)"
+                }
+              },
+              "operator": "*",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DeliveredFlag"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          },
+          "options": {
+            "mode": "binary",
+            "alias": "CarriedPoints",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StoryPoints (max)"
+                }
+              },
+              "operator": "*",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CarriedOver (max)"
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Organization": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Project": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Team": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "IterationPath": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "StoryPoints (max)": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              },
+              "DeliveredPoints": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              },
+              "CarriedPoints": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "sum"
+                ]
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Organization",
+                "Project",
+                "Team",
+                "IterationPath",
+                "StoryPoints (max) (sum)",
+                "DeliveredPoints (sum)",
+                "CarriedPoints (sum)"
+              ]
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "ObservedWork"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Finish",
+                "destinationType": "time"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "SprintCalendar"
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Organization": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Project": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Team": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "IterationPath": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Sprint": {
+                "operation": "groupby",
+                "aggregations": []
+              },
+              "Finish": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "max"
+                ]
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "SprintCalendar"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "filterByValue",
+          "options": {
+            "filters": [
+              {
+                "fieldName": "Sprint",
+                "config": {
+                  "id": "isNotNull",
+                  "options": {}
+                }
+              }
+            ],
+            "match": "all",
+            "type": "include"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Finish (max)",
+                "destinationType": "time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "SP carryover rate",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CarriedPoints (sum)"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StoryPoints (max) (sum)"
+                }
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Finish (max)",
+                "StoryPoints (max) (sum)",
+                "DeliveredPoints (sum)",
+                "CarriedPoints (sum)",
+                "SP carryover rate"
+              ]
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Finish (max)",
+                "desc": false
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "gapit-htmlgraphics-panel",
+      "title": "Cycle time by sprint and work-item type",
+      "description": "Median Active → Resolved time for distinct PR-linked work items. One sprint shows colored dots on the same day axis and a dashed overall median; multiple selected sprints or All show a comparison table.",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "CycleSprintCalendar",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+            "name": "ADOTelemetry.ADOSprintsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and (Sprint in (${Sprint:singlequote}) or ('__all' in (${Sprint:singlequote}) and ('all' in (${SprintScope:singlequote}) or Sprint eq '${LatestCompletedSprint:raw}'))) and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso}&$select=Sprint,IterationPath,Finish&$orderby=Finish desc&$top=100"
+        },
+        {
+          "refId": "CycleWork",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds} and MergedSprintPath ne '' and Resolved ne null and ActiveToResolved ne null)/groupby((MergedSprintPath,WorkItemId,WorkItemType,ActiveToResolved))&$top=20000"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "codeData": "{}",
+        "css": "[data-cycle]{padding:5px 12px}[data-cycle] p{margin:4px 0 10px;opacity:.82}[data-cycle] ul{list-style:none;padding:0;margin:0}[data-cycle] li{display:grid;grid-template-columns:minmax(5rem,9rem) minmax(2rem,1fr) minmax(7rem,12rem);gap:10px;align-items:center;padding:5px 0}[data-cycle] li>span:last-child{text-align:right;font-variant-numeric:tabular-nums}[data-cycle] .bar{height:9px;display:block;background:rgba(127,127,127,.2);border-radius:8px;overflow:hidden}[data-cycle] .bar>span{display:block;height:100%;background:#5794f2;border-radius:8px}@media(max-width:500px){[data-cycle] li{grid-template-columns:1fr 1fr}[data-cycle] .bar{display:none}} .cycle-table{overflow:auto}.cycle-table table{border-collapse:collapse;width:100%;text-align:left}.cycle-table th,.cycle-table td{padding:5px 8px;white-space:nowrap;border-bottom:1px solid rgba(127,127,127,.3)} [data-cycle] .cycle-dot-plot{display:grid;grid-template-columns:minmax(5rem,10rem) minmax(4rem,1fr) minmax(7rem,12rem);column-gap:12px;row-gap:0;align-items:center;padding:0 6px}.cycle-axis-title{font-size:12px;opacity:.8}.cycle-axis{height:20px;position:relative;margin:0 7px}.cycle-axis span{position:absolute;transform:translateX(-50%);white-space:nowrap;font-size:12px;opacity:.82}.cycle-dot-track{position:relative;height:28px;margin:0 7px}.cycle-dot-track::before{content:\"\";position:absolute;inset:50% 0 auto;border-top:1px solid rgba(127,127,127,.36)}.cycle-dot{display:block;position:absolute;top:50%;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 1px rgba(127,127,127,.55)}.cycle-overall{position:absolute;top:0;bottom:0;border-left:2px dashed currentColor;opacity:.48;transform:translateX(-1px)}.cycle-dot-value{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}.cycle-dot-key::before{content:\"\";display:inline-block;width:17px;border-top:2px dashed currentColor;margin:0 6px 3px 0;opacity:.65}.cycle-dot-key{font-size:12px!important;margin:6px 0 0!important}@media(max-width:500px){[data-cycle] .cycle-dot-plot{grid-template-columns:minmax(4rem,6rem) minmax(3rem,1fr) minmax(4rem,7rem);column-gap:5px;font-size:12px}.cycle-dot-value{font-size:11px}.cycle-axis span{font-size:10px}} .cycle-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:8px}.cycle-comparison section{border:1px solid rgba(127,127,127,.3);border-radius:5px;padding:6px 8px}.cycle-comparison ul{padding-left:0}.cycle-comparison li{display:block;font-size:12px;padding:1px 0}.cycle-comparison p{margin:2px 0}",
+        "html": "<div data-cycle></div>",
+        "onInit": "",
+        "onRender": "(function typedCycle(){\n const root=htmlNode.querySelector(\"[data-cycle]\");\n const el=(tag,val)=>{const n=document.createElement(tag);if(val!==undefined)n.textContent=val;return n};\n root.replaceChildren();\n if([\"Loading\",\"Streaming\",\"NotStarted\"].includes(data.state)){const p=el(\"p\",\"Loading cycle time…\");p.setAttribute(\"role\",\"status\");root.append(p);return;}\n if(data.state===\"Error\"||data.error||data.errors?.length){root.append(el(\"p\",\"Could not load cycle time. See Inspect → Query.\"));return;}\n const rows=id=>data.series.filter(f=>f.refId===id||f.name===id).flatMap(f=>Array.from({length:f.length},(_,i)=>Object.fromEntries(f.fields.map(x=>[x.name,typeof x.values?.get===\"function\"?x.values.get(i):x.values?.[i]]))));\n const dates=rows(\"CycleSprintCalendar\").sort((a,b)=>Date.parse(b.Finish)-Date.parse(a.Finish)),raw=rows(\"CycleWork\");\n if(raw.length>=20000){root.append(el(\"p\",\"Result limit reached. Narrow the date range before interpreting cycle time.\"));return;}\n const groups=new Map();\n for(const r of raw){\n  if(!r.MergedSprintPath||!r.WorkItemId||Number(r.WorkItemId)===0||r.ActiveToResolved==null||r.ActiveToResolved===\"\")continue;\n  const seconds=Number(r.ActiveToResolved);\n  if(!Number.isFinite(seconds)||seconds<0)continue;\n  if(!groups.has(r.MergedSprintPath))groups.set(r.MergedSprintPath,new Map());\n  const byId=groups.get(r.MergedSprintPath),id=String(r.WorkItemId),item=byId.get(id)??{seconds:0,types:new Set()};\n  item.seconds=Math.max(item.seconds,seconds);if(String(r.WorkItemType??\"\").trim())item.types.add(String(r.WorkItemType).trim());byId.set(id,item);\n }\n const selected=new URL(window.location.href).searchParams.getAll(\"var-Sprint\").filter(s=>s!==\"All\"&&s!==\"$__all\");\n const seen=new Set(),recent=dates.filter(x=>x.IterationPath&&!seen.has(x.IterationPath)&&seen.add(x.IterationPath)).slice(0,selected.length>1?100:8);\n if(!recent.length){root.append(el(\"p\",\"No sprints for this selection and time range.\"));return;}\n const values=recent.map(s=>{const types=new Map();const items=[...(groups.get(s.IterationPath)?.values()??[])];for(const it of items){const type=it.types.size===1?[...it.types][0]:it.types.size?\"Conflicting type\":\"Type unavailable\";if(!types.has(type))types.set(type,[]);types.get(type).push(it.seconds);}return {s,types,all:items.map(x=>x.seconds)};});\n const types=Array.from(new Set(values.flatMap(x=>[...x.types.keys()]))).sort((a,b)=>a.localeCompare(b));\n const med=a=>{if(!a?.length)return null;const xs=[...a].sort((a,b)=>a-b),n=xs.length;return (xs[Math.floor((n-1)/2)]+xs[Math.floor(n/2)])/172800};\n const display=a=>{const d=med(a);return d===null?\"—\":`${d.toLocaleString(undefined,{maximumFractionDigits:1})} days · ${a.length} ${a.length===1?\"item\":\"items\"}`;};\n root.append(el(\"p\",\"Median Active → Resolved time for distinct PR-linked work items, grouped by merge sprint and work-item type.\"));\n if(!types.length){root.append(el(\"p\",\"No measured cycle times in this selection.\"));return;}\n if(values.length===1){\n  const first=values[0], overall=med(first.all);\n  const ceiling=Math.max(1,overall??0,...types.map(t=>med(first.types.get(t))??0));\n  const rough=ceiling/4, pow=10**Math.floor(Math.log10(rough));\n  const step=([1,2,2.5,5,10].find(n=>n*pow>=rough)??10)*pow;\n  const max=step*Math.ceil(ceiling/step);\n  const label=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});\n  const palette=[\"#5794f2\",\"#ff9830\",\"#b877d9\",\"#56bc91\",\"#f2495c\",\"#e0b400\"];\n  const colors={\"Bug\":\"#ff9830\",\"User Story\":\"#5794f2\",\"Task\":\"#b877d9\",\"Feature\":\"#56bc91\"};\n  const color=t=>colors[t]??palette[Array.from(t).reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,0)%palette.length];\n  const p=el(\"div\");p.className=\"cycle-dot-plot\";\n  const axis=el(\"div\");axis.className=\"cycle-axis\";\n  for(let i=0;i<=Math.round(max/step);i++){const at=i*step,tick=el(\"span\",label(at));tick.style.left=(100*at/max)+\"%\";axis.append(tick);}\n  const axisTitle=el(\"div\",\"Days\");axisTitle.className=\"cycle-axis-title\";p.append(axisTitle,axis,el(\"span\"));\n  for(const type of types){\n   const a=first.types.get(type),d=med(a),name=el(\"strong\",type),track=el(\"div\"),value=el(\"span\",display(a));\n   track.className=\"cycle-dot-track\";track.setAttribute(\"aria-hidden\",\"true\");value.className=\"cycle-dot-value\";\n   if(overall!==null){const marker=el(\"span\");marker.className=\"cycle-overall\";marker.style.left=(100*overall/max)+\"%\";track.append(marker);}\n   const dot=el(\"span\");dot.className=\"cycle-dot\";dot.style.left=(100*d/max)+\"%\";dot.style.backgroundColor=color(type);track.append(dot);\n   p.append(name,track,value);\n  }\n  const key=el(\"p\",\"Overall median: \"+display(first.all));key.className=\"cycle-dot-key\";\n  root.append(p,key);return;\n }\n const comparison=el(\"div\");comparison.className=\"cycle-comparison\";\n for(const v of values){\n  const block=el(\"section\");block.append(el(\"strong\",v.s.Sprint||v.s.IterationPath),el(\"p\",\"All types: \"+display(v.all)));\n  const entries=el(\"ul\");for(const type of types){if(!v.types.has(type))continue;entries.append(el(\"li\",type+\" · \"+display(v.types.get(type))));}\n  block.append(entries);comparison.append(block);\n }\n root.append(comparison);\n})();",
+        "centerAlignContent": false,
+        "add100Percentage": false,
+        "SVGBaseFix": true,
+        "rootCSS": ""
+      }
+    },
+    {
+      "id": 10,
+      "title": "Sprint delivery and carryover evidence",
+      "type": "row",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 5,
+          "title": "Sprint delivery and carryover",
+          "type": "table",
+          "description": "Counts use distinct PR-linked work items with recorded initial assignment. Items carried over counts observed items with a recorded iteration move. Unavailable indicates no matched evidence.",
+          "gridPos": {
+            "x": 0,
+            "y": 31,
+            "w": 24,
+            "h": 8
+          },
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "targets": [
+            {
+              "refId": "ObservedWork",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+                "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and HistoryAvailable eq 1 and InitialIterationPath ne '' and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds}&$select=Organization,Project,Team,InitialIterationPath,WorkItemId,CarriedOver,Resolved&$orderby=Merged desc&$top=20000"
+            },
+            {
+              "refId": "ResolvedWork",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+                "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and HistoryAvailable eq 1 and InitialIterationPath ne '' and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds}&$select=Organization,Project,Team,InitialIterationPath,WorkItemId,CarriedOver,Resolved&$orderby=Merged desc&$top=20000"
+            },
+            {
+              "refId": "MovedWork",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+                "name": "ADOTelemetry.ADOWorkItemFlowTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and HistoryAvailable eq 1 and InitialIterationPath ne '' and Merged ge ${__from:date:seconds} and Merged lt ${__to:date:seconds}&$select=Organization,Project,Team,InitialIterationPath,WorkItemId,CarriedOver,Resolved&$orderby=Merged desc&$top=20000"
+            },
+            {
+              "refId": "SprintCalendar",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOSprintsTyped",
+                "name": "ADOTelemetry.ADOSprintsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOSprintsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Team in (${Team:singlequote}) and (Sprint in (${Sprint:singlequote}) or ('__all' in (${Sprint:singlequote}) and ('all' in (${SprintScope:singlequote}) or Sprint eq '${LatestCompletedSprint:raw}'))) and Finish ge ${__from:date:iso} and Finish lt ${__to:date:iso}&$select=Organization,Project,Team,Sprint,IterationPath,Finish&$orderby=Finish desc&$top=100"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "convertFieldType",
+              "filter": {
+                "id": "byRefId",
+                "options": "ObservedWork"
+              },
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "WorkItemId",
+                    "destinationType": "number"
+                  },
+                  {
+                    "targetField": "CarriedOver",
+                    "destinationType": "number"
+                  },
+                  {
+                    "targetField": "Resolved",
+                    "destinationType": "number"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterByValue",
+              "filter": {
+                "id": "byRefId",
+                "options": "ObservedWork"
+              },
+              "options": {
+                "filters": [
+                  {
+                    "fieldName": "WorkItemId",
+                    "config": {
+                      "id": "greater",
+                      "options": {
+                        "value": 0
+                      }
+                    }
+                  }
+                ],
+                "match": "all",
+                "type": "include"
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "filter": {
+                "id": "byRefId",
+                "options": "ResolvedWork"
+              },
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "WorkItemId",
+                    "destinationType": "number"
+                  },
+                  {
+                    "targetField": "CarriedOver",
+                    "destinationType": "number"
+                  },
+                  {
+                    "targetField": "Resolved",
+                    "destinationType": "number"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterByValue",
+              "filter": {
+                "id": "byRefId",
+                "options": "ResolvedWork"
+              },
+              "options": {
+                "filters": [
+                  {
+                    "fieldName": "WorkItemId",
+                    "config": {
+                      "id": "greater",
+                      "options": {
+                        "value": 0
+                      }
+                    }
+                  }
+                ],
+                "match": "all",
+                "type": "include"
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "filter": {
+                "id": "byRefId",
+                "options": "MovedWork"
+              },
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "WorkItemId",
+                    "destinationType": "number"
+                  },
+                  {
+                    "targetField": "CarriedOver",
+                    "destinationType": "number"
+                  },
+                  {
+                    "targetField": "Resolved",
+                    "destinationType": "number"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterByValue",
+              "filter": {
+                "id": "byRefId",
+                "options": "MovedWork"
+              },
+              "options": {
+                "filters": [
+                  {
+                    "fieldName": "WorkItemId",
+                    "config": {
+                      "id": "greater",
+                      "options": {
+                        "value": 0
+                      }
+                    }
+                  }
+                ],
+                "match": "all",
+                "type": "include"
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Team",
+                    "InitialIterationPath",
+                    "WorkItemId",
+                    "CarriedOver",
+                    "Resolved",
+                    "Organization",
+                    "Project"
+                  ]
+                }
+              },
+              "filter": {
+                "id": "byRefId",
+                "options": "ObservedWork"
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Team",
+                    "InitialIterationPath",
+                    "WorkItemId",
+                    "CarriedOver",
+                    "Resolved",
+                    "Organization",
+                    "Project"
+                  ]
+                }
+              },
+              "filter": {
+                "id": "byRefId",
+                "options": "ResolvedWork"
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Team",
+                    "InitialIterationPath",
+                    "WorkItemId",
+                    "CarriedOver",
+                    "Resolved",
+                    "Organization",
+                    "Project"
+                  ]
+                }
+              },
+              "filter": {
+                "id": "byRefId",
+                "options": "MovedWork"
+              }
+            },
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "CarriedOver": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "InitialIterationPath": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Resolved": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "Team": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "WorkItemId": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Organization": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Project": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  }
+                }
+              },
+              "filter": {
+                "id": "byRefId",
+                "options": "ObservedWork"
+              }
+            },
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "CarriedOver": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "InitialIterationPath": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Resolved": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "Team": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "WorkItemId": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Organization": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Project": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  }
+                }
+              },
+              "filter": {
+                "id": "byRefId",
+                "options": "ResolvedWork"
+              }
+            },
+            {
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "CarriedOver": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "InitialIterationPath": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Resolved": {
+                    "aggregations": [
+                      "max"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "Team": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "WorkItemId": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Organization": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Project": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  }
+                }
+              },
+              "filter": {
+                "id": "byRefId",
+                "options": "MovedWork"
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "ResolvedWork"
+              },
+              "id": "filterByValue",
+              "options": {
+                "filters": [
+                  {
+                    "config": {
+                      "id": "equal",
+                      "options": {
+                        "value": 0
+                      }
+                    },
+                    "fieldName": "CarriedOver (max)"
+                  },
+                  {
+                    "config": {
+                      "id": "greater",
+                      "options": {
+                        "value": 0
+                      }
+                    },
+                    "fieldName": "Resolved (max)"
+                  }
+                ],
+                "match": "all",
+                "type": "include"
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "ObservedWork"
+              },
+              "id": "organize",
+              "options": {
+                "renameByName": {
+                  "WorkItemId": "Observed"
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "ObservedWork"
+              },
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "InitialIterationPath": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Observed": {
+                    "aggregations": [
+                      "distinctCount"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "Team": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Organization": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Project": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  }
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "ResolvedWork"
+              },
+              "id": "organize",
+              "options": {
+                "renameByName": {
+                  "WorkItemId": "Completed"
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "ResolvedWork"
+              },
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "Completed": {
+                    "aggregations": [
+                      "distinctCount"
+                    ],
+                    "operation": "aggregate"
+                  },
+                  "InitialIterationPath": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Team": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Organization": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Project": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  }
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "MovedWork"
+              },
+              "id": "organize",
+              "options": {
+                "renameByName": {
+                  "WorkItemId": "Moved"
+                }
+              }
+            },
+            {
+              "filter": {
+                "id": "byRefId",
+                "options": "MovedWork"
+              },
+              "id": "groupBy",
+              "options": {
+                "fields": {
+                  "InitialIterationPath": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Team": {
+                    "aggregations": [],
+                    "operation": "groupby"
+                  },
+                  "Organization": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Project": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "CarriedOver (max)": {
+                    "operation": "aggregate",
+                    "aggregations": [
+                      "sum"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "id": "extractFields",
+              "filter": {
+                "id": "byRefId",
+                "options": "ObservedWork"
+              },
+              "options": {
+                "format": "regexp",
+                "regExp": "/^(?<IterationPath>.+)$/",
+                "source": "InitialIterationPath",
+                "replace": false
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "filter": {
+                "id": "byRefId",
+                "options": "ObservedWork"
+              },
+              "options": {
+                "include": {
+                  "names": [
+                    "Organization",
+                    "Project",
+                    "Team",
+                    "IterationPath",
+                    "Observed (distinctCount)"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "extractFields",
+              "filter": {
+                "id": "byRefId",
+                "options": "ResolvedWork"
+              },
+              "options": {
+                "format": "regexp",
+                "regExp": "/^(?<IterationPath>.+)$/",
+                "source": "InitialIterationPath",
+                "replace": false
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "filter": {
+                "id": "byRefId",
+                "options": "ResolvedWork"
+              },
+              "options": {
+                "include": {
+                  "names": [
+                    "Organization",
+                    "Project",
+                    "Team",
+                    "IterationPath",
+                    "Completed (distinctCount)"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "extractFields",
+              "filter": {
+                "id": "byRefId",
+                "options": "MovedWork"
+              },
+              "options": {
+                "format": "regexp",
+                "regExp": "/^(?<IterationPath>.+)$/",
+                "source": "InitialIterationPath",
+                "replace": false
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "filter": {
+                "id": "byRefId",
+                "options": "MovedWork"
+              },
+              "options": {
+                "include": {
+                  "names": [
+                    "Organization",
+                    "Project",
+                    "Team",
+                    "IterationPath",
+                    "CarriedOver (max) (sum)"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "groupBy",
+              "filter": {
+                "id": "byRefId",
+                "options": "SprintCalendar"
+              },
+              "options": {
+                "fields": {
+                  "Organization": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Project": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Team": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Sprint": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "IterationPath": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  },
+                  "Finish": {
+                    "operation": "groupby",
+                    "aggregations": []
+                  }
+                }
+              }
+            },
+            {
+              "id": "merge",
+              "options": {}
+            },
+            {
+              "id": "filterByValue",
+              "options": {
+                "filters": [
+                  {
+                    "fieldName": "Sprint",
+                    "config": {
+                      "id": "isNotNull",
+                      "options": {}
+                    }
+                  }
+                ],
+                "match": "all",
+                "type": "include"
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Sprint",
+                    "Finish",
+                    "Observed (distinctCount)",
+                    "Completed (distinctCount)",
+                    "CarriedOver (max) (sum)",
+                    "Organization",
+                    "Project",
+                    "Team",
+                    "IterationPath"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "sortBy",
+              "options": {
+                "sort": [
+                  {
+                    "field": "Finish",
+                    "desc": true
+                  }
+                ]
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "Sprint": 0,
+                  "Finish": 1,
+                  "Observed (distinctCount)": 2,
+                  "Completed (distinctCount)": 3,
+                  "Organization": 5,
+                  "Project": 6,
+                  "Team": 7,
+                  "IterationPath": 8,
+                  "CarriedOver (max) (sum)": 4
+                },
+                "renameByName": {
+                  "Observed (distinctCount)": "Observed",
+                  "Completed (distinctCount)": "Completed"
+                }
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Unavailable"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Sprint"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Sprint"
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "View carryover evidence",
+                        "url": "/Grafana/d/cmf-ado-sprint-handoff/sprint-handoff?orgId=${__org}&from=${__from}&to=${__to}&${Organization:queryparam}&${Project:queryparam}&${Team:queryparam}&var-Sprint=${__data.fields[\"Sprint\"]:percentencode}&var-IterationPath=${__data.fields[\"IterationPath\"]:percentencode}",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Finish"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Finished"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Observed"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Work items observed"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Completed"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Resolved without a recorded move"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "CarriedOver (max) (sum)"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Items carried over (recorded move)"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Organization"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Organization"
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Project"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Project"
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Team"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Team"
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "IterationPath"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Iteration path"
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {}
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1124 @@
+{
+  "id": null,
+  "uid": "cmf-ado-pipeline-investigation",
+  "title": "Pipeline investigation",
+  "description": "Uses packaged ADO Telemetry datasets.",
+  "schemaVersion": 41,
+  "version": 0,
+  "editable": true,
+  "tags": [
+    "ado-telemetry"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "refresh": "",
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "allValue": "'__select_scope__'",
+        "current": {
+          "text": "All",
+          "value": [
+            "$__all"
+          ],
+          "selected": true
+        },
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "includeAll": true,
+        "label": "Organization (select to load)",
+        "multi": true,
+        "name": "Organization",
+        "options": [],
+        "query": {
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=groupby((Organization))&$select=Organization&$orderby=Organization",
+          "usePost": true
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query",
+        "skipUrlSync": false,
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "allValue": "'__select_scope__'",
+        "current": {
+          "text": "All",
+          "value": [
+            "$__all"
+          ],
+          "selected": true
+        },
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "includeAll": true,
+        "label": "Project (select to load)",
+        "multi": true,
+        "name": "Project",
+        "options": [],
+        "query": {
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})))/groupby((Project))&$select=Project&$orderby=Project",
+          "usePost": true
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query",
+        "skipUrlSync": false,
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Run",
+        "label": "Run ID",
+        "type": "textbox",
+        "hide": 0,
+        "skipUrlSync": false,
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "text": "0",
+            "value": "0",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "ReturnPR",
+        "label": "PR return context",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "allValue": "'__all'",
+        "current": {
+          "text": "All",
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "includeAll": true,
+        "label": "Repository",
+        "multi": true,
+        "name": "Repository",
+        "options": [],
+        "query": {
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})))/groupby((Repository))&$select=Repository&$orderby=Repository",
+          "usePost": true
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query",
+        "hide": 2
+      },
+      {
+        "allValue": "'__all'",
+        "current": {
+          "text": "All",
+          "value": [
+            "$__all"
+          ],
+          "selected": true
+        },
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "includeAll": true,
+        "label": "Team",
+        "multi": true,
+        "name": "Team",
+        "options": [],
+        "query": {
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})))/groupby((Team))&$select=Team&$orderby=Team",
+          "usePost": true
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query",
+        "hide": 2,
+        "skipUrlSync": false
+      },
+      {
+        "allValue": "'__all'",
+        "current": {
+          "text": "All",
+          "value": [
+            "$__all"
+          ]
+        },
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "includeAll": true,
+        "label": "Target branch",
+        "multi": true,
+        "name": "TargetBranch",
+        "options": [],
+        "query": {
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$apply=filter(('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})))/groupby((TargetBranch))&$select=TargetBranch&$orderby=TargetBranch",
+          "usePost": true
+        },
+        "refresh": 1,
+        "regex": "",
+        "sort": 1,
+        "type": "query",
+        "hide": 2
+      },
+      {
+        "name": "PR",
+        "label": "PR ID (0 = recent PRs)",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "text": "0",
+            "value": "0",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "PRRepository",
+        "label": "Selected PR repository",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "RunOrganization",
+        "label": "Run organization",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      },
+      {
+        "name": "RunProject",
+        "label": "Run project",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [
+          {
+            "text": "",
+            "value": "",
+            "selected": true
+          }
+        ]
+      }
+    ]
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "gapit-htmlgraphics-panel",
+      "title": "Run summary",
+      "description": "Selected run and the return link to the originating PR.",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "SelectedRun",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+            "name": "ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and BuildId in (${Run:csv}) and ('' in (${RunOrganization:singlequote}) or Organization in (${RunOrganization:singlequote})) and ('' in (${RunProject:singlequote}) or Project in (${RunProject:singlequote}))&$select=Organization,Project,Repository,BuildId,Pipeline,Role,Reason,Result,QueueSeconds,StartedAt,DurationSeconds&$orderby=StartedAt desc&$top=1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "codeData": "{}",
+        "css": "[data-pilot]{padding:6px 12px}[data-pilot] h3{margin:12px 0 5px;font-size:16px}[data-pilot] p{margin:5px 0;opacity:.86}.pr-links,.pr-facts{display:flex;flex-wrap:wrap;gap:6px 20px;margin:6px 0 8px}.pr-facts dt{font-size:12px;opacity:.82}.pr-facts dd{font-size:16px;font-weight:650;margin:2px 0}.pr-table{max-height:19rem;overflow:auto}.pr-table table{border-collapse:collapse;width:100%;text-align:left}.pr-table th,.pr-table td{padding:5px 9px;border-bottom:1px solid rgba(127,127,127,.3);white-space:nowrap}a{color:inherit;text-decoration:underline}.pr-status{display:inline-block;padding:0 6px;border-radius:4px;background:rgba(127,127,127,.15)}.pr-status.failed{background:rgba(242,73,92,.2)}.pr-status.success{background:rgba(86,188,145,.2)} [data-pilot]{padding:4px 10px 6px}[data-pilot] h3{margin:8px 0 3px;font-size:15px}[data-pilot] p{margin:3px 0;font-size:13px}.pr-table{max-height:10rem}.pr-table th,.pr-table td{padding:3px 8px;line-height:1.35}.pr-facts{margin:4px 0 6px;gap:4px 14px}.pr-facts dd{font-size:14px}.run-detail{border:1px solid rgba(127,127,127,.3);border-radius:5px;margin-top:8px;padding:4px 8px}.run-detail summary{cursor:pointer;font-size:13px;font-weight:650}.run-detail summary:focus-visible{outline:2px solid currentColor;outline-offset:2px} .pr-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5rem,1fr));gap:5px 10px}",
+        "html": "<div data-pilot></div>",
+        "onInit": "",
+        "onRender": "function createPrUi(){\n const root=htmlNode.querySelector(\"[data-pilot]\");\n const here=new URL(window.location.href);\n const el=(tag,val)=>{const a=document.createElement(tag);if(val!==undefined)a.textContent=val;return a;};\n const anchor=(label,url,newTab=false)=>{const a=el(\"a\",label);a.href=url;if(newTab){a.target=\"_blank\";a.rel=\"noopener noreferrer\";}return a;};\n const path=(uid,slug)=>here.pathname.replace(/\\/d\\/[^/]+(?:\\/[^/]*)?\\/?$/,\"/d/\"+uid+\"/\"+slug);\n const rows=id=>data.series.filter(f=>f.refId===id||f.name===id).flatMap(f=>Array.from({length:f.length},(_,i)=>Object.fromEntries(f.fields.map(k=>[k.name,typeof k.values?.get===\"function\"?k.values.get(i):k.values?.[i]]))));\n const numeric=value=>/^[1-9]\\d*$/.test(String(value??\"\"));\n const formatTime=value=>{if(value==null||value===\"\")return \"Unavailable\";const number=Number(value);const t=typeof value===\"number\"||/^\\d+(?:\\.\\d+)?$/.test(String(value))?new Date(number<1e11?number*1000:number):new Date(value);return Number.isFinite(t.getTime())?t.toISOString().slice(0,16).replace(\"T\",\" \")+\" UTC\":\"Unavailable\";};\n const duration=value=>{if(value==null||value===\"\"||!Number.isFinite(Number(value))||Number(value)<0)return \"Unavailable\";const seconds=Number(value);return seconds>=86400?`${(seconds/86400).toFixed(1)} d`:seconds>=3600?`${(seconds/3600).toFixed(1)} h`:seconds>=60?`${(seconds/60).toFixed(1)} min`:`${Math.round(seconds)} s`;};\n function facts(values){const dl=el(\"dl\");dl.className=\"pr-facts\";for(const [k,v] of values){const b=el(\"div\");b.append(el(\"dt\",k),el(\"dd\",v));dl.append(b);}root.append(dl);}\n const fromPrKeys=[\"orgId\",\"from\",\"to\",\"timezone\",\"var-Organization\",\"var-Project\",\"var-Repository\",\"var-Team\",\"var-TargetBranch\",\"var-PR\",\"var-PRRepository\"];\n function pick(source,keys){const q=new URLSearchParams();for(const k of keys)for(const v of source.getAll(k))q.append(k,v);return q;}\n function condition(){\n  if([\"Loading\",\"Streaming\",\"NotStarted\"].includes(data.state)){const p=el(\"p\",\"Loading evidence…\");p.setAttribute(\"role\",\"status\");root.append(p);return false;}\n  if(data.state===\"Error\"||data.error||data.errors?.length){const p=el(\"p\",\"Evidence query failed. See Inspect → Query.\");p.setAttribute(\"role\",\"alert\");root.append(p);if(!data.series.length)return false;}\n  return true;\n }\n return {root,here,el,anchor,path,rows,numeric,formatTime,duration,facts,fromPrKeys,pick,condition};\n}\n(function drawRunPilot(){\n const u=createPrUi(),{root,here,el,anchor,path,rows,numeric,formatTime,duration,facts,fromPrKeys,pick,condition}=u;\n root.replaceChildren();\n const selected=here.searchParams.get(\"var-Run\"),context=pick(new URLSearchParams(here.searchParams.get(\"var-ReturnPR\")||here.search),fromPrKeys);\n const original=context.get(\"var-PR\");\n if(numeric(original))root.append(anchor(\"← Back to PR \"+original,path(\"cmf-ado-pr-flow\",\"pr-flow\")+\"?\"+context));\n else root.append(anchor(\"← PR flow\",path(\"cmf-ado-pr-flow\",\"pr-flow\")+\"?\"+pick(here.searchParams,[\"orgId\",\"from\",\"to\",\"timezone\",\"var-Organization\",\"var-Project\"])));\n if(!numeric(selected)){root.append(el(\"p\",\"Open a run from PR flow or enter its ID in Run ID.\"));return;}\n root.append(el(\"h3\",\"Run \"+selected));\n if(!condition())return;\n const exact=rows(\"SelectedRun\").find(r=>String(r.BuildId)===selected);\n if(!exact){root.append(el(\"p\",\"No run matched this organization, project, and ID.\"));return;}\n facts([[\"Pipeline\",exact.Pipeline||\"Unavailable\"],[\"Result\",exact.Result||\"Unavailable\"],[\"Started\",formatTime(exact.StartedAt)],[\"Run duration\",duration(exact.DurationSeconds)],[\"Queue wait\",duration(exact.QueueSeconds)],[\"Trigger\",exact.Reason||\"Unavailable\"]]);\n if(exact.Organization&&exact.Project)root.append(anchor(\"Open run in Azure DevOps\",\"https://dev.azure.com/\"+encodeURIComponent(exact.Organization)+\"/\"+encodeURIComponent(exact.Project)+\"/_build/results?buildId=\"+selected,true));\n})();",
+        "centerAlignContent": false,
+        "add100Percentage": false,
+        "SVGBaseFix": true,
+        "rootCSS": ""
+      }
+    },
+    {
+      "id": 9,
+      "title": "Stage duration",
+      "description": "Recorded wall-clock duration per stage for this run. Stages can overlap.",
+      "type": "barchart",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "RunStages",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineStagesTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineStagesTyped",
+            "name": "ADOTelemetry.ADOPipelineStagesTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineStagesTyped?$filter=('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and BuildId in (${Run:csv}) and ('' in (${RunOrganization:singlequote}) or Organization in (${RunOrganization:singlequote})) and ('' in (${RunProject:singlequote}) or Project in (${RunProject:singlequote}))&$select=BuildId,Stage,Result,StartedAt,DurationSeconds&$orderby=StartedAt asc&$top=150"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Stage",
+                "DurationSeconds"
+              ]
+            }
+          }
+        }
+      ],
+      "options": {
+        "orientation": "horizontal",
+        "xField": "Stage",
+        "showValue": "auto",
+        "stacking": "none",
+        "legend": {
+          "showLegend": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794f2"
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 2,
+      "title": "Stage failures and warnings",
+      "type": "table",
+      "description": "Failed, canceled, partial, or warning outcomes recorded for this run.",
+      "gridPos": {
+        "x": 12,
+        "y": 6,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "targets": [
+        {
+          "refId": "RunStages",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineStagesTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineStagesTyped",
+            "name": "ADOTelemetry.ADOPipelineStagesTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineStagesTyped?$filter=('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and BuildId in (${Run:csv}) and Result in ('failed','error','canceled','cancelled','abandoned','timedOut','timedout','partiallySucceeded','succeededWithIssues') and ('' in (${RunOrganization:singlequote}) or Organization in (${RunOrganization:singlequote})) and ('' in (${RunProject:singlequote}) or Project in (${RunProject:singlequote}))&$select=BuildId,Stage,Result,StartedAt,DurationSeconds&$orderby=StartedAt asc&$top=150"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Stage",
+                "Result",
+                "StartedAt",
+                "DurationSeconds"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "Stage": 0,
+              "Result": 1,
+              "StartedAt": 2,
+              "DurationSeconds": 3
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stage"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Stage"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Result"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Result"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "StartedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Started"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DurationSeconds"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Duration"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {}
+    },
+    {
+      "id": 10,
+      "title": "Job and step failures and warnings",
+      "type": "row",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 8,
+          "title": "Job and step failures and warnings",
+          "type": "table",
+          "description": "Failed, canceled, partial, or warning outcomes recorded for this run.",
+          "gridPos": {
+            "x": 0,
+            "y": 15,
+            "w": 24,
+            "h": 7
+          },
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "targets": [
+            {
+              "refId": "RunSteps",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineStepsTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineStepsTyped",
+                "name": "ADOTelemetry.ADOPipelineStepsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineStepsTyped?$filter=('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and BuildId in (${Run:csv}) and Result in ('failed','error','canceled','cancelled','abandoned','timedOut','timedout','partiallySucceeded','succeededWithIssues') and ('' in (${RunOrganization:singlequote}) or Organization in (${RunOrganization:singlequote})) and ('' in (${RunProject:singlequote}) or Project in (${RunProject:singlequote}))&$select=BuildId,Stage,StepName,RecordType,Result,Attempt,StartedAt,DurationSeconds&$orderby=StartedAt asc&$top=500"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Stage",
+                    "RecordType",
+                    "StepName",
+                    "Result",
+                    "DurationSeconds"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "Stage": 0,
+                  "RecordType": 1,
+                  "StepName": 2,
+                  "Result": 3,
+                  "DurationSeconds": 4
+                },
+                "renameByName": {}
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Stage"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Stage"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "RecordType"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Type"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StepName"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Job or step"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Result"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Result"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DurationSeconds"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Duration"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {}
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "row",
+      "title": "Full run evidence",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 4,
+          "title": "Stages",
+          "description": "Observed stages for the selected run, ordered by start time. Up to 150 records.",
+          "type": "table",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 14,
+            "w": 24,
+            "h": 5
+          },
+          "targets": [
+            {
+              "refId": "RunStages",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineStagesTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineStagesTyped",
+                "name": "ADOTelemetry.ADOPipelineStagesTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineStagesTyped?$filter=('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and BuildId in (${Run:csv}) and ('' in (${RunOrganization:singlequote}) or Organization in (${RunOrganization:singlequote})) and ('' in (${RunProject:singlequote}) or Project in (${RunProject:singlequote}))&$select=BuildId,Stage,Result,StartedAt,DurationSeconds&$orderby=StartedAt asc&$top=150"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Stage",
+                    "Result",
+                    "StartedAt",
+                    "DurationSeconds"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "Stage": 0,
+                  "Result": 1,
+                  "StartedAt": 2,
+                  "DurationSeconds": 3
+                },
+                "renameByName": {}
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Stage"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Stage"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Result"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Result"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Started"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DurationSeconds"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Duration"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {}
+        },
+        {
+          "id": 5,
+          "title": "Jobs and steps",
+          "description": "Observed jobs and steps for the selected run, ordered by start time. Up to 500 records.",
+          "type": "table",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 19,
+            "w": 24,
+            "h": 10
+          },
+          "targets": [
+            {
+              "refId": "RunSteps",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineStepsTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineStepsTyped",
+                "name": "ADOTelemetry.ADOPipelineStepsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineStepsTyped?$filter=('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and BuildId in (${Run:csv}) and ('' in (${RunOrganization:singlequote}) or Organization in (${RunOrganization:singlequote})) and ('' in (${RunProject:singlequote}) or Project in (${RunProject:singlequote}))&$select=BuildId,Stage,StepName,RecordType,Result,Attempt,StartedAt,DurationSeconds&$orderby=StartedAt asc&$top=500"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "Stage",
+                    "StepName",
+                    "RecordType",
+                    "Result",
+                    "Attempt",
+                    "StartedAt",
+                    "DurationSeconds"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "Stage": 0,
+                  "StepName": 1,
+                  "RecordType": 2,
+                  "Result": 3,
+                  "Attempt": 4,
+                  "StartedAt": 5,
+                  "DurationSeconds": 6
+                },
+                "renameByName": {}
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Stage"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Stage"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StepName"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Job or step"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "RecordType"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Type"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Result"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Result"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Attempt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Attempt"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Started"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DurationSeconds"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Duration"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {}
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "row",
+      "title": "Observed child runs",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 7,
+          "title": "Child runs",
+          "description": "Observed child runs. Open a run to inspect it while keeping the originating PR context.",
+          "type": "table",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 15,
+            "w": 24,
+            "h": 7
+          },
+          "targets": [
+            {
+              "refId": "ChildRuns",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+                "name": "ADOTelemetry.ADOPipelineRunsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=('__all' in (${Organization:singlequote}) or Organization in (${Organization:singlequote})) and ('__all' in (${Project:singlequote}) or Project in (${Project:singlequote})) and ParentBuildId in (${Run:csv}) and ('' in (${RunOrganization:singlequote}) or Organization in (${RunOrganization:singlequote})) and ('' in (${RunProject:singlequote}) or Project in (${RunProject:singlequote}))&$select=BuildId,ParentBuildId,Pipeline,StartedAt,Result&$orderby=StartedAt asc&$top=100"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "BuildId",
+                    "Pipeline",
+                    "Result",
+                    "StartedAt"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "BuildId": 0,
+                  "Pipeline": 1,
+                  "Result": 2,
+                  "StartedAt": 3
+                },
+                "renameByName": {}
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "BuildId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Run"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Inspect child run ${__value.raw}",
+                        "url": "${__url.path}${__url.params:exclude:var-Run}&var-Run=${__value.raw}",
+                        "targetBlank": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Pipeline"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Pipeline"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Result"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Result"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Started"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {}
+        }
+      ]
+    }
+  ]
+}

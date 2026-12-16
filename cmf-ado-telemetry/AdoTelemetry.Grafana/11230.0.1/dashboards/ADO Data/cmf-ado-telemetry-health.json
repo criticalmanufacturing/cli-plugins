@@ -1,0 +1,2179 @@
+{
+  "id": null,
+  "uid": "cmf-ado-telemetry-health",
+  "title": "Telemetry health",
+  "description": "Collector run outcomes and dataset event freshness for a selected organization and project.",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": true,
+  "tags": [
+    "ado-telemetry"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "refresh": "",
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "Organization",
+        "label": "Organization (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "'__select_scope__'",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "definition": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(Organization ne '')/groupby((Organization))&$select=Organization&$orderby=Organization",
+        "description": "Choose a value to load data. All is the unselected state.",
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(Organization ne '')/groupby((Organization))&$select=Organization&$orderby=Organization"
+        }
+      },
+      {
+        "name": "Project",
+        "label": "Project (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "'__select_scope__'",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "definition": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project ne '')/groupby((Project))&$select=Project&$orderby=Project",
+        "description": "Choose a value to load data. All is the unselected state.",
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project ne '')/groupby((Project))&$select=Project&$orderby=Project"
+        }
+      },
+      {
+        "name": "CollectorPipeline",
+        "label": "Collector pipeline (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "refresh": 1,
+        "hide": 0,
+        "multi": false,
+        "includeAll": true,
+        "allValue": "'__select_scope__'",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "skipUrlSync": false,
+        "definition": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pipeline ne '')/groupby((Pipeline))&$select=Pipeline&$orderby=Pipeline",
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pipeline ne '')/groupby((Pipeline))&$select=Pipeline&$orderby=Pipeline"
+        },
+        "description": "Select the pipeline that runs telemetry collection. The dashboard reads its recorded outcome."
+      }
+    ]
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 9,
+      "title": "Latest collector outcome",
+      "description": "Last observed run of the selected collector pipeline. Select the organization, project, and collector pipeline to load it.",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 4
+      },
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "targets": [
+        {
+          "refId": "CollectorLatest",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "name": "ADOTelemetry.ADOPipelineRunsTyped",
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pipeline in (${CollectorPipeline:singlequote}) and StartedAt lt ${__to:date:iso}&$select=Result&$orderby=StartedAt desc&$top=1"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Result"
+              ]
+            }
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Result"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^succeeded$/i",
+                      "result": {
+                        "text": "Succeeded",
+                        "color": "green",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(failed|error|timedout)$/i",
+                      "result": {
+                        "text": "Failed",
+                        "color": "red",
+                        "index": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(partiallysucceeded|succeededwithissues)$/i",
+                      "result": {
+                        "text": "Warnings",
+                        "color": "orange",
+                        "index": 2
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(canceled|cancelled|abandoned)$/i",
+                      "result": {
+                        "text": "Canceled",
+                        "color": "orange",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "title": "Last successful collector run",
+      "description": "Latest recorded successful run of the selected collector pipeline as of the dashboard end. Success here is the run result.",
+      "type": "table",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 16,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "CollectorSuccess",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "name": "ADOTelemetry.ADOPipelineRunsTyped",
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pipeline in (${CollectorPipeline:singlequote}) and Result eq 'succeeded' and FinishedAt ne null and FinishedAt lt ${__to:date:iso}&$select=Organization,Project,Pipeline,BuildId,Result,StartedAt,FinishedAt&$orderby=FinishedAt desc&$top=1"
+        }
+      ],
+      "options": {},
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "BuildId": 0,
+              "Pipeline": 1,
+              "Result": 2,
+              "StartedAt": 3,
+              "FinishedAt": 4,
+              "Organization": 5,
+              "Project": 6
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BuildId"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Run"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Investigate run",
+                    "url": "/Grafana/d/cmf-ado-pipeline-investigation/pipeline-investigation?orgId=${__org}&from=${__from}&to=${__to}&var-Organization=${__data.fields[\"Organization\"]:percentencode}&var-Project=${__data.fields[\"Project\"]:percentencode}&var-RunOrganization=${__data.fields[\"Organization\"]:percentencode}&var-RunProject=${__data.fields[\"Project\"]:percentencode}&var-Run=${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "StartedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Started"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FinishedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Finished"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Organization"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Project"
+            },
+            "properties": [
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "title": "Collector outcomes by day",
+      "description": "Distinct collector runs by recorded outcome and UTC start date. Gaps indicate no observed collector run.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 15,
+        "h": 10
+      },
+      "targets": [
+        {
+          "refId": "OutcomeRuns",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+            "name": "ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pipeline in (${CollectorPipeline:singlequote}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso}&$select=BuildId,Result,StartedAt&$orderby=StartedAt desc,BuildId desc&$top=20000"
+        }
+      ],
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Runs",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.72,
+            "drawStyle": "bars",
+            "fillOpacity": 75,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 0,
+            "pointSize": 6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "outcomes"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short",
+          "min": 0,
+          "displayName": "${__field.labels.Result}"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[^A-Za-z])(?:succeeded)(?:$|[^A-Za-z])/i"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73bf69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[^A-Za-z])(?:failed|error|timed[outO]ut)(?:$|[^A-Za-z])/i"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2495c"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[^A-Za-z])(?:partiallySucceeded|succeededWithIssues)(?:$|[^A-Za-z])/i"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[^A-Za-z])(?:canceled|cancelled|abandoned)(?:$|[^A-Za-z])/i"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "StartedAt",
+                "destinationType": "time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "StartedAt",
+                "destinationType": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "DayIndex",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "fixed": "86400000"
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "UtcDayIndex",
+            "mode": "unary",
+            "replaceFields": false,
+            "unary": {
+              "fieldName": "DayIndex",
+              "operator": "floor"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Day",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "UtcDayIndex"
+                }
+              },
+              "operator": "*",
+              "right": {
+                "fixed": "86400"
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Day": {
+                "operation": "groupby"
+              },
+              "Result": {
+                "operation": "groupby"
+              },
+              "BuildId": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "distinctCount"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Day",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Day",
+                "destinationType": "time",
+                "dateFormat": "X"
+              }
+            ]
+          }
+        },
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "Result"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true,
+              "asFrameName": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Dataset freshness · event age",
+      "description": "Hours since the latest observed event, measured at the dashboard range end. Amber at 24 h, red at 72 h. Bars use a shared 96 h scale; older ages retain their numeric value. Event age cannot confirm whether collection or publication succeeded.",
+      "type": "bargauge",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 4,
+        "w": 9,
+        "h": 10
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "valueMode": "text"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "unit": "h",
+          "decimals": 1,
+          "noValue": "Unavailable",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "green"
+              },
+              {
+                "value": 24,
+                "color": "orange"
+              },
+              {
+                "value": 72,
+                "color": "red"
+              }
+            ]
+          },
+          "max": 96,
+          "displayName": "${__field.name}"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "Freshness1",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "name": "ADOTelemetry.ADOPipelineRunsTyped",
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and StartedAt ne null and StartedAt lt ${__to:date:iso}&$select=StartedAt&$orderby=StartedAt desc&$top=1"
+        },
+        {
+          "refId": "Freshness2",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+          "entitySet": {
+            "name": "ADOTelemetry.ADOWorkItemFlowTyped",
+            "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ObservedAt ne null and ObservedAt lt ${__to:date:seconds} and ObservedAt gt 0&$select=ObservedAt&$orderby=ObservedAt desc&$top=1"
+        },
+        {
+          "refId": "Freshness3",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+          "entitySet": {
+            "name": "ADOTelemetry.ADOAgentJobsTyped",
+            "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOAgentJobsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and QueuedAt ne null and QueuedAt lt ${__to:date:iso}&$select=QueuedAt&$orderby=QueuedAt desc&$top=1"
+        },
+        {
+          "refId": "Freshness4",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOTestRunsTyped",
+          "entitySet": {
+            "name": "ADOTelemetry.ADOTestRunsTyped",
+            "entityType": "UserDefined.ADOTelemetry.ADOTestRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOTestRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and FinishedAt ne null and FinishedAt lt ${__to:date:iso}&$select=FinishedAt&$orderby=FinishedAt desc&$top=1"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "StartedAt",
+                "destinationType": "time"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness1"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "StartedAt",
+                "destinationType": "number"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness1"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "AgeMs",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "fixed": "${__to}"
+              },
+              "operator": "-",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                }
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness1"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Pipeline runs",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AgeMs"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "fixed": "3600000"
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness1"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Pipeline runs"
+              ]
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness1"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "ObservedAt",
+                "destinationType": "time",
+                "dateFormat": "X"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness2"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "ObservedAt",
+                "destinationType": "number"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness2"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "AgeMs",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "fixed": "${__to}"
+              },
+              "operator": "-",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ObservedAt"
+                }
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness2"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Work-item flow",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AgeMs"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "fixed": "3600000"
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness2"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Work-item flow"
+              ]
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness2"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "QueuedAt",
+                "destinationType": "time"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness3"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "QueuedAt",
+                "destinationType": "number"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness3"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "AgeMs",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "fixed": "${__to}"
+              },
+              "operator": "-",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "QueuedAt"
+                }
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness3"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Agent jobs",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AgeMs"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "fixed": "3600000"
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness3"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Agent jobs"
+              ]
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness3"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "FinishedAt",
+                "destinationType": "time"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness4"
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "FinishedAt",
+                "destinationType": "number"
+              }
+            ]
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness4"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "AgeMs",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "fixed": "${__to}"
+              },
+              "operator": "-",
+              "right": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "FinishedAt"
+                }
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness4"
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "mode": "binary",
+            "alias": "Test runs",
+            "replaceFields": false,
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AgeMs"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "fixed": "3600000"
+              }
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness4"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Test runs"
+              ]
+            }
+          },
+          "filter": {
+            "id": "byRefId",
+            "options": "Freshness4"
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Collector failures and run evidence",
+      "type": "row",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 3,
+          "title": "Latest observed collector run",
+          "description": "Most recent observed run as of the dashboard end, including any result recorded by ADO telemetry.",
+          "type": "table",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 15,
+            "w": 24,
+            "h": 4
+          },
+          "targets": [
+            {
+              "refId": "CollectorLatest",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+              "entitySet": {
+                "name": "ADOTelemetry.ADOPipelineRunsTyped",
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pipeline in (${CollectorPipeline:singlequote}) and StartedAt lt ${__to:date:iso}&$select=Organization,Project,Pipeline,BuildId,Result,StartedAt,FinishedAt&$orderby=StartedAt desc&$top=1"
+            }
+          ],
+          "options": {},
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "BuildId": 0,
+                  "Pipeline": 1,
+                  "Result": 2,
+                  "StartedAt": 3,
+                  "FinishedAt": 4,
+                  "Organization": 5,
+                  "Project": 6
+                }
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Unavailable"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "BuildId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Run"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Investigate run",
+                        "url": "/Grafana/d/cmf-ado-pipeline-investigation/pipeline-investigation?orgId=${__org}&from=${__from}&to=${__to}&var-Organization=${__data.fields[\"Organization\"]:percentencode}&var-Project=${__data.fields[\"Project\"]:percentencode}&var-RunOrganization=${__data.fields[\"Organization\"]:percentencode}&var-RunProject=${__data.fields[\"Project\"]:percentencode}&var-Run=${__value.raw}",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Started"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "FinishedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Finished"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Organization"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Project"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 4,
+          "title": "Collector failures and warnings",
+          "description": "Recorded failed, canceled, timed-out, and partial runs in the selected date range. If no rows appear, check the selected pipeline and latest observed run.",
+          "type": "table",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 19,
+            "w": 24,
+            "h": 9
+          },
+          "targets": [
+            {
+              "refId": "CollectorFailures",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+              "entitySet": {
+                "name": "ADOTelemetry.ADOPipelineRunsTyped",
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Pipeline in (${CollectorPipeline:singlequote}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso} and Result in ('failed','error','canceled','cancelled','abandoned','timedOut','timedout','partiallySucceeded','succeededWithIssues')&$select=Organization,Project,Pipeline,BuildId,Result,StartedAt,FinishedAt&$orderby=StartedAt desc&$top=100"
+            }
+          ],
+          "options": {},
+          "transformations": [
+            {
+              "id": "organize",
+              "options": {
+                "indexByName": {
+                  "BuildId": 0,
+                  "Pipeline": 1,
+                  "Result": 2,
+                  "StartedAt": 3,
+                  "FinishedAt": 4,
+                  "Organization": 5,
+                  "Project": 6
+                }
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Unavailable"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "BuildId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Run"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Investigate run",
+                        "url": "/Grafana/d/cmf-ado-pipeline-investigation/pipeline-investigation?orgId=${__org}&from=${__from}&to=${__to}&var-Organization=${__data.fields[\"Organization\"]:percentencode}&var-Project=${__data.fields[\"Project\"]:percentencode}&var-RunOrganization=${__data.fields[\"Organization\"]:percentencode}&var-RunProject=${__data.fields[\"Project\"]:percentencode}&var-Run=${__value.raw}",
+                        "targetBlank": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Started"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "FinishedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Finished"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Organization"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Project"
+                },
+                "properties": [
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "type": "row",
+      "title": "Dataset event timestamps",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 5,
+          "title": "Pipeline runs",
+          "description": "Latest event as of the dashboard end, and age at that point. Event activity can be quiet even when collection succeeds.",
+          "type": "stat",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 28,
+            "w": 6,
+            "h": 5
+          },
+          "targets": [
+            {
+              "refId": "LatestEvent",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+              "entitySet": {
+                "name": "ADOTelemetry.ADOPipelineRunsTyped",
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and StartedAt ne null and StartedAt lt ${__to:date:iso}&$select=StartedAt&$orderby=StartedAt desc&$top=1"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "StartedAt",
+                    "destinationType": "time"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "StartedAt",
+                    "destinationType": "number"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "AgeMs",
+                "replaceFields": false,
+                "binary": {
+                  "left": {
+                    "fixed": "${__to}"
+                  },
+                  "operator": "-",
+                  "right": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "StartedAt"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "AgeHours",
+                "replaceFields": false,
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "AgeMs"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "3600000"
+                  }
+                }
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "StartedAt",
+                    "destinationType": "time",
+                    "dateFormat": "x"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "StartedAt",
+                    "AgeHours"
+                  ]
+                }
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "values": false,
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": ""
+            },
+            "orientation": "horizontal",
+            "textMode": "value_and_name",
+            "colorMode": "none",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Unavailable"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Latest event"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AgeHours"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Age at range end"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "h"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 6,
+          "title": "Work-item flow",
+          "description": "Latest event as of the dashboard end, and age at that point. Event activity can be quiet even when collection succeeds.",
+          "type": "stat",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 6,
+            "y": 28,
+            "w": 6,
+            "h": 5
+          },
+          "targets": [
+            {
+              "refId": "LatestEvent",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped",
+              "entitySet": {
+                "name": "ADOTelemetry.ADOWorkItemFlowTyped",
+                "entityType": "UserDefined.ADOTelemetry.ADOWorkItemFlowTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOWorkItemFlowTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and ObservedAt ne null and ObservedAt lt ${__to:date:seconds} and ObservedAt gt 0&$select=ObservedAt&$orderby=ObservedAt desc&$top=1"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "ObservedAt",
+                    "destinationType": "time",
+                    "dateFormat": "X"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "ObservedAt",
+                    "destinationType": "number"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "AgeMs",
+                "replaceFields": false,
+                "binary": {
+                  "left": {
+                    "fixed": "${__to}"
+                  },
+                  "operator": "-",
+                  "right": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "ObservedAt"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "AgeHours",
+                "replaceFields": false,
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "AgeMs"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "3600000"
+                  }
+                }
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "ObservedAt",
+                    "destinationType": "time",
+                    "dateFormat": "x"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "ObservedAt",
+                    "AgeHours"
+                  ]
+                }
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "values": false,
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": ""
+            },
+            "orientation": "horizontal",
+            "textMode": "value_and_name",
+            "colorMode": "none",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Unavailable"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ObservedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Latest event"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AgeHours"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Age at range end"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "h"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 7,
+          "title": "Agent jobs",
+          "description": "Latest event as of the dashboard end, and age at that point. Event activity can be quiet even when collection succeeds.",
+          "type": "stat",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 12,
+            "y": 28,
+            "w": 6,
+            "h": 5
+          },
+          "targets": [
+            {
+              "refId": "LatestEvent",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped",
+              "entitySet": {
+                "name": "ADOTelemetry.ADOAgentJobsTyped",
+                "entityType": "UserDefined.ADOTelemetry.ADOAgentJobsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOAgentJobsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and QueuedAt ne null and QueuedAt lt ${__to:date:iso}&$select=QueuedAt&$orderby=QueuedAt desc&$top=1"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "QueuedAt",
+                    "destinationType": "time"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "QueuedAt",
+                    "destinationType": "number"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "AgeMs",
+                "replaceFields": false,
+                "binary": {
+                  "left": {
+                    "fixed": "${__to}"
+                  },
+                  "operator": "-",
+                  "right": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "QueuedAt"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "AgeHours",
+                "replaceFields": false,
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "AgeMs"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "3600000"
+                  }
+                }
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "QueuedAt",
+                    "destinationType": "time",
+                    "dateFormat": "x"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "QueuedAt",
+                    "AgeHours"
+                  ]
+                }
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "values": false,
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": ""
+            },
+            "orientation": "horizontal",
+            "textMode": "value_and_name",
+            "colorMode": "none",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Unavailable"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "QueuedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Latest event"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AgeHours"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Age at range end"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "h"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": 8,
+          "title": "Test runs",
+          "description": "Latest event as of the dashboard end, and age at that point. Event activity can be quiet even when collection succeeds.",
+          "type": "stat",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 18,
+            "y": 28,
+            "w": 6,
+            "h": 5
+          },
+          "targets": [
+            {
+              "refId": "LatestEvent",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOTestRunsTyped",
+              "entitySet": {
+                "name": "ADOTelemetry.ADOTestRunsTyped",
+                "entityType": "UserDefined.ADOTelemetry.ADOTestRunsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOTestRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and FinishedAt ne null and FinishedAt lt ${__to:date:iso}&$select=FinishedAt&$orderby=FinishedAt desc&$top=1"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "FinishedAt",
+                    "destinationType": "time"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "FinishedAt",
+                    "destinationType": "number"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "AgeMs",
+                "replaceFields": false,
+                "binary": {
+                  "left": {
+                    "fixed": "${__to}"
+                  },
+                  "operator": "-",
+                  "right": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "FinishedAt"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "id": "calculateField",
+              "options": {
+                "mode": "binary",
+                "alias": "AgeHours",
+                "replaceFields": false,
+                "binary": {
+                  "left": {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "AgeMs"
+                    }
+                  },
+                  "operator": "/",
+                  "right": {
+                    "fixed": "3600000"
+                  }
+                }
+              }
+            },
+            {
+              "id": "convertFieldType",
+              "options": {
+                "conversions": [
+                  {
+                    "targetField": "FinishedAt",
+                    "destinationType": "time",
+                    "dateFormat": "x"
+                  }
+                ]
+              }
+            },
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "FinishedAt",
+                    "AgeHours"
+                  ]
+                }
+              }
+            }
+          ],
+          "options": {
+            "reduceOptions": {
+              "values": false,
+              "calcs": [
+                "lastNotNull"
+              ],
+              "fields": ""
+            },
+            "orientation": "horizontal",
+            "textMode": "value_and_name",
+            "colorMode": "none",
+            "graphMode": "none",
+            "justifyMode": "auto",
+            "wideLayout": true
+          },
+          "fieldConfig": {
+            "defaults": {
+              "noValue": "Unavailable"
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "FinishedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Latest event"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "AgeHours"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Age at range end"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "h"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 1
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1940 @@
+{
+  "id": null,
+  "uid": "cmf-ado-release-flow",
+  "title": "Package release flow",
+  "description": "Select Organization, Project, Environment and Package. Environment and package options follow the dashboard time range. If no version appears, extend the time range to include a known CD run. Back to package clears run focus.",
+  "schemaVersion": 41,
+  "version": 0,
+  "editable": true,
+  "tags": [
+    "ado-telemetry"
+  ],
+  "timezone": "browser",
+  "time": {
+    "from": "now-90d",
+    "to": "now"
+  },
+  "refresh": "",
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "Organization",
+        "label": "Organization (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "definition": "",
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=groupby((Organization))&$select=Organization&$orderby=Organization"
+        },
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Project",
+        "label": "Project (select to load)",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "definition": "",
+        "includeAll": true,
+        "multi": false,
+        "hide": 0,
+        "refresh": 1,
+        "sort": 1,
+        "regex": "",
+        "current": {
+          "text": "All",
+          "value": "$__all",
+          "selected": true
+        },
+        "options": [],
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(Organization in (${Organization:singlequote}))/groupby((Project))&$select=Project&$orderby=Project"
+        },
+        "skipUrlSync": false,
+        "allValue": "'__select_scope__'",
+        "description": "Choose a value from the connected datasource. The initial All option stands for no selection on this dashboard. Drill-down links can preselect this variable."
+      },
+      {
+        "name": "Environment",
+        "label": "Environment",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "definition": "",
+        "includeAll": false,
+        "multi": false,
+        "hide": 0,
+        "refresh": 2,
+        "sort": 1,
+        "regex": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [],
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Role eq 'CD' and Environment ne '' and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso})/groupby((Environment))&$select=Environment&$orderby=Environment"
+        },
+        "description": "Environments with CD activity in the selected time range."
+      },
+      {
+        "name": "PackageVersion",
+        "label": "Package",
+        "type": "query",
+        "datasource": {
+          "type": "criticalmanufacturing-odata-datasource",
+          "uid": "PD36424FC765F148A"
+        },
+        "definition": "",
+        "includeAll": false,
+        "multi": false,
+        "hide": 0,
+        "refresh": 2,
+        "sort": 1,
+        "regex": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "options": [],
+        "query": {
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$apply=filter(Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Role eq 'CD' and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso})/groupby((Version))&$select=Version&$orderby=Version"
+        },
+        "description": "Only package versions recorded on CD runs in the selected environment and time range."
+      },
+      {
+        "name": "Run",
+        "label": "Run focus",
+        "type": "textbox",
+        "hide": 2,
+        "skipUrlSync": false,
+        "query": "0",
+        "current": {
+          "text": "0",
+          "value": "0"
+        },
+        "options": [
+          {
+            "text": "0",
+            "value": "0",
+            "selected": true
+          }
+        ]
+      }
+    ]
+  },
+  "links": [
+    {
+      "type": "link",
+      "title": "Back to package",
+      "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Environment=${Environment:percentencode}&var-PackageVersion=${PackageVersion:percentencode}&var-Run=0",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false
+    }
+  ],
+  "panels": [
+    {
+      "id": 8,
+      "title": "Latest CD release outcome",
+      "description": "Release outcome from the latest CD attempt attributed to the selected package and environment.",
+      "type": "stat",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 5,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+            "name": "ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Version in (${PackageVersion:singlequote}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso} and Role eq 'CD'&$select=ReleaseOutcome&$orderby=StartedAt desc&$top=1"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "ReleaseOutcome"
+              ]
+            }
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "gray"
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ReleaseOutcome"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(ReleasedClean|succeeded)$/i",
+                      "result": {
+                        "text": "Succeeded",
+                        "color": "green",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(ReleasedWithFailures|partiallySucceeded|succeededWithIssues)$/i",
+                      "result": {
+                        "text": "Warnings",
+                        "color": "orange",
+                        "index": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(NotReleased|failed|error|timedOut)$/i",
+                      "result": {
+                        "text": "Failed",
+                        "color": "red",
+                        "index": 2
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(canceled|cancelled|abandoned)$/i",
+                      "result": {
+                        "text": "Canceled",
+                        "color": "orange",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 9,
+      "title": "Latest CD run result",
+      "description": "Pipeline result for that same CD attempt. Result and release outcome are distinct signals.",
+      "type": "stat",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 5,
+        "y": 0,
+        "w": 5,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+            "name": "ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Version in (${PackageVersion:singlequote}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso} and Role eq 'CD'&$select=Result&$orderby=StartedAt desc&$top=1"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Result"
+              ]
+            }
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "gray"
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Result"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(ReleasedClean|succeeded)$/i",
+                      "result": {
+                        "text": "Succeeded",
+                        "color": "green",
+                        "index": 0
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(ReleasedWithFailures|partiallySucceeded|succeededWithIssues)$/i",
+                      "result": {
+                        "text": "Warnings",
+                        "color": "orange",
+                        "index": 1
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(NotReleased|failed|error|timedOut)$/i",
+                      "result": {
+                        "text": "Failed",
+                        "color": "red",
+                        "index": 2
+                      }
+                    }
+                  },
+                  {
+                    "type": "regex",
+                    "options": {
+                      "pattern": "/^(canceled|cancelled|abandoned)$/i",
+                      "result": {
+                        "text": "Canceled",
+                        "color": "orange",
+                        "index": 3
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 10,
+      "title": "Inspect latest CD run",
+      "description": "Open the latest attributed CD attempt and its steps.",
+      "type": "stat",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 0,
+        "w": 4,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+            "name": "ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Version in (${PackageVersion:singlequote}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso} and Role eq 'CD'&$select=BuildId&$orderby=StartedAt desc&$top=1"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "BuildId"
+              ]
+            }
+          }
+        }
+      ],
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "textMode": "value",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "Unavailable",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "gray"
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BuildId"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Inspect run ${__value.raw}",
+                    "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Environment=${Environment:percentencode}&var-PackageVersion=${PackageVersion:percentencode}&var-Run=${__value.raw}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": 2,
+      "type": "gapit-htmlgraphics-panel",
+      "title": "Elapsed time and pipeline effort",
+      "description": "Scope is limited to exact package and environment matches in the selected time range. Summed run durations can overlap and are a proxy for effort, not measured agent time.",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 14,
+        "y": 0,
+        "w": 10,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+            "name": "ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Version in (${PackageVersion:singlequote}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso}&$select=BuildId,Role,ReleaseOutcome,DurationSeconds,StartedAt,FinishedAt&$orderby=StartedAt asc&$top=500"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "codeData": "{}",
+        "css": "[data-timing]{padding:6px 12px} dl{display:flex;flex-wrap:wrap;gap:12px 30px;margin:0} dt{font-size:13px} dd{font-size:24px;font-weight:600;margin:0} p{margin:8px 0 0;font-size:12px;line-height:1.35}",
+        "html": "<div data-timing><dl><div><dt>Elapsed to first clean CD</dt><dd data-elapsed>Unavailable</dd></div><div><dt>Summed run duration</dt><dd data-sum>Unavailable</dd></div></dl><p data-note></p></div>",
+        "onInit": "",
+        "onRender": "function calculateTiming(rows){\n if(!rows.length)return {elapsed:null,sum:null,note:\"No attributed attempts for this selection and time range.\"};\n if(rows.length>=500)return {elapsed:null,sum:null,note:\"Result limit reached. Narrow the time range before comparing timing.\"};\n const observed=rows.filter(r=>Number.isFinite(r.start));\n const clean=observed.filter(r=>r.role===\"CD\"&&r.outcome===\"ReleasedClean\"&&Number.isFinite(r.end)&&r.end>=r.start).sort((a,b)=>a.end-b.end)[0];\n const missingStarts=observed.length!==rows.length;\n const inWindow=observed.filter(r=>!clean||r.start<clean.end);\n const sumRows=inWindow.filter(r=>!clean||(Number.isFinite(r.end)&&r.end<=clean.end));\n const measured=sumRows.filter(r=>r.seconds!=null&&r.seconds!==\"\"&&Number.isFinite(Number(r.seconds))&&Number(r.seconds)>=0);\n const start=Math.min(...inWindow.map(r=>r.start));\n const elapsed=clean&&!missingStarts&&Number.isFinite(start)?Math.max(0,(clean.end-start)/1000):null;\n const sum=measured.length?measured.reduce((n,r)=>n+Number(r.seconds),0):null;\n return {elapsed,sum,note:`${clean?\"Milestone proxy: first observed CD run marked ReleasedClean.\":\"No clean CD outcome observed in this range.\"} ${measured.length} of ${inWindow.length} observed attempts contributed duration. Summed run duration can overlap and is not agent time.${clean&&sumRows.length<inWindow.length?\" Attempts spanning the milestone are excluded from the sum.\":\"\"}${missingStarts?\" Some attempts have no start time.\":\"\"}`};\n}\n(function renderTiming(){\n const root=htmlNode.querySelector(\"[data-timing]\");\n const series=data.series.find(frame=>frame.fields.some(field=>field.name===\"StartedAt\"));\n const rows=[];\n if(series){\n  const at=(name,i)=>{const values=series.fields.find(x=>x.name===name)?.values;return typeof values?.get===\"function\"?values.get(i):values?.[i];};\n  const ms=v=>v==null?NaN:typeof v===\"number\"?v:Date.parse(v);\n  for(let i=0;i<series.length;i++)rows.push({start:ms(at(\"StartedAt\",i)),end:ms(at(\"FinishedAt\",i)),seconds:at(\"DurationSeconds\",i),outcome:at(\"ReleaseOutcome\",i),role:at(\"Role\",i)});\n }\n const info=calculateTiming(rows);\n const fmt=s=>s==null?\"Unavailable\":s<3600?`${Math.floor(s/60)}m ${Math.round(s%60)}s`:`${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m`;\n root.querySelector(\"[data-elapsed]\").textContent=fmt(info.elapsed);\n root.querySelector(\"[data-sum]\").textContent=fmt(info.sum);\n root.querySelector(\"[data-note]\").textContent=info.note;\n})();",
+        "centerAlignContent": false,
+        "add100Percentage": true,
+        "SVGBaseFix": true,
+        "rootCSS": ""
+      }
+    },
+    {
+      "id": 11,
+      "title": "Attempt outcomes over time",
+      "description": "Distinct attempts attributed to the selected package and environment, grouped by pipeline result and UTC start date. Up to 500 observed attempts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "PackageAttempts",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+            "name": "ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Version in (${PackageVersion:singlequote}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso}&$select=BuildId,Result,StartedAt&$orderby=StartedAt asc&$top=500"
+        }
+      ],
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Runs",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.72,
+            "drawStyle": "bars",
+            "fillOpacity": 75,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 0,
+            "pointSize": 6,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "normal",
+              "group": "outcomes"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 0,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short",
+          "min": 0,
+          "displayName": "${__field.labels.Result}"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[^A-Za-z])(?:succeeded)(?:$|[^A-Za-z])/i"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#73bf69"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[^A-Za-z])(?:failed|error|timed[outO]ut)(?:$|[^A-Za-z])/i"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#f2495c"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[^A-Za-z])(?:partiallySucceeded|succeededWithIssues)(?:$|[^A-Za-z])/i"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#ff9830"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": "/(?:^|[^A-Za-z])(?:canceled|cancelled|abandoned)(?:$|[^A-Za-z])/i"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8e8e8e"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "StartedAt",
+                "destinationType": "time"
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "StartedAt",
+                "destinationType": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "DayIndex",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                }
+              },
+              "operator": "/",
+              "right": {
+                "fixed": "86400000"
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "UtcDayIndex",
+            "mode": "unary",
+            "replaceFields": false,
+            "unary": {
+              "fieldName": "DayIndex",
+              "operator": "floor"
+            }
+          }
+        },
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "Day",
+            "mode": "binary",
+            "binary": {
+              "left": {
+                "matcher": {
+                  "id": "byName",
+                  "options": "UtcDayIndex"
+                }
+              },
+              "operator": "*",
+              "right": {
+                "fixed": "86400"
+              }
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Day": {
+                "operation": "groupby"
+              },
+              "Result": {
+                "operation": "groupby"
+              },
+              "BuildId": {
+                "operation": "aggregate",
+                "aggregations": [
+                  "distinctCount"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Day",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "Day",
+                "destinationType": "time",
+                "dateFormat": "X"
+              }
+            ]
+          }
+        },
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "Result"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true,
+              "asFrameName": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Duration of each attempt",
+      "description": "Recorded elapsed duration per attributed attempt, grouped by pipeline role. Open the attempt timeline to inspect a run.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 5,
+        "w": 12,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "PackageAttempts",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+            "name": "ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Version in (${PackageVersion:singlequote}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso}&$select=Role,StartedAt,DurationSeconds&$orderby=StartedAt asc&$top=500"
+        }
+      ],
+      "options": {
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc",
+          "hideZeros": false
+        }
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "Run duration",
+            "axisPlacement": "left",
+            "barAlignment": 0,
+            "barWidthFactor": 0.72,
+            "drawStyle": "points",
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 0,
+            "pointSize": 7,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "always",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "attempts"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "decimals": 1,
+          "mappings": [],
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green"
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "s",
+          "min": 0,
+          "displayName": "${__field.labels.Role}"
+        },
+        "overrides": []
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Role",
+                "StartedAt",
+                "DurationSeconds"
+              ]
+            }
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "StartedAt",
+                "destinationType": "time"
+              },
+              {
+                "targetField": "DurationSeconds",
+                "destinationType": "number"
+              }
+            ]
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "StartedAt",
+                "desc": false
+              }
+            ]
+          }
+        },
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "Role"
+            ],
+            "keepFields": false,
+            "naming": {
+              "asLabels": true,
+              "asFrameName": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Latest attributed issue",
+      "type": "table",
+      "description": "Most recent recorded failed, not released, or released-with-failures attempt linked to this package. Open its run for evidence.",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 4
+      },
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "targets": [
+        {
+          "refId": "AttributedFailures",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+            "name": "ADOTelemetry.ADOPipelineRunsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso} and (Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Version in (${PackageVersion:singlequote}) and (Result eq 'failed' or ReleaseOutcome eq 'NotReleased' or ReleaseOutcome eq 'ReleasedWithFailures'))&$select=BuildId,Pipeline,Role,Version,Result,ReleaseOutcome,StartedAt,DurationSeconds&$orderby=StartedAt desc&$top=1"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "BuildId",
+                "Pipeline",
+                "StartedAt",
+                "Version",
+                "Result",
+                "ReleaseOutcome",
+                "DurationSeconds"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "BuildId": 0,
+              "Pipeline": 1,
+              "StartedAt": 2,
+              "Version": 3,
+              "Result": 4,
+              "ReleaseOutcome": 5,
+              "DurationSeconds": 6
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "BuildId"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Run"
+              },
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Inspect run",
+                    "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Environment=${Environment:percentencode}&var-PackageVersion=${PackageVersion:percentencode}&var-Run=${__value.raw}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Pipeline"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Pipeline"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "StartedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Started"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Version"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Recorded package"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Result"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Run result"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "ReleaseOutcome"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "CD outcome"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DurationSeconds"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Duration"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {}
+    },
+    {
+      "id": 7,
+      "title": "Selected run steps",
+      "type": "table",
+      "description": "Open a run from the latest CD card, the latest issue, or the attempt timeline to see its steps here.",
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 24,
+        "h": 6
+      },
+      "datasource": {
+        "type": "criticalmanufacturing-odata-datasource",
+        "uid": "PD36424FC765F148A"
+      },
+      "targets": [
+        {
+          "refId": "SelectedRunSteps",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "entityType": "UserDefined.ADOTelemetry.ADOPipelineStepsTyped",
+          "entitySet": {
+            "entityType": "UserDefined.ADOTelemetry.ADOPipelineStepsTyped",
+            "name": "ADOTelemetry.ADOPipelineStepsTyped"
+          },
+          "usePost": true,
+          "oDataQueryString": "ADOTelemetry.ADOPipelineStepsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and BuildId in (${Run:csv}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso}&$select=BuildId,Stage,StepName,RecordType,Attempt,Result,DurationSeconds,StartedAt&$orderby=StartedAt asc&$top=500"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "Stage",
+                "StepName",
+                "RecordType",
+                "Attempt",
+                "Result",
+                "StartedAt",
+                "DurationSeconds"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "Stage": 0,
+              "StepName": 1,
+              "RecordType": 2,
+              "Attempt": 3,
+              "Result": 4,
+              "StartedAt": 5,
+              "DurationSeconds": 6
+            },
+            "renameByName": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Stage"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Stage"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "StepName"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Job or step"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RecordType"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Type"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Attempt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Attempt"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Result"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Result"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "StartedAt"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Started"
+              },
+              {
+                "id": "unit",
+                "value": "dateTimeAsIso"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DurationSeconds"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Duration"
+              },
+              {
+                "id": "unit",
+                "value": "s"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {}
+    },
+    {
+      "id": 14,
+      "type": "row",
+      "title": "Attempt history and attributed failures",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 3,
+          "type": "table",
+          "title": "Attempt timeline",
+          "description": "Chronological attempts with the exact selected package and environment recorded. Click a Run to load its steps in Evidence to investigate. The package timeline stays in view while inspecting the run.",
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 25,
+            "w": 24,
+            "h": 10
+          },
+          "targets": [
+            {
+              "refId": "PackageAttempts",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+                "name": "ADOTelemetry.ADOPipelineRunsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Version in (${PackageVersion:singlequote}) and StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso}&$select=BuildId,Pipeline,Role,StartedAt,FinishedAt,DurationSeconds,Result,ReleaseOutcome&$orderby=StartedAt asc&$top=500"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "BuildId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Run"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Inspect run ${__value.raw}",
+                        "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Environment=${Environment:percentencode}&var-PackageVersion=${PackageVersion:percentencode}&var-Run=${__value.raw}",
+                        "targetBlank": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Started"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "FinishedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Finished"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ReleaseOutcome"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "CD outcome"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DurationSeconds"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Duration"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Recorded package"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Role"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Pipeline role"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Result"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Run result"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StepName"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Step"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "RecordType"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Record type"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {}
+        },
+        {
+          "id": 4,
+          "title": "Attributed failures",
+          "type": "table",
+          "description": "Failed attempts linked to the selected package.",
+          "gridPos": {
+            "x": 0,
+            "y": 35,
+            "w": 24,
+            "h": 7
+          },
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "targets": [
+            {
+              "refId": "AttributedFailures",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+                "name": "ADOTelemetry.ADOPipelineRunsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso} and (Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Version ne '' and Version in (${PackageVersion:singlequote}) and (Result eq 'failed' or ReleaseOutcome eq 'NotReleased' or ReleaseOutcome eq 'ReleasedWithFailures'))&$select=BuildId,Pipeline,Role,Version,Result,ReleaseOutcome,StartedAt,DurationSeconds&$orderby=StartedAt desc&$top=100"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "BuildId",
+                    "Pipeline",
+                    "StartedAt",
+                    "Version",
+                    "Result",
+                    "ReleaseOutcome",
+                    "DurationSeconds"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "BuildId": 0,
+                  "Pipeline": 1,
+                  "StartedAt": 2,
+                  "Version": 3,
+                  "Result": 4,
+                  "ReleaseOutcome": 5,
+                  "DurationSeconds": 6
+                },
+                "renameByName": {}
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "BuildId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Run"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  },
+                  {
+                    "id": "links",
+                    "value": [
+                      {
+                        "title": "Inspect run",
+                        "url": "${__url.path}?from=${__from}&to=${__to}&var-Organization=${Organization:percentencode}&var-Project=${Project:percentencode}&var-Environment=${Environment:percentencode}&var-PackageVersion=${PackageVersion:percentencode}&var-Run=${__value.raw}",
+                        "targetBlank": false
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Pipeline"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Pipeline"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Started"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Recorded package"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Result"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Run result"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ReleaseOutcome"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "CD outcome"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DurationSeconds"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Duration"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {}
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "row",
+      "title": "Unversioned CD attempts",
+      "collapsed": true,
+      "gridPos": {
+        "x": 0,
+        "y": 25,
+        "w": 24,
+        "h": 1
+      },
+      "panels": [
+        {
+          "id": 6,
+          "title": "Unversioned CD attempts",
+          "type": "table",
+          "description": "These records lack package attribution.",
+          "gridPos": {
+            "x": 0,
+            "y": 26,
+            "w": 24,
+            "h": 7
+          },
+          "datasource": {
+            "type": "criticalmanufacturing-odata-datasource",
+            "uid": "PD36424FC765F148A"
+          },
+          "targets": [
+            {
+              "refId": "UnversionedCDAttempts",
+              "datasource": {
+                "type": "criticalmanufacturing-odata-datasource",
+                "uid": "PD36424FC765F148A"
+              },
+              "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+              "entitySet": {
+                "entityType": "UserDefined.ADOTelemetry.ADOPipelineRunsTyped",
+                "name": "ADOTelemetry.ADOPipelineRunsTyped"
+              },
+              "usePost": true,
+              "oDataQueryString": "ADOTelemetry.ADOPipelineRunsTyped?$filter=StartedAt ge ${__from:date:iso} and StartedAt lt ${__to:date:iso} and (Organization in (${Organization:singlequote}) and Project in (${Project:singlequote}) and Environment in (${Environment:singlequote}) and Role eq 'CD' and (Version eq null or Version eq ''))&$select=BuildId,Pipeline,Version,Result,ReleaseOutcome,StartedAt,DurationSeconds&$orderby=StartedAt desc&$top=100"
+            }
+          ],
+          "transformations": [
+            {
+              "id": "filterFieldsByName",
+              "options": {
+                "include": {
+                  "names": [
+                    "BuildId",
+                    "Pipeline",
+                    "StartedAt",
+                    "Version",
+                    "Result",
+                    "ReleaseOutcome",
+                    "DurationSeconds"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "organize",
+              "options": {
+                "excludeByName": {},
+                "indexByName": {
+                  "BuildId": 0,
+                  "Pipeline": 1,
+                  "StartedAt": 2,
+                  "Version": 3,
+                  "Result": 4,
+                  "ReleaseOutcome": 5,
+                  "DurationSeconds": 6
+                },
+                "renameByName": {}
+              }
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {},
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "BuildId"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Run"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "none"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Pipeline"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Pipeline"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "StartedAt"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Started"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "dateTimeAsIso"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Version"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Recorded package"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Result"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Run result"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "ReleaseOutcome"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "CD outcome"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "DurationSeconds"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Duration"
+                  },
+                  {
+                    "id": "unit",
+                    "value": "s"
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {}
+        }
+      ]
+    }
+  ]
+}

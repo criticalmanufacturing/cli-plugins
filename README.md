@@ -20,6 +20,10 @@ the analyzer can post on verified changed lines and attach HTML and SARIF to
 linked work items. See the [Azure Pipelines guide](cmf-pr-analyzer/README.md#azure-pipelines-integration)
 for job inputs, reporting and publication options.
 
+The repository also contains [ADO Telemetry](cmf-ado-telemetry/README.md), a
+standalone MES feature providing event definitions, datasets and dashboards.
+Its deployment packages are independent of the optional `cmf-audit` collector.
+
 ## Repository layout
 
 Each plugin maintains its source, tests, npm package and developer guide in its
