@@ -2,7 +2,7 @@ name: Check PR metadata
 
 on:
   pull_request:
-    types: [opened, reopened, ready_for_review, edited, synchronize, milestoned, demilestoned]
+    types: [opened, reopened, synchronize, ready_for_review]
 
 permissions:
   contents: read
