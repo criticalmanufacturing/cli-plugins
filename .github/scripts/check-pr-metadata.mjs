@@ -109,18 +109,19 @@ const linkedIssuesQuery = `query($owner: String!, $name: String!, $number: Int!,
 
 async function linkedIssues(api, repository, number) {
   const [owner, name] = repository.split('/');
-  const linked = [];
+  const linked = new Map();
   let after = null;
   do {
     const result = await api('/graphql', { query: linkedIssuesQuery, variables: { owner, name, number, after } });
     const connection = result.data?.repository?.pullRequest?.closingIssuesReferences;
     if (result.errors?.length || !connection) throw new CheckError('GitHub could not read the PR’s linked Issues.');
     for (const issue of connection.nodes) {
-      linked.push({ repository: issue.repository.nameWithOwner.toLowerCase(), number: issue.number });
+      const reference = { repository: issue.repository.nameWithOwner.toLowerCase(), number: issue.number };
+      linked.set(referenceKey(reference), reference);
     }
     after = connection.pageInfo.hasNextPage ? connection.pageInfo.endCursor : null;
   } while (after);
-  return linked;
+  return [...linked.values()];
 }
 
 async function hasTrackedChildren(api, readChildIssue, reference, issue, fields, criteria) {
@@ -145,9 +146,8 @@ async function hasTrackedChildren(api, readChildIssue, reference, issue, fields,
 async function inspectIssue(api, readIssue, readChildIssue, reference, warnings) {
   const issue = await readIssue(reference);
   const key = referenceKey(reference);
-  const explicit = reference.type === 'issues' || reference.closing || reference.declared;
   if (!issue || issue.pull_request) {
-    if (explicit) warnings.push(`${key}: verify that the Issue exists and is visible to the workflow.`);
+    warnings.push(`${key}: verify that the Issue exists and is visible to the workflow.`);
     return null;
   }
 
@@ -176,23 +176,6 @@ async function inspectIssue(api, readIssue, readChildIssue, reference, warnings)
     if (!meaningful(fields.expected)) warnings.push(`${key}: describe the expected result.`);
   }
   return issue;
-}
-
-function collectIssueCandidates(repository, number, titleReferences, bodyReferences, declaredReferences, linked) {
-  const candidates = new Map();
-  const explicit = [...linked, ...declaredReferences].map((item) => ({ ...item, declared: true }));
-  const textual = [...titleReferences, ...bodyReferences];
-  const priority = [...explicit, ...textual.filter((item) => item.type === 'issues' || item.closing)];
-  for (const reference of [...priority, ...textual]) {
-    const key = referenceKey(reference);
-    if (reference.type === 'pull' || key === referenceKey({ repository, number })) continue;
-    const previous = candidates.get(key);
-    candidates.set(key, {
-      ...reference, type: reference.type ?? previous?.type, closing: reference.closing || previous?.closing,
-      declared: reference.declared || previous?.declared,
-    });
-  }
-  return [...candidates.values()];
 }
 
 async function checkStack(api, root, pr, repository, fields, titleReferences, bodyReferences, warnings) {
@@ -265,10 +248,8 @@ export async function inspectPullRequest({ repository, number, token, fetcher = 
   const titleReferences = references(pr.title, repository);
   const bodyReferences = references(pr.body, repository);
   const linked = await linkedIssues(api, repository, number);
-  const candidates = collectIssueCandidates(repository, number, titleReferences, bodyReferences,
-    references(fields.issue, repository), linked);
-  if (candidates.length > referenceLimit) {
-    warnings.push(`Checked only the first ${referenceLimit} unique Issue references, prioritizing explicit links.`);
+  if (linked.length > referenceLimit) {
+    warnings.push(`Checked only the first ${referenceLimit} Issues linked in Development.`);
   }
 
   let childLookups = 0;
@@ -291,17 +272,19 @@ export async function inspectPullRequest({ repository, number, token, fetcher = 
   }
   const issues = [];
   const warningsBeforeIssues = warnings.length;
-  for (const candidate of candidates.slice(0, referenceLimit)) {
-    const issue = await inspectIssue(api, readIssue, readChildIssue, candidate, warnings);
-    if (issue) issues.push({ reference: candidate, issue });
+  for (const reference of linked.slice(0, referenceLimit)) {
+    const issue = await inspectIssue(api, readIssue, readChildIssue, reference, warnings);
+    if (issue) issues.push({ reference, issue });
   }
   if (childLimitReached) warnings.push(`Child Issue lookups reached the limit of ${referenceLimit}.`);
-  if (!issues.length && !hasException(fields.issue, 'n/a')) {
-    warnings.push('Link an Issue or document an exception as `Issue: N/A — reason`.');
+  if (!linked.length && !hasException(fields.issue, 'n/a')) {
+    warnings.push('Link the associated Issue under **Development** on this PR. ' +
+      'Use `Issue: N/A — reason` only when no Issue is associated with this implementation. ' +
+      'Reserve this exception for occasional cases.');
   } else {
-    passed.push(issues.length ? 'Issue association' : 'Issue association (documented exception)');
+    passed.push(linked.length ? 'Issue linked in Development' : 'Issue association (documented exception)');
   }
-  if (issues.length && candidates.length <= referenceLimit && warnings.length === warningsBeforeIssues) {
+  if (issues.length && linked.length <= referenceLimit && warnings.length === warningsBeforeIssues) {
     passed.push('Linked Issue metadata');
   }
   const warningsBeforeStack = warnings.length;

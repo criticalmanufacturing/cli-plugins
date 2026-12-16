@@ -6,7 +6,7 @@ The workflow runs the checker from the default branch and reports warnings as Ac
 
 ## Pull requests
 
-Include a summary, how you verified the change, and the Issues it addresses. The check recognises GitHub Development links, Issue URLs, and numbered references that resolve to an Issue. For example:
+Include a summary and how you verified the change. Link the Issue in the PR's **Development** section. Plain Issue numbers or URLs in the title or description do not satisfy the association check. For example:
 
 ```markdown
 ## Summary
@@ -15,7 +15,6 @@ Explain the change and its scope.
 ## Validation
 Describe the tests or manual checks you performed.
 
-Issue: #123
 Stack parent: PR #122
 ```
 
@@ -23,13 +22,13 @@ Link the preceding PR when the target branch is the source of another open PR. T
 
 Request a review from a person or team. A submitted review from someone other than the author also satisfies the check. Set a release milestone on the PR, even if its linked Issues already have one. Milestones in the same repository are compared by number. Across repositories, the check compares their titles. If the PR and Issues have different milestones, explain the exception with `Release: cross-release — <reason>`.
 
-For maintenance without an Issue, use `Issue: N/A — <reason>`.
+Use `Issue: N/A — <reason>` only for occasional changes that have no associated Issue.
 
 ## Linked Issues
 
 Include context, a result that a reviewer can verify, and a release milestone when applicable. Use **Acceptance criteria** for implementation Issues, or native sub-issues or a **Work items** checklist with Issue references for aggregators. For bugs, include **Steps to reproduce**, **Observed result**, and **Expected result**. Use `Release: N/A — <reason>` when a milestone does not apply or is still undecided.
 
-The check prioritizes explicit links, inspects up to 20 unique PR Issue references, and makes up to 20 additional child Issue lookups. The summary warns if a limit is reached.
+The check inspects up to 20 unique Issues linked in Development and makes up to 20 additional child Issue lookups. The summary warns if a limit is reached.
 
 Run the local tests with `node --test .github/scripts/check-pr-metadata.test.mjs`.
 

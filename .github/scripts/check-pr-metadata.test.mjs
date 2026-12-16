@@ -10,6 +10,7 @@ import { inspectPullRequest } from './check-pr-metadata.mjs';
 const repository = 'example/plugins';
 const release = { number: 3, title: 'CodeReview 1.3.0' };
 const base = { owner: { login: 'example' }, full_name: repository, default_branch: 'main' };
+const linkedIssue = (number, nameWithOwner = repository) => ({ number, repository: { nameWithOwner } });
 
 function fixture() {
   const pr = { number: 5, title: 'Validate DEE references (#40)', state: 'open', draft: false,
@@ -21,7 +22,7 @@ function fixture() {
     body: '**Description**\nValidate references across deployment folders.\n\n**Acceptance criteria**\n- [ ] Report missing references.' }]]);
   const subIssues = new Map();
   const parents = [];
-  const connections = [{ nodes: [], pageInfo: { hasNextPage: false, endCursor: null } }];
+  const connections = [{ nodes: [linkedIssue(40)], pageInfo: { hasNextPage: false, endCursor: null } }];
   const requests = [];
   const statuses = new Map();
   async function fetcher(url, options) {
@@ -57,10 +58,12 @@ function fixture() {
     run: () => inspectPullRequest({ repository, number: 5, token: 'fixture', fetcher }) };
 }
 
-test('a title reference is enough to associate an Issue with the same milestone', async () => {
-  assert.deepEqual(await fixture().run(), {
+test('a Development link satisfies Issue association without a title or body reference', async () => {
+  const { pr, run } = fixture();
+  pr.title = 'Validate DEE references';
+  assert.deepEqual(await run(), {
     skipped: false, warnings: [], issues: ['example/plugins#40'],
-    passed: ['PR summary', 'Validation', 'PR milestone', 'Reviewers', 'Issue association',
+    passed: ['PR summary', 'Validation', 'PR milestone', 'Reviewers', 'Issue linked in Development',
       'Linked Issue metadata', 'Milestone alignment'],
   });
 });
@@ -149,9 +152,10 @@ test('only an explicit cross-release exception suppresses conflicting milestones
   for (const [exception, conflicts] of [['', true], ['N/A — planned later', true],
     ['cross-release — shared tooling', false]]) {
     await t.test(exception || 'no exception', async () => {
-      const { pr, issues, run } = fixture();
+      const { pr, issues, connections, run } = fixture();
       pr.milestone = release;
-      pr.body += `\nIssue: #41\nRelease: ${exception}`;
+      pr.body += `\nRelease: ${exception}`;
+      connections[0].nodes.push(linkedIssue(41));
       issues.set(41, { ...issues.get(40), number: 41, milestone: { number: 4, title: 'Audit v0.2.0' } });
       const { warnings } = await run();
       assert.equal(warnings.some((warning) => warning.includes('Issues have different milestones')), conflicts);
@@ -161,9 +165,9 @@ test('only an explicit cross-release exception suppresses conflicting milestones
 });
 
 test('cross-repository milestones use the release title across repositories', async () => {
-  const { pr, issues, run } = fixture();
+  const { pr, issues, connections, run } = fixture();
   pr.milestone = release;
-  pr.body += '\nIssue: example/other#50';
+  connections[0].nodes.splice(0, 1, linkedIssue(50, 'example/other'));
   issues.set(50, { ...issues.get(40), number: 50, milestone: { number: 89, title: ' codereview 1.3.0 ' } });
   assert.deepEqual((await run()).warnings, []);
 });
@@ -195,29 +199,25 @@ test('accepts native sub-issues or a checklist of actual Issues for aggregators'
   ]);
 });
 
-test('placeholders, examples in code and invalid Issue references do not satisfy the checks', async () => {
-  const { pr, issues, run } = fixture();
-  pr.title = 'Maintenance';
-  pr.body = '<!-- Issue: #40 -->\n## Summary\nTODO\n## Validation\nN/A\n```text\nIssue: #40\n```\nIssue: #404';
+test('a valid Issue number or URL in the PR text does not replace a Development link', async () => {
+  const { pr, connections, requests, run } = fixture();
+  connections[0].nodes = [];
+  pr.body += '\nIssue: #40\nhttps://github.com/example/plugins/issues/40';
   const { warnings } = await run();
-  for (const warning of ['summary', 'verified', '#404', 'Link an Issue']) {
-    assert.ok(warnings.some((item) => item.includes(warning)));
-  }
-  pr.body = 'Update the development container.\n\nValidation: Reviewed the configuration.\nIssue: N/A — repository maintenance.';
-  assert.deepEqual((await run()).warnings, []);
-  issues.set(12, { number: 12, pull_request: {} });
-  pr.body = pr.body.replace('N/A — repository maintenance.', '#40, #12');
-  assert.match((await run()).warnings.join('\n'), /#12: verify that the Issue exists/);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /Development.*only when no Issue is associated.*occasional cases/);
+  assert.ok(!requests.some((request) => request.includes('/issues/')));
 });
 
 test('an Issue exception accepts N/A with a reason only', async (t) => {
   for (const [exception, valid] of [['N/A — repository maintenance', true],
     ['cross-release — repository maintenance', false], ['N/A', false]]) {
     await t.test(exception, async () => {
-      const { pr, run } = fixture();
+      const { pr, connections, run } = fixture();
+      connections[0].nodes = [];
       pr.title = 'Repository maintenance';
       pr.body += `\nIssue: ${exception}`;
-      assert.equal((await run()).warnings.some((warning) => warning.includes('Link an Issue')), !valid);
+      assert.equal((await run()).warnings.some((warning) => warning.includes('Development')), !valid);
     });
   }
 });
@@ -242,15 +242,16 @@ test('non-404 API errors fail the check, including the sub-issues endpoint', asy
   }
 });
 
-test('large descriptions cannot crowd out explicit links or trigger unlimited requests', async () => {
-  const { pr, requests, run } = fixture();
+test('only unique Development links count toward the Issue lookup limit', async () => {
+  const { pr, connections, requests, run } = fixture();
   const incidental = Array.from({ length: 40 }, (_, index) => `#${200 + index}`).join(' ');
   pr.title = 'Reference selection';
   pr.body = `Explain the issue with ${incidental}.\nValidation: Ran tests.\nIssue: #40`;
+  connections[0].nodes.push(linkedIssue(40), ...Array.from({ length: 20 }, (_, i) => linkedIssue(50 + i)));
   const result = await run();
   assert.deepEqual(result.issues, ['example/plugins#40']);
   assert.equal(requests.filter((request) => /\/issues\/\d+$/.test(request)).length, 20);
-  assert.ok(result.warnings.some((warning) => warning.includes('only the first 20 unique')));
+  assert.ok(result.warnings.some((warning) => warning.includes('only the first 20 Issues linked in Development')));
 });
 
 test('the CLI writes a Summary and emits a warning without failing', (t) => {
