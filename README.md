@@ -20,6 +20,9 @@ the analyzer can post on verified changed lines and attach HTML and SARIF to
 linked work items. See the [Azure Pipelines guide](cmf-pr-analyzer/README.md#azure-pipelines-integration)
 for job inputs, reporting and publication options.
 
+For GitHub PRs in this repository, see the [PR metadata check guide](.github/scripts/README.md)
+for the checks, how to resolve warnings, and how to refresh the results.
+
 ## Repository layout
 
 Each plugin maintains its source, tests, npm package and developer guide in its
