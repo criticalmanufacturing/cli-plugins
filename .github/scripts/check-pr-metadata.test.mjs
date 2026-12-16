@@ -58,7 +58,11 @@ function fixture() {
 }
 
 test('a title reference is enough to associate an Issue with the same milestone', async () => {
-  assert.deepEqual(await fixture().run(), { skipped: false, warnings: [], issues: ['example/plugins#40'] });
+  assert.deepEqual(await fixture().run(), {
+    skipped: false, warnings: [], issues: ['example/plugins#40'],
+    passed: ['PR summary', 'Validation', 'PR milestone', 'Reviewers', 'Issue association',
+      'Linked Issue metadata', 'Milestone alignment'],
+  });
 });
 
 test('warns when the PR itself has no milestone or reviewer', async () => {
@@ -66,10 +70,12 @@ test('warns when the PR itself has no milestone or reviewer', async () => {
   pr.milestone = null;
   pr.requested_reviewers = [];
   reviews.push({ user: pr.user, state: 'COMMENTED' }, { user: { id: 2 }, state: 'PENDING' });
-  assert.deepEqual((await run()).warnings, [
+  const result = await run();
+  assert.deepEqual(result.warnings, [
     'Set a release milestone on the PR.',
     'Request a review from a reviewer or team.',
   ]);
+  assert.ok(!result.passed.includes('PR milestone') && !result.passed.includes('Reviewers'));
 });
 
 test('a requested team or a submitted review satisfies the reviewer check', async () => {
@@ -273,4 +279,5 @@ test('the CLI writes a Summary and emits a warning without failing', (t) => {
   assert.equal(run.status, 0, run.stderr);
   assert.match(run.stdout, /::warning::Describe how the change was verified/);
   assert.match(readFileSync(summary, 'utf8'), /- Describe how the change was verified/);
+  assert.match(readFileSync(summary, 'utf8'), /### Passed\r?\n\r?\n- ✅ PR summary/);
 });

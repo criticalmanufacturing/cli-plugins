@@ -252,11 +252,16 @@ export async function inspectPullRequest({ repository, number, token, fetcher = 
   if (pr.draft || pr.state !== 'open') return { skipped: true, warnings: [], issues: [] };
 
   const warnings = [];
+  const passed = [];
+  function record(ok, label, warning) {
+    if (ok) passed.push(label);
+    else warnings.push(warning);
+  }
   const fields = sections(pr.body);
-  if (!meaningful(fields.summary) && !meaningful(fields.intro)) warnings.push('Add a short summary of the change.');
-  if (!meaningful(fields.validation)) warnings.push('Describe how the change was verified under Validation or Testing.');
-  if (!pr.milestone) warnings.push('Set a release milestone on the PR.');
-  if (!await hasReviewer(api, root, pr)) warnings.push('Request a review from a reviewer or team.');
+  record(meaningful(fields.summary) || meaningful(fields.intro), 'PR summary', 'Add a short summary of the change.');
+  record(meaningful(fields.validation), 'Validation', 'Describe how the change was verified under Validation or Testing.');
+  record(pr.milestone, 'PR milestone', 'Set a release milestone on the PR.');
+  record(await hasReviewer(api, root, pr), 'Reviewers', 'Request a review from a reviewer or team.');
   const titleReferences = references(pr.title, repository);
   const bodyReferences = references(pr.body, repository);
   const linked = await linkedIssues(api, repository, number);
@@ -285,6 +290,7 @@ export async function inspectPullRequest({ repository, number, token, fetcher = 
     return readIssue(reference);
   }
   const issues = [];
+  const warningsBeforeIssues = warnings.length;
   for (const candidate of candidates.slice(0, referenceLimit)) {
     const issue = await inspectIssue(api, readIssue, readChildIssue, candidate, warnings);
     if (issue) issues.push({ reference: candidate, issue });
@@ -292,11 +298,25 @@ export async function inspectPullRequest({ repository, number, token, fetcher = 
   if (childLimitReached) warnings.push(`Child Issue lookups reached the limit of ${referenceLimit}.`);
   if (!issues.length && !hasException(fields.issue, 'n/a')) {
     warnings.push('Link an Issue or document an exception as `Issue: N/A — reason`.');
+  } else {
+    passed.push(issues.length ? 'Issue association' : 'Issue association (documented exception)');
   }
+  if (issues.length && candidates.length <= referenceLimit && warnings.length === warningsBeforeIssues) {
+    passed.push('Linked Issue metadata');
+  }
+  const warningsBeforeStack = warnings.length;
   await checkStack(api, root, pr, repository, fields, titleReferences, bodyReferences, warnings);
+  if (pr.base.ref !== pr.base.repo.default_branch && warnings.length === warningsBeforeStack) {
+    passed.push('PR stack rules');
+  }
+  const warningsBeforeMilestones = warnings.length;
   checkMilestones(pr, repository, issues, fields, warnings);
+  if (issues.some(({ issue }) => issue.milestone) && pr.milestone && warnings.length === warningsBeforeMilestones) {
+    passed.push(hasException(fields.release, 'cross-release') ?
+      'Milestone alignment (documented exception)' : 'Milestone alignment');
+  }
 
-  return { skipped: false, warnings, issues: issues.map(({ reference }) => referenceKey(reference)) };
+  return { skipped: false, warnings, passed, issues: issues.map(({ reference }) => referenceKey(reference)) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -307,7 +327,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const outcome = result.skipped ? 'PR is a draft or is no longer open.' :
       `Issues checked: ${result.issues.join(', ') || 'none'}.`;
     const findings = result.warnings.length ? result.warnings.map((warning) => `- ${warning}`) : ['No metadata warnings.'];
-    const summary = ['## PR metadata', '', outcome, '', ...findings].join('\n');
+    const passed = result.passed?.length ? ['', '### Passed', '', ...result.passed.map((label) => `- ✅ ${label}`)] : [];
+    const summary = ['## PR metadata', '', outcome, '', ...findings, ...passed].join('\n');
     console.log(summary);
     for (const warning of result.warnings) console.log(`::warning::${warning}`);
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);

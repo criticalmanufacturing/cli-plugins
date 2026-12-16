@@ -55,9 +55,6 @@ jobs:
               (.body | startswith("<!-- pr-metadata-check -->"))) | .id' | sed -n '1p')
 
           if grep -Fxq 'No metadata warnings.' "$summary"; then
-            if [[ -z "$comment_id" ]]; then
-              exit 0
-            fi
             heading='✅ PR metadata · No warnings'
           else
             heading='⚠️ PR metadata warnings'
