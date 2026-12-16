@@ -1,0 +1,31 @@
+{
+  "name": "Example Plugin",
+  "azureDevOps": {
+    "organization": "example-org",
+    "project": "Example Project",
+    "epicTitlePrefix": "Example Plugin v{version}"
+  },
+  "github": {
+    "repository": "example-org/example-repo",
+    "labels": ["example-plugin"],
+    "project": {
+      "owner": "example-org",
+      "number": 123,
+      "title": "Example Project"
+    },
+    "milestoneTitle": "Example Plugin {version}",
+    "authenticatedPreview": true
+  },
+  "identityKey": "<64-digit-hex-key>",
+  "encryptedAdoPat": "",
+  "encryptedGitHubToken": "",
+  "releases": {
+    "1.2.3": {
+      "adoEpicId": 12345,
+      "existingIssues": {},
+      "githubOnlyIssues": [],
+      "includeEpic": false,
+      "githubMilestoneNumber": null
+    }
+  }
+}

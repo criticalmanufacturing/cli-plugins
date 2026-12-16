@@ -25,6 +25,8 @@ for job inputs, reporting and publication options.
 Each plugin maintains its source, tests, npm package and developer guide in its
 own directory. The guides list the prerequisites and commands for each plugin.
 The root [NuGet.Config](NuGet.Config) provides the nuget.org source.
+[scripts/ado-issue-sync](scripts/ado-issue-sync/README.md) holds a shared local
+tool that mirrors a release Epic from Azure DevOps into GitHub Issues.
 
 ## Developing cmf-codereview
 
