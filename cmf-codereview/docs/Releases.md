@@ -1,6 +1,6 @@
 # Build a package for manual testing
 
-The `Package-CodeReview` GitHub Actions workflow automatically builds and validates an npm package on every pull request targeting `main` and every push to `main`. It can also be rerun with **Actions > Package-CodeReview > Run workflow**, without any inputs.
+The `Package-CodeReview` GitHub Actions workflow builds and validates an npm package on pull requests to `main` that change `cmf-codereview/`, the root `NuGet.Config` or `.gitattributes`, or the package workflow. It also runs on every push to `main`. To run it manually, use **Actions > Package-CodeReview > Run workflow**.
 
 ## Choose the next version
 
@@ -24,7 +24,7 @@ No approval, publishing environment, registry credential or release switch is ne
 ## Download and test
 
 1. Open the PR's **Package-CodeReview** check or select the run under **Actions > Package-CodeReview**.
-2. Confirm the workflow completed successfully, including **Package ready for manual testing**. The separate `CI-Build` check should also pass before merging the PR.
+2. Confirm the workflow completed successfully, including `validate` and **Package ready for manual testing**.
 3. Download **`codereview-<version>`** from the run's **Artifacts** section, where `<version>` is the value in `npm/package.json` for that run. Extract the downloaded ZIP to obtain the `.tgz`, `manifest.json` and `pack.json`.
 4. Install the extracted `.tgz` in your manual test environment. For example, from a temporary npm project:
 
