@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 defaults:
@@ -129,4 +130,14 @@ jobs:
           printf 'Package codereview-%s is ready for manual testing.\n' "$PACKAGE_VERSION" >> "$GITHUB_STEP_SUMMARY"
           printf 'Build, unit tests and Windows/Linux/Intel macOS install-and-scan checks passed.\n' >> "$GITHUB_STEP_SUMMARY"
           printf 'Source commit: %s\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          printf 'Download the codereview artifact from this successful run. Testing in a consuming pipeline and publication are manual.\n' >> "$GITHUB_STEP_SUMMARY"
+          printf 'Download this artifact for testing in a consuming pipeline. To publish an artifact from main, run Publish-CodeReview.\n' >> "$GITHUB_STEP_SUMMARY"
+
+  dry-run:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    needs: ready
+    uses: ./.github/workflows/Publish-Npm-Package.yml
+    with:
+      plugin: codereview
+      run_id: ${{ format('{0}', github.run_id) }}
+      dry_run: true
+      registry: https://cm-collaborationhub.io/api/npm/2305290000030000002/dev/

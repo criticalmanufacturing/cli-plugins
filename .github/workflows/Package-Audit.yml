@@ -8,6 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 defaults:
@@ -110,3 +111,13 @@ jobs:
             cmf-audit/release/pack.json
           if-no-files-found: error
           retention-days: 30
+
+  dry-run:
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch'
+    needs: ready
+    uses: ./.github/workflows/Publish-Npm-Package.yml
+    with:
+      plugin: audit
+      run_id: ${{ format('{0}', github.run_id) }}
+      dry_run: true
+      registry: https://cm-collaborationhub.io/api/npm/2305290000030000002/dev/
