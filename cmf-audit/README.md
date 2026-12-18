@@ -103,7 +103,23 @@ You should see `package/dist/win-x64/...`, `package/dist/linux-x64/...`, `packag
 
 ## 4. Publishing (optional)
 
-If you also want to publish instead of just producing the tarball locally, bump the version first (`npm run bump:pre` / `bump:patch` / `bump:feature` / `bump:breaking`, which bumps both `npm/package.json` and the `.csproj` version in lockstep), rebuild with `build:bundle`, then:
+### Dry run before merging
+
+1. Push the branch and open or update a pull request to `main` to trigger `Package-Audit`; alternatively, run **Actions > Package-Audit > Run workflow** and select the branch.
+2. Wait for packaging and the platform smoke tests. The `dry-run` job then verifies the resulting archive and runs `npm publish --dry-run --tag=next` without uploading it or using an npm publish token.
+3. Open the `dry-run` job logs and confirm that **Dry run publication of the verified tarball** succeeds. A dry run does not prove that the publish token has access or that the registry accepts the upload.
+
+### Publish from main
+
+To publish the artifact tested by GitHub Actions:
+
+1. Configure the `AUDIT_NPM_TOKEN` repository secret with publish access to the Collaboration Hub dev npm registry.
+2. Select a successful `Package-Audit` run from a push to `main` or a manual run on `main`. Use that run's `audit-<version>` artifact for any manual testing.
+3. Open **Actions > Publish-Audit > Run workflow**, select `main`, enter the package run ID shown in its URL, and clear **Validate without publishing**. The workflow publishes with the `next` tag.
+
+`Publish-Audit` defaults to a dry run. A manual dry run may use a successful package run from the selected branch; actual publication requires `main`. Both modes check the archive version, source commit, and SHA-512.
+
+To publish from a local build, bump the version first (`npm run bump:pre` / `bump:patch` / `bump:feature` / `bump:breaking`, which bumps both `npm/package.json` and the `.csproj` version in lockstep), rebuild with `build:bundle`, then run one of these commands.
 
 ```powershell
 npm run publish       # publishes with the "next" tag
