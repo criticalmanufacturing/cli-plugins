@@ -32,6 +32,7 @@ policyInfoCommand.SetHandler(async (InvocationContext invocationContext) =>
 
 var rootCommand = new RootCommand("CMF pull request analysis orchestrator.");
 rootCommand.AddCommand(AnalyzeCommand.Create(() => interactiveBedrockCredential));
+rootCommand.AddCommand(PreviewAiScopeCommand.Create());
 rootCommand.AddCommand(InitCommand.Create());
 rootCommand.AddCommand(prepareAiCommand);
 rootCommand.AddCommand(policyInfoCommand);

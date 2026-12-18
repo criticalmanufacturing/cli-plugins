@@ -250,7 +250,8 @@ def main():
                         if item.get("isFolder"):
                             continue
                         name = (item.get("path") or entry["originalPath"]).lstrip("/")
-                        if not scope.includes(name):
+                        original = entry.get("originalPath")
+                        if not scope.includes(name) or (original and not scope.includes(original)):
                             excluded_paths.add(name)
                         elif entry.get("changeType") == "delete":
                             paths_without_additions.add(name)
@@ -276,6 +277,8 @@ def main():
             return result
 
         def _get_file_content(self, repository, file_path, version="", version_type="branch"):
+            if not scope.includes(file_path):
+                raise TFSError("The requested AI context file is excluded.")
             commit = self.branches.get(version.removeprefix("refs/heads/")) if version_type == "branch" else version
             try:
                 if commit not in (base, source):

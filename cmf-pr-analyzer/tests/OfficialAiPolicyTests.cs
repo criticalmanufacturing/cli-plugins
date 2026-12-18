@@ -108,7 +108,7 @@ public sealed class OfficialAiPolicyTests
                     ["CMF_PR_ANALYZER_AI_AZURE_ADAPTER"] = "fixture"
                 });
             Assert.Equal(2, publish.ExitCode);
-            Assert.Contains("Published reviews use the central exclusions.", publish.StandardError);
+            Assert.Contains("Published reviews use the central and target repository exclusions.", publish.StandardError);
         }
         finally
         {

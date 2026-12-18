@@ -191,6 +191,12 @@ public sealed class AiReviewAnalyzerPlugin(ProcessRunner processRunner, Diagnost
             return new AnalyzerRun(Id, AnalyzerRunStatus.Failed, [],
                 "The AI review reported a different pull request iteration. Review the current iteration before publishing.");
         }
+        if (status == AnalyzerRunStatus.Complete && coverage is { ChangedFiles: > 0, ReviewedFiles: 0 } &&
+            coverage.ExcludedFiles == coverage.ChangedFiles)
+        {
+            return new AnalyzerRun(Id, AnalyzerRunStatus.Skipped, findings,
+                "All changed files were excluded from AI review.", coverage);
+        }
         return new AnalyzerRun(Id, status, findings, message, coverage);
     }
 

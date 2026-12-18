@@ -10,9 +10,10 @@ namespace Cmf.Cli.Plugin.PrAnalyzer.Services;
 public sealed record PullRequestTarget(
     string CollectionUrl, string Project, string Repository, string Id, string Token, string TokenScheme)
 {
-    internal string Endpoint =>
+    internal string RepositoryEndpoint =>
         $"{CollectionUrl.TrimEnd('/')}/{Uri.EscapeDataString(Project)}/_apis/git/repositories/" +
-        $"{Uri.EscapeDataString(Repository)}/pullRequests/{Uri.EscapeDataString(Id)}";
+        Uri.EscapeDataString(Repository);
+    internal string Endpoint => $"{RepositoryEndpoint}/pullRequests/{Uri.EscapeDataString(Id)}";
 
     public override string ToString() => Endpoint;
 }

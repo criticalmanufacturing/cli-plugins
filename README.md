@@ -13,7 +13,9 @@ Plugins for the [Critical Manufacturing CLI](https://github.com/criticalmanufact
 Follow the [Dev Container setup](cmf-pr-analyzer/README.md#local-setup-for-developers)
 to install the analyzer from the CMF npm feed. Run `cmf-pr-analyzer` from your
 project checkout to select static analysis, AI review, or both. The installed AI
-reviewer uses the latest published central policy.
+reviewer uses the latest published central policy. Teams can add
+[repository AI exclusions](cmf-pr-analyzer/README.md#repository-ai-exclusions)
+and preview their effect with `cmf-pr-analyzer preview-ai-scope`.
 
 The `cmf-dev` CLI owns pipeline scaffolding. In the existing Azure DevOps PR job,
 the analyzer can post on verified changed lines and attach HTML and SARIF to

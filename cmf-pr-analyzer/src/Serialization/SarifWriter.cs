@@ -90,7 +90,13 @@ public static class SarifWriter
                                 model = policy.Model,
                                 region = policy.Region,
                                 promptSha256 = policy.PromptSha256,
-                                packageVersion = policy.PackageVersion
+                                packageVersion = policy.PackageVersion,
+                                projectScope = policy.ProjectScope is { } scope ? new
+                                {
+                                    source = scope.Source,
+                                    sha256 = scope.Sha256,
+                                    rules = scope.Rules
+                                } : null
                             } : null,
                             coverage = run.Coverage is { } coverage ? new
                             {

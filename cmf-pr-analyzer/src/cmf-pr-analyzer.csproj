@@ -9,7 +9,7 @@
     <AssemblyName>cmf-pr-analyzer</AssemblyName>
     <ToolCommandName>cmf-pr-analyzer</ToolCommandName>
     <PackAsTool>true</PackAsTool>
-    <Version>1.0.4</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +19,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="PrAnalyzer.Tests" />
     <EmbeddedResource Include="Resources/ReviewReport.html" />
     <EmbeddedResource Include="Resources/cmf-mark.png" />
   </ItemGroup>

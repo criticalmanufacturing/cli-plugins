@@ -41,3 +41,26 @@ class ReviewScope:
             elif (parts[-1:] if len(rule) == 1 else parts) == rule:
                 return False
         return True
+
+
+def preview(paths, central, project):
+    """Classify paths before reading any diff content or contacting the model."""
+    for path in paths:
+        if is_binary_path(path):
+            decision = "binary"
+        elif not central.includes(path):
+            decision = "central"
+        elif not project.includes(path):
+            decision = "project"
+        else:
+            decision = "candidate"
+        yield {"path": path, "decision": decision}
+
+
+if __name__ == "__main__":
+    import sys
+
+    with open(sys.argv[1], encoding="utf-8-sig") as source:
+        paths = (line.rstrip("\r\n") for line in source if line.strip())
+        local = ReviewScope(json.loads(os.environ["CMF_PR_AI_PROJECT_EXCLUSIONS"]))
+        print(json.dumps(list(preview(paths, ReviewScope.from_environment(), local)), indent=2))

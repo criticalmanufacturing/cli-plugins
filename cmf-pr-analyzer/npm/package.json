@@ -1,6 +1,6 @@
 {
   "name": "@criticalmanufacturing/pr-analyzer",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "description": "Critical Manufacturing pull request analysis orchestrator",
   "bin": {
     "cmf-pr-analyzer": "./run.js"

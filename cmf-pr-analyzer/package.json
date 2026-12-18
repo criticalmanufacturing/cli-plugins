@@ -1,6 +1,6 @@
 {
   "name": "cmf-pr-analyzer-builder",
-  "version": "1.0.4",
+  "version": "1.1.0",
   "private": true,
   "scripts": {
     "install:local": "node install-local.js",

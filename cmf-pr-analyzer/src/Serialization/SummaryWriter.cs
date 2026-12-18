@@ -152,7 +152,10 @@ public static class SummaryWriter
 
     internal static string DescribePolicy(OfficialAiPolicyInfo policy) =>
         $"AI policy {policy.Version}{(policy.PackageVersion is null ? "" : $" (package {policy.PackageVersion})")} · " +
-        $"{policy.Model} · {policy.Region} · prompt SHA-256 {policy.PromptSha256}";
+        $"{policy.Model} · {policy.Region} · prompt SHA-256 {policy.PromptSha256}" +
+        (policy.ProjectScope is { } scope
+            ? $" · .cmf-pr-analyzer.json ({scope.Rules} rules, {scope.Source}, SHA-256 {scope.Sha256})"
+            : "");
 
     internal static string Location(Diagnostic finding) => finding.Path is null
         ? "No file location"

@@ -60,14 +60,14 @@ internal static class ReviewRunner
         }
         var publishComment = request.PublishComment;
         var aiBundleCache = request.AiBundleCache;
-        var aiExclusions = request.AiExclusions.Select(ReadAiExclusion).ToArray();
+        var aiExclusions = request.AiExclusions.Select(ProjectAiScope.Normalize).ToArray();
         if (aiExclusions.Length > 0 && !useOfficialPolicy)
         {
             throw new ArgumentException("--ai-exclude requires AI review with the CMF npm package.");
         }
         if (aiExclusions.Length > 0 && publishComment)
         {
-            throw new ArgumentException("--ai-exclude is available for local reviews and PR dry-runs. Published reviews use the central exclusions.");
+            throw new ArgumentException("--ai-exclude is available for local reviews and PR dry-runs. Published reviews use the central and target repository exclusions.");
         }
         if (useOfficialPolicy && !ManagedAiReview.CanReviewAzure(aiCommand))
         {
@@ -96,7 +96,6 @@ internal static class ReviewRunner
             try
             {
                 officialPolicy = await OfficialAiPolicy.LoadAsync(policyFetcher, timeout, cancellationToken);
-                Console.Error.WriteLine(SummaryWriter.DescribePolicy(officialPolicy.Info));
             }
             catch (Exception exception) when (exception is InvalidOperationException or TimeoutException)
             {
@@ -142,6 +141,38 @@ internal static class ReviewRunner
             if (publishComment || runRoslyn)
             {
                 await EnsureReviewCheckoutAsync(repositoryRoot, revision, timeout, cancellationToken);
+            }
+        }
+
+        var policyInfo = officialPolicy?.Info;
+        if (policyInfo is not null && (aiLocal || revision is not null))
+        {
+            try
+            {
+                var scope = aiLocal
+                    ? await ProjectAiScope.ReadLocalAsync(repositoryRoot, cancellationToken)
+                    : await ProjectAiScope.ReadTargetAsync(httpClient!, target!, revision!, cancellationToken);
+                if (scope is not null)
+                {
+                    aiExclusions = [.. scope.Exclusions, .. aiExclusions];
+                    policyInfo = policyInfo with { ProjectScope = new(scope.Source, scope.Sha256, scope.Exclusions.Length) };
+                }
+                Console.Error.WriteLine(SummaryWriter.DescribePolicy(policyInfo));
+            }
+            catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException
+                or HttpRequestException or System.Text.Json.JsonException or InvalidOperationException or ArgumentException ||
+                exception is OperationCanceledException && !cancellationToken.IsCancellationRequested)
+            {
+                policyError = $"AI review stopped. Check {ProjectAiScope.FileName} " +
+                    (aiLocal ? "in the working tree." : "and read access at the PR target commit.") +
+                    (exception switch
+                    {
+                        InvalidDataException => $" {exception.Message}",
+                        HttpRequestException { StatusCode: { } status } => $" Azure DevOps returned HTTP {(int)status}.",
+                        System.Text.Json.JsonException => " Invalid JSON.",
+                        ArgumentException => " Use literal repository-relative file or directory paths.",
+                        _ => ""
+                    });
             }
         }
 
@@ -233,7 +264,7 @@ internal static class ReviewRunner
                 await LocalGitExclude.AddAsync(repositoryRoot, htmlOutput!, cancellationToken);
             }
         }
-        SarifWriter.Write(output, diagnostics, runs, officialPolicy?.Info);
+        SarifWriter.Write(output, diagnostics, runs, policyInfo);
         if (nativeRoslynOutput is not null && roslynRun >= 0 && runs[roslynRun].NativeReport is { } nativeReport)
         {
             if (output == ResolveOutputPath(repositoryRoot, ReviewRequest.DefaultSarif))
@@ -245,7 +276,7 @@ internal static class ReviewRunner
         }
 
         var reportContext = new ReviewReportContext(aiPrId, revision?.Source, revision?.Iteration,
-            target is null ? null : AzureRepositoryUrl(target), AzureBuildArtifactsUrl(), request.FailOn, officialPolicy?.Info);
+            target is null ? null : AzureRepositoryUrl(target), AzureBuildArtifactsUrl(), request.FailOn, policyInfo);
         if (!string.IsNullOrWhiteSpace(summaryOutput))
         {
             SummaryWriter.Write(summaryOutput, diagnostics, summaryFormat, runs, reportContext);
@@ -333,18 +364,6 @@ internal static class ReviewRunner
     {
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(seconds, 0, "--timeout-seconds");
         return TimeSpan.FromSeconds(seconds);
-    }
-
-    private static string ReadAiExclusion(string value)
-    {
-        var path = value.Trim().Replace('\\', '/');
-        var parts = path.EndsWith('/') ? path[..^1].Split('/') : path.Split('/');
-        if (parts.Any(part => part is "" or "." or "..") ||
-            path.Any(character => char.IsControl(character) || character is ':' or '*' or '?' or '[' or ']'))
-        {
-            throw new ArgumentException("--ai-exclude expects a file name or repository-relative path. Add a trailing slash for directories.");
-        }
-        return path;
     }
 
     private static async Task EnsureReviewCheckoutAsync(

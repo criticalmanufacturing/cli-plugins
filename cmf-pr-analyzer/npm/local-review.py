@@ -22,6 +22,8 @@ from review_secrets import SecretRedactor
 
 def main():
     original = git_utils.should_include_file
+    original_changes = git_utils.GitUtils.get_local_changed_files
+    original_content = git_utils.GitUtils._get_local_file_content
     original_diff = git_utils.GitUtils.get_local_diff
     original_format = ReviewFormatter.format_structured_comments
     original_execute = ai_review._execute_bundled_review
@@ -40,6 +42,14 @@ def main():
 
     def include_text(path, *args, **kwargs):
         return scope.includes(path) and original(path, *args, **kwargs)
+
+    def scoped_changes(git, *args, **kwargs):
+        return [change for change in original_changes(git, *args, **kwargs)
+                if scope.includes(change.get("original_path") or change["path"])]
+
+    def scoped_content(git, file_path, *args, **kwargs):
+        # Referenced context can include unchanged imports outside the selected diff.
+        return original_content(git, file_path, *args, **kwargs) if scope.includes(file_path) else ""
 
     def local_diff(git, *args, **kwargs):
         diff = redactor.redact_diff(original_diff(git, *args, **kwargs))
@@ -70,6 +80,8 @@ def main():
         return json.dumps(redactor.report(output), ensure_ascii=False)
 
     with (patch.object(git_utils, "should_include_file", include_text),
+          patch.object(git_utils.GitUtils, "get_local_changed_files", scoped_changes),
+          patch.object(git_utils.GitUtils, "_get_local_file_content", scoped_content),
           patch.object(git_utils.GitUtils, "get_local_diff", local_diff),
           patch.object(ai_review, "_execute_bundled_review", execute_review),
           patch.object(LLMClient, "_call_bedrock", limit_bedrock_call(LLMClient._call_bedrock)),

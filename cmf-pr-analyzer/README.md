@@ -26,7 +26,7 @@ install_dir="${XDG_DATA_HOME:-$HOME/.local/share}/cmf-pr-analyzer"
 npm install --global --prefix "$install_dir/npm" \
   --registry "$CMF_REVIEW_NPM_REGISTRY" \
   "--@criticalmanufacturing:registry=$CMF_REVIEW_NPM_REGISTRY" \
-  @criticalmanufacturing/pr-analyzer@1.0.4
+  @criticalmanufacturing/pr-analyzer@1.1.0
 mkdir -p "$install_dir/commands"
 ln -sfn ../npm/bin/cmf-pr-analyzer "$install_dir/commands/cmf-pr-analyzer"
 export PATH="$install_dir/commands:$PATH"
@@ -39,7 +39,7 @@ original scanner `.tgz` from the [official release ZIP](https://github.com/criti
 
 ```sh
 npm install --global --prefix "$install_dir/npm" \
-  ./criticalmanufacturing-codereview-1.2.0.tgz ./criticalmanufacturing-pr-analyzer-1.0.4.tgz
+  ./criticalmanufacturing-codereview-1.2.0.tgz ./criticalmanufacturing-pr-analyzer-1.1.0.tgz
 ```
 
 Use the same approved version when updating the package or release archive. For future Bash terminals,
@@ -167,7 +167,7 @@ name and approved version when your feed serves both packages.
 ```powershell
 $install = Join-Path $env:LOCALAPPDATA 'cmf-pr-analyzer\npm'
 npm.cmd install --global --prefix $install --ignore-scripts .\criticalmanufacturing-codereview-1.2.0.tgz `
-  .\criticalmanufacturing-pr-analyzer-1.0.4.tgz
+  .\criticalmanufacturing-pr-analyzer-1.1.0.tgz
 & (Join-Path $install 'cmf-pr-analyzer.cmd') --version
 ```
 
@@ -265,8 +265,8 @@ override can report findings and keeps previous Roslyn discussions open.
 The Markdown summary and SARIF invocation record the iteration and counts of
 changed, submitted and successfully reviewed files. The adapter preserves
 unified diff context lines during prompt formatting so it can verify the exact
-added lines the model received. Files with deletions only,
-excluded files, missing content and incomplete model responses keep coverage partial.
+added lines the model received. Verified exclusions and deletion-only files are counted
+separately. Missing content and incomplete model responses keep coverage partial.
 
 When both analyzers run under the central policy, Roslyn runs first. The managed
 reviewer adds a bounded set of Roslyn hints to a bundle only when the file, changed
@@ -290,6 +290,77 @@ produces a `secret-redacted` finding with the file and line. The report does not
 include its value. Detection covers common password and token assignments,
 recognisable token formats, and PEM private keys.
 
+### Repository AI exclusions
+
+Starting with 1.1.0, teams can commit an optional **`.cmf-pr-analyzer.json`**
+at the Git root. Keep it alongside the project files, outside the ignored
+`.cmf-pr-analyzer/` reports directory. For example:
+
+```json
+{
+  "version": 1,
+  "ai": {
+    "exclude": [
+      ".agents/skills/",
+      "Documentation/generated/",
+      "Tests/Release/",
+      "Data/fixtures/large-snapshot.json"
+    ]
+  }
+}
+```
+
+These rules add to central exclusions for the managed reviewer. Roslyn, model,
+prompt, credentials, publication settings and failure thresholds remain unchanged.
+Without the file the analyzer uses the existing defaults. To migrate a previous
+`excluded_paths` list, copy only the relevant literal paths into `ai.exclude`.
+Review single-component directory rules carefully before copying a root prefix.
+
+| Rule | Matches | Still eligible |
+| --- | --- | --- |
+| `Generated/` | `Generated/a.cs`, `src/Generated/a.cs` | `GeneratedExtra/a.cs` |
+| `fixture.json` | `fixture.json`, `tests/fixture.json` | `fixture.json.md` |
+| `docs/generated/` | `Docs/Generated/a.md` | `app/docs/generated/a.md` |
+| `ui/fixture.json` | `UI/fixture.json` | `app/ui/fixture.json` |
+
+Use UTF-8 JSON with the keys shown above, up to 256 entries and 16 KiB
+for both the file and the serialized path list. Matching ignores case and
+normalizes backslashes. Add a trailing slash for directories. Absolute paths,
+`.` and `..` segments, glob patterns, negation, links and extra settings are
+unsupported. For detected renames both names must be eligible. An excluded
+file skips the managed diff checks, including credential and launcher checks.
+Keep independent security checks enabled.
+
+**Local reviews** use the working-tree file under `--repository-root` (defaults
+to the current directory). Run from the Git root. **Azure PR dry-runs and
+published reviews** read the file through the Git Items API at the pinned
+target commit, even for merge checkouts. A PR changing its own rules therefore
+uses the previously approved scope. Grant the existing build identity repository
+read access. Malformed rules and unverified reads stop AI review and produce
+an error. A requested Roslyn run still proceeds. Reports identify an applied
+file by source, rule count and SHA-256. Excluding a path does not resolve an
+existing AI finding on that file.
+
+#### Preview a proposed rule change
+
+Use the installed npm package, Python and access to the policy feed. The
+preview uses the working-tree configuration and the same path matcher. It
+needs no Bedrock key and never calls the model or publishes comments.
+
+```sh
+cmf-pr-analyzer preview-ai-scope
+cmf-pr-analyzer preview-ai-scope --diff-base origin/main
+git diff --name-only --no-renames --diff-filter=d BASE SOURCE > /tmp/paths.txt
+cmf-pr-analyzer preview-ai-scope --changed-files-list /tmp/paths.txt
+```
+
+Replace `BASE` and `SOURCE` with the common and source commits of a historical
+PR. Explicit lists contain one repository-relative path per line and take
+precedence over Git discovery. The JSON output labels each path `central`,
+`binary`, `project` or `candidate`. A candidate may have no added lines.
+The preview evaluates individual names before content checks and rename pairing.
+To restore the central defaults, remove the file or set `ai.exclude` to `[]`.
+
 For a local review or PR dry-run, repeat `--ai-exclude` to add diagnostic exclusions:
 
 ```sh
@@ -297,11 +368,9 @@ cmf-pr-analyzer analyze --run-ai --ai-local \
   --ai-exclude frontend/generated/ --ai-exclude test-fixtures/
 ```
 
-The same options work with `--pr-id` for Azure PR review. A single directory name
-with a trailing slash matches at any depth, and a single file name matches in any
-directory. A rule with multiple segments matches a repository-relative path,
-such as `frontend/package.json` or `frontend/generated/`. Matching is
-case-insensitive. Published PR reviews use the central exclusions.
+The same options work with `--pr-id` for Azure PR dry-runs. Published reviews
+reject ad hoc CLI exclusions. Upgrade the pinned analyzer package in existing
+jobs to enable repository rules. No additional job arguments are required.
 
 The managed reviewer keeps up to six changed files in a bundle and checks the
 estimated input tokens, including the rendered prompt and context, before sending

@@ -21,9 +21,12 @@ adapter = importlib.util.module_from_spec(spec)
 sys.path.insert(0, str(script.parent))
 try:
     spec.loader.exec_module(adapter)
+    local_spec = importlib.util.spec_from_file_location("local_review", script.with_name("local-review.py"))
+    local_adapter = importlib.util.module_from_spec(local_spec)
+    local_spec.loader.exec_module(local_adapter)
 finally:
     sys.path.remove(str(script.parent))
-from review_scope import ReviewScope, is_binary_path
+from review_scope import ReviewScope, is_binary_path, preview
 from review_dependencies import changed_unpinned_dependencies
 from review_notes import with_domain_notes
 from review_roslyn import MAX_HINTS, MAX_HINT_BYTES, with_roslyn_notes
@@ -409,6 +412,39 @@ additional-private-material
             self.assertTrue(scope.includes(included), included)
         self.assertTrue(ReviewScope().includes("Libs/impl.cs"))
 
+    def test_preview_uses_the_same_rules_and_preserves_central_exclusions(self):
+        project = [".agents/skills/", "IoT/Driver/AutomationWorkFlows/", "snapshot.json"]
+        central = ["Libs/", "package-lock.json"]
+        files = ["image.png", "Libs/test.cs", "UI/package-lock.json", ".Agents/skills/X.md",
+                 "IoT/Driver/AutomationWorkFlows/Export.json", "Data/snapshot.json",
+                 "IoT/Driver/src/driver.ts", ".github/workflows/test.yml", "Tests/Example.cs"]
+        rows = list(preview(files, ReviewScope(central), ReviewScope(project)))
+        self.assertEqual([row["decision"] for row in rows],
+                         ["binary", "central", "central", "project", "project", "project",
+                          "candidate", "candidate", "candidate"])
+        scope = ReviewScope(central + project)
+        self.assertEqual([row["path"] for row in rows if row["decision"] == "candidate"],
+                         [path for path in files if scope.includes(path)])
+
+    def test_local_scope_filters_renames_and_imported_context_before_reading(self):
+        git = local_adapter.git_utils.GitUtils
+        files = [{"path": "/Public.cs", "original_path": "/Internal/Old.cs"},
+                 {"path": "/Internal/New.cs"}, {"path": "/Kept.cs"}]
+
+        def invoke():
+            client = git(validate=False)
+            self.assertEqual(client.get_local_changed_files(), [files[-1]])
+            self.assertEqual(client._get_local_file_content("/Internal/Hidden.cs", "WORKTREE"), "")
+            self.assertEqual(client._get_local_file_content("/Kept.cs", "WORKTREE"), "allowed")
+            return 0
+
+        with (patch.dict(os.environ, {"CMF_PR_AI_EXCLUDE_PATHS": '["Internal/"]'}),
+              patch.object(git, "get_local_changed_files", return_value=files),
+              patch.object(git, "_get_local_file_content", return_value="allowed") as read,
+              patch.object(local_adapter.ai_review, "main", side_effect=invoke)):
+            self.assertEqual(local_adapter.main(), 0)
+            read.assert_called_once()
+
     def test_reads_pinned_local_blob_without_using_worktree_or_losing_next_file(self):
         with TemporaryDirectory() as repo:
             def git(*args):
@@ -585,6 +621,8 @@ additional-private-material
                         entries = [
                             {"item": {"path": "/One.cs"}}, {"item": {"path": "/Two.cs"}},
                             {"item": {"path": "/App/MasterData/Control.json"}, "changeType": "add"},
+                            {"item": {"path": "/Public.cs"}, "originalPath": "/MasterData/Old.cs",
+                             "changeType": "rename"},
                             {"item": {"path": "/Removed.cs"}, "changeType": "delete"},
                         ]
                         if missing:
@@ -599,7 +637,10 @@ additional-private-material
                 def build_diff(client, repository, pr_id, **kwargs):
                     client._get(pr)
                     self.assertEqual([x["id"] for x in client._get(pr + "/iterations")["value"]], [3])
-                    client._get(changes)
+                    selected = client._get(changes)["changeEntries"]
+                    self.assertNotIn("/Public.cs", [entry["item"]["path"] for entry in selected])
+                    with self.assertRaises(adapter.TFSError):
+                        client._get_file_content(repository, "/MasterData/Old.cs", "topic")
                     client._get_file_content(repository, "/One.cs", "topic")
                     client._get_file_content(repository, "/One.cs", "main")
                     return diff.replace(" context before", " ")
@@ -647,9 +688,9 @@ additional-private-material
                     self.assertEqual(result["complete"], complete)
                     reviewed = ["Two.cs"] if isinstance(prompt_diff, str) and "+different" in prompt_diff else ["One.cs", "Two.cs"][:expected_reviewed]
                     self.assertEqual(result["coverage"], {
-                        "iteration": 3, "changedFiles": 5 if missing else 4, "reviewableFiles": 2,
+                        "iteration": 3, "changedFiles": 6 if missing else 5, "reviewableFiles": 2,
                         "submittedFiles": expected_submitted, "reviewedFiles": expected_reviewed,
-                        "excludedFiles": 1, "filesWithoutAdditions": 1,
+                        "excludedFiles": 2, "filesWithoutAdditions": 1,
                         "reviewedPaths": reviewed})
                     return 0
 
