@@ -29,6 +29,7 @@ jobs:
           REPOSITORY: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+        working-directory: ${{ runner.temp }}
         run: |
           if [[ "$EVENT_NAME" != pull_request ]]; then
             echo 'audit_changed=true' >> "$GITHUB_OUTPUT"
@@ -131,6 +132,7 @@ jobs:
           DETECT_RESULT: ${{ needs.detect-changes.result }}
           PACKAGE_RESULT: ${{ needs.package.result }}
           SMOKE_RESULT: ${{ needs.smoke.result }}
+        working-directory: ${{ runner.temp }}
         run: |
           if [[ "$DETECT_RESULT" != success ]]; then
             echo '::error::Could not determine whether Audit is affected.'
